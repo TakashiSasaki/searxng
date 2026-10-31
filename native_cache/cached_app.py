@@ -1,0 +1,19 @@
+"""SearXNG entry point with its native persistent cache configured first."""
+
+import hashlib
+import os
+from pathlib import Path
+
+import searx.enginelib
+from cache_runtime import create_cache, install_search_cache, load_config
+
+config = load_config()
+cache = create_cache(config)
+searx.enginelib.ENGINES_CACHE = cache
+
+from searx.webapp import app  # noqa: E402
+from searx.engines import engines  # noqa: E402
+
+settings = Path(os.environ.get("SEARXNG_SETTINGS_PATH", "/etc/searxng/settings.yml"))
+settings_tag = hashlib.sha256(settings.read_bytes()).hexdigest() if settings.is_file() else "default"
+install_search_cache(app, cache, config, {name: engine.categories for name, engine in engines.items()}, settings_tag)

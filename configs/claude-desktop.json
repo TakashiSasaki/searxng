@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "searxng": {
+      "command": "/data/searxng-mcp/main/.venv/bin/python",
+      "args": [
+        "/data/searxng-mcp/main/server.py"
+      ],
+      "env": {
+        "SEARXNG_URL": "http://127.0.0.1:8081",
+        "SEARXNG_TIMEOUT": "30"
+      }
+    }
+  }
+}

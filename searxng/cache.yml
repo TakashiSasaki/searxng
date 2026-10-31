@@ -1,0 +1,11 @@
+# JSON search-response caching, backed by SearXNG's ExpireCacheSQLite.
+enabled: true
+directory: /var/cache/searxng/persistent-cache
+search_ttl_seconds: 86400
+news_ttl_seconds: 900
+weather_ttl_seconds: 300
+empty_ttl_seconds: 60
+# Native engines can request their own expiry; this is their default.
+engine_default_ttl_seconds: 604800
+maintenance_seconds: 300
+# A total disk-size limit is not implemented, as requested.

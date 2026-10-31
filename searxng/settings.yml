@@ -1,0 +1,757 @@
+use_default_settings: true
+
+general:
+  instance_name: "Local SearXNG for MCP"
+
+search:
+  formats:
+    - html
+    - json
+
+server:
+  bind_address: "0.0.0.0"
+  port: 8080
+  limiter: false
+  public_instance: false
+
+outgoing:
+  request_timeout: 8.0
+  max_request_timeout: 15.0
+
+# Public engines: verified services are on by default.
+# Other registered services remain available via explicit MCP selection.
+engines:
+  - name: "1337x"
+    disabled: true
+  - name: "1x"
+    disabled: false
+  - name: "360search"
+    disabled: false
+  - name: "360search videos"
+    disabled: true
+  - name: "500px"
+    disabled: false
+  - name: "9gag"
+    disabled: false
+  - name: "abcnyheter"
+    disabled: true
+  - name: "acfun"
+    disabled: false
+  - name: "alpine linux packages"
+    disabled: false
+  - name: "anaconda"
+    disabled: true
+  - name: "annas archive"
+    disabled: true
+  - name: "ansa"
+    disabled: false
+  - name: "apk mirror"
+    disabled: true
+  - name: "apple app store"
+    disabled: false
+  - name: "apple maps"
+    disabled: false
+  - name: "arch linux wiki"
+    disabled: true
+  - name: "artic"
+    disabled: true
+  - name: "artstation"
+    disabled: false
+  - name: "arxiv"
+    disabled: false
+  - name: "askubuntu"
+    disabled: false
+  - name: "avalw"
+    disabled: false
+    inactive: false
+  - name: "ayo"
+    disabled: true
+  - name: "baidu"
+    disabled: true
+  - name: "baidu images"
+    disabled: false
+  - name: "baidu kaifa"
+    disabled: false
+  - name: "bandcamp"
+    disabled: true
+  - name: "bilibili"
+    disabled: false
+  - name: "bing"
+    disabled: false
+  - name: "bing images"
+    disabled: false
+  - name: "bing news"
+    disabled: false
+  - name: "bing videos"
+    disabled: false
+  - name: "bitbucket"
+    disabled: true
+  - name: "bitchute"
+    disabled: true
+  - name: "boardreader"
+    disabled: false
+  - name: "bpb"
+    disabled: false
+  - name: "brave"
+    disabled: false
+  - name: "brave.images"
+    disabled: false
+  - name: "brave.news"
+    disabled: false
+  - name: "brave.videos"
+    disabled: false
+  - name: "bt4g"
+    disabled: false
+  - name: "btdigg"
+    disabled: true
+  - name: "cachy os packages"
+    disabled: false
+  - name: "caddy.community"
+    disabled: false
+  - name: "chefkoch"
+    disabled: false
+  - name: "cl0q"
+    disabled: false
+    inactive: false
+  - name: "codeberg"
+    disabled: false
+  - name: "crates.io"
+    disabled: false
+  - name: "crossref"
+    disabled: false
+  - name: "crowdview"
+    disabled: false
+  - name: "currency"
+    disabled: false
+  - name: "dailymotion"
+    disabled: false
+  - name: "ddg definitions"
+    disabled: false
+  - name: "deezer"
+    disabled: false
+  - name: "destatis"
+    disabled: true
+  - name: "deviantart"
+    disabled: true
+    inactive: false
+  - name: "devicons"
+    disabled: false
+  - name: "dictzone"
+    disabled: true
+  - name: "discuss.python"
+    disabled: false
+  - name: "docker hub"
+    disabled: false
+  - name: "dogpile"
+    disabled: true
+    inactive: false
+  - name: "dogpile images"
+    disabled: true
+    inactive: false
+  - name: "dogpile news"
+    disabled: true
+    inactive: false
+  - name: "dogpile videos"
+    disabled: true
+    inactive: false
+  - name: "duckduckgo"
+    disabled: false
+  - name: "duckduckgo images"
+    disabled: false
+  - name: "duckduckgo news"
+    disabled: false
+  - name: "duckduckgo videos"
+    disabled: false
+  - name: "duckduckgo weather"
+    disabled: true
+  - name: "duckduckgo web"
+    disabled: false
+  - name: "duden"
+    disabled: false
+  - name: "ebay"
+    disabled: true
+    inactive: false
+  - name: "emojipedia"
+    disabled: false
+  - name: "encyclosearch"
+    disabled: false
+  - name: "erowid"
+    disabled: false
+  - name: "etymonline"
+    disabled: true
+  - name: "europepmc"
+    disabled: false
+  - name: "fastbot"
+    disabled: true
+  - name: "fdroid"
+    disabled: false
+  - name: "findborg"
+    disabled: false
+    inactive: false
+  - name: "findborg images"
+    disabled: true
+    inactive: false
+  - name: "findborg news"
+    disabled: true
+    inactive: false
+  - name: "findborg videos"
+    disabled: true
+    inactive: false
+  - name: "findfiles"
+    disabled: true
+  - name: "findfiles images"
+    disabled: true
+  - name: "findfiles music"
+    disabled: true
+  - name: "findfiles videos"
+    disabled: true
+  - name: "findthatmeme"
+    disabled: false
+  - name: "fireball"
+    disabled: true
+  - name: "fireball news"
+    disabled: true
+  - name: "fireball videos"
+    disabled: true
+  - name: "flaticon"
+    disabled: true
+  - name: "flickr"
+    disabled: false
+  - name: "free software directory"
+    disabled: false
+  - name: "frinkiac"
+    disabled: false
+  - name: "fynd"
+    disabled: false
+  - name: "fyyd"
+    disabled: false
+  - name: "gabanza"
+    disabled: true
+  - name: "geizhals"
+    disabled: true
+  - name: "genius"
+    disabled: true
+  - name: "gentoo"
+    disabled: false
+  - name: "giphy"
+    disabled: false
+  - name: "gitea.com"
+    disabled: false
+  - name: "github"
+    disabled: false
+  - name: "github code"
+    disabled: true
+    inactive: false
+  - name: "gitlab"
+    disabled: false
+  - name: "gmx"
+    disabled: false
+  - name: "goodreads"
+    disabled: true
+  - name: "google"
+    disabled: true
+  - name: "google cse"
+    disabled: false
+  - name: "google cse images"
+    disabled: false
+  - name: "google images"
+    disabled: true
+  - name: "google news"
+    disabled: true
+  - name: "google play apps"
+    disabled: false
+  - name: "google play movies"
+    disabled: false
+  - name: "google scholar"
+    disabled: true
+  - name: "google videos"
+    disabled: true
+  - name: "grokipedia"
+    disabled: false
+    inactive: false
+  - name: "habrahabr"
+    disabled: true
+  - name: "hackernews"
+    disabled: false
+  - name: "hex"
+    disabled: false
+  - name: "hoogle"
+    disabled: false
+  - name: "huggingface"
+    disabled: false
+  - name: "huggingface datasets"
+    disabled: false
+  - name: "huggingface spaces"
+    disabled: false
+  - name: "iconify"
+    disabled: false
+  - name: "il post"
+    disabled: false
+  - name: "imdb"
+    disabled: false
+  - name: "imgur"
+    disabled: false
+  - name: "ina"
+    disabled: false
+  - name: "ipernity"
+    disabled: false
+  - name: "iqiyi"
+    disabled: true
+  - name: "iseek"
+    disabled: true
+    inactive: false
+  - name: "jisho"
+    disabled: false
+  - name: "kavunka demo"
+    disabled: true
+    inactive: false
+  - name: "keenable"
+    disabled: false
+    inactive: false
+  - name: "kickass"
+    disabled: true
+  - name: "kozmonavt"
+    disabled: false
+    inactive: false
+  - name: "kukei"
+    disabled: false
+    inactive: false
+  - name: "lemmy comments"
+    disabled: false
+  - name: "lemmy communities"
+    disabled: false
+  - name: "lemmy posts"
+    disabled: false
+  - name: "lemmy users"
+    disabled: false
+  - name: "lib.rs"
+    disabled: true
+  - name: "library genesis"
+    disabled: true
+  - name: "libretranslate"
+    disabled: true
+    inactive: false
+  - name: "lingva"
+    disabled: true
+  - name: "littlelayer"
+    disabled: false
+    inactive: false
+  - name: "lobste.rs"
+    disabled: true
+  - name: "lucide"
+    disabled: false
+  - name: "luxxle"
+    disabled: true
+    inactive: false
+  - name: "luxxle images"
+    disabled: true
+    inactive: false
+  - name: "luxxle news"
+    disabled: true
+    inactive: false
+  - name: "luxxle videos"
+    disabled: true
+    inactive: false
+  - name: "magnific"
+    disabled: false
+  - name: "mankier"
+    disabled: false
+  - name: "mastodon hashtags"
+    disabled: false
+  - name: "mastodon users"
+    disabled: false
+  - name: "material icons"
+    disabled: false
+  - name: "mdn"
+    disabled: false
+  - name: "media.ccc.de"
+    disabled: false
+  - name: "mediathekviewweb"
+    disabled: false
+  - name: "metacpan"
+    disabled: true
+  - name: "metacrawler"
+    disabled: true
+    inactive: false
+  - name: "microsoft learn"
+    disabled: false
+  - name: "minecraft wiki"
+    disabled: false
+  - name: "mixcloud"
+    disabled: false
+  - name: "moviepilot"
+    disabled: false
+  - name: "mozhi"
+    disabled: true
+  - name: "mwmbl"
+    disabled: false
+  - name: "mymemory translated"
+    disabled: false
+  - name: "national vulnerability database"
+    disabled: false
+  - name: "naver"
+    disabled: false
+  - name: "naver images"
+    disabled: false
+  - name: "naver news"
+    disabled: false
+  - name: "naver videos"
+    disabled: true
+  - name: "neocities"
+    disabled: false
+    inactive: false
+  - name: "neosearch"
+    disabled: false
+    inactive: false
+  - name: "niconico"
+    disabled: true
+  - name: "nixos wiki"
+    disabled: false
+  - name: "npm"
+    disabled: false
+  - name: "nyaa"
+    disabled: false
+  - name: "odysee"
+    disabled: false
+  - name: "ollama"
+    disabled: true
+  - name: "openairedatasets"
+    disabled: false
+  - name: "openairepublications"
+    disabled: false
+  - name: "openalex"
+    disabled: false
+  - name: "openclipart"
+    disabled: false
+    inactive: false
+  - name: "openlibrary"
+    disabled: false
+  - name: "openmeteo"
+    disabled: false
+  - name: "openrepos"
+    disabled: false
+  - name: "openstreetmap"
+    disabled: false
+  - name: "openverse"
+    disabled: true
+  - name: "packagist"
+    disabled: false
+  - name: "pdbe"
+    disabled: false
+  - name: "peertube"
+    disabled: true
+  - name: "pexels"
+    disabled: false
+  - name: "photon"
+    disabled: false
+  - name: "pi-hole.community"
+    disabled: false
+  - name: "picjumbo"
+    disabled: true
+  - name: "pinterest"
+    disabled: false
+  - name: "piped"
+    disabled: false
+    inactive: false
+  - name: "piped.music"
+    disabled: false
+    inactive: false
+    frontend_url: https://srv.piped.video
+    backend_url:
+      - https://pipedapi.ducks.party
+      - https://api.piped.private.coffee
+  - name: "piratebay"
+    disabled: false
+  - name: "pixabay images"
+    disabled: false
+  - name: "pixabay videos"
+    disabled: false
+  - name: "pixiv"
+    disabled: false
+    inactive: false
+  - name: "pkg.go.dev"
+    disabled: false
+  - name: "podchaser"
+    disabled: false
+  - name: "privacywall"
+    disabled: true
+  - name: "privacywall images"
+    disabled: true
+  - name: "privacywall videos"
+    disabled: true
+  - name: "pub.dev"
+    disabled: false
+  - name: "public domain image archive"
+    disabled: false
+  - name: "pubmed"
+    disabled: false
+  - name: "pypi"
+    disabled: true
+  - name: "quark"
+    disabled: true
+  - name: "quark images"
+    disabled: true
+  - name: "qwant"
+    disabled: true
+  - name: "qwant images"
+    disabled: true
+  - name: "qwant news"
+    disabled: true
+  - name: "qwant videos"
+    disabled: true
+  - name: "radio browser"
+    disabled: false
+  - name: "rawweb"
+    disabled: false
+    inactive: false
+  - name: "reloado"
+    disabled: false
+  - name: "repology"
+    disabled: false
+    inactive: false
+  - name: "resulthunter"
+    disabled: true
+  - name: "resulthunter images"
+    disabled: true
+  - name: "reuters"
+    disabled: true
+  - name: "rottentomatoes"
+    disabled: false
+  - name: "rubygems"
+    disabled: true
+  - name: "rumble"
+    disabled: true
+  - name: "s1search"
+    disabled: false
+    inactive: false
+  - name: "searchch"
+    disabled: false
+  - name: "searchmysite"
+    disabled: true
+  - name: "searchrockit"
+    disabled: true
+    inactive: false
+  - name: "searchrockit images"
+    disabled: true
+    inactive: false
+  - name: "searchrockit news"
+    disabled: false
+    inactive: false
+  - name: "searchzee"
+    disabled: true
+    inactive: false
+  - name: "searchzee news"
+    disabled: true
+    inactive: false
+  - name: "seekninja"
+    disabled: true
+    inactive: false
+  - name: "selfhst icons"
+    disabled: false
+  - name: "semantic scholar"
+    disabled: false
+  - name: "senscritique"
+    disabled: false
+  - name: "sepiasearch"
+    disabled: false
+  - name: "seznam"
+    disabled: true
+  - name: "shopify stock"
+    disabled: false
+  - name: "sina"
+    disabled: true
+    inactive: false
+  - name: "sogou"
+    disabled: false
+  - name: "sogou images"
+    disabled: true
+  - name: "sogou videos"
+    disabled: false
+  - name: "sogou wechat"
+    disabled: false
+  - name: "solidtorrents"
+    disabled: true
+  - name: "soundcloud"
+    disabled: false
+  - name: "sourcehut"
+    disabled: false
+  - name: "stackoverflow"
+    disabled: false
+  - name: "startpage"
+    disabled: true
+    inactive: false
+  - name: "startpage images"
+    disabled: true
+    inactive: false
+  - name: "startpage news"
+    disabled: true
+    inactive: false
+  - name: "startpagina"
+    disabled: true
+    inactive: false
+  - name: "startpagina images"
+    disabled: true
+    inactive: false
+  - name: "startpagina news"
+    disabled: true
+    inactive: false
+  - name: "startpagina videos"
+    disabled: true
+    inactive: false
+  - name: "steam"
+    disabled: false
+  - name: "stocksnap"
+    disabled: false
+  - name: "superuser"
+    disabled: false
+  - name: "swisscows"
+    disabled: false
+    inactive: false
+  - name: "swisscows images"
+    disabled: true
+    inactive: false
+  - name: "swisscows news"
+    disabled: true
+    inactive: false
+  - name: "swisscows videos"
+    disabled: false
+    inactive: false
+  - name: "tagesschau"
+    disabled: false
+  - name: "tiger"
+    disabled: true
+    inactive: false
+  - name: "tiger news"
+    disabled: false
+    inactive: false
+  - name: "tineye"
+    disabled: true
+  - name: "tmdb"
+    disabled: true
+  - name: "tokyotoshokan"
+    disabled: true
+  - name: "tonline"
+    disabled: true
+    inactive: false
+  - name: "tonline images"
+    disabled: false
+    inactive: false
+  - name: "tonline news"
+    disabled: true
+    inactive: false
+  - name: "tonline videos"
+    disabled: true
+    inactive: false
+  - name: "tootfinder"
+    disabled: false
+  - name: "tusksearch"
+    disabled: true
+  - name: "tusksearch images"
+    disabled: true
+  - name: "tusksearch news"
+    disabled: true
+  - name: "tusksearch videos"
+    disabled: true
+  - name: "unobtanium"
+    disabled: true
+    inactive: false
+  - name: "unsplash"
+    disabled: true
+  - name: "uxwing"
+    disabled: false
+  - name: "vimeo"
+    disabled: true
+  - name: "voidlinux"
+    disabled: false
+  - name: "vuhuv"
+    disabled: true
+  - name: "vuhuv images"
+    disabled: true
+  - name: "vuhuv videos"
+    disabled: true
+  - name: "wallhaven"
+    disabled: false
+    inactive: false
+  - name: "wiby"
+    disabled: false
+  - name: "wikibooks"
+    disabled: false
+  - name: "wikicommons.audio"
+    disabled: false
+  - name: "wikicommons.files"
+    disabled: false
+  - name: "wikicommons.images"
+    disabled: false
+  - name: "wikicommons.videos"
+    disabled: false
+  - name: "wikidata"
+    disabled: false
+  - name: "wikimini"
+    disabled: true
+  - name: "wikinews"
+    disabled: false
+  - name: "wikipedia"
+    disabled: false
+  - name: "wikiquote"
+    disabled: false
+  - name: "wikisource"
+    disabled: false
+  - name: "wikispecies"
+    disabled: false
+  - name: "wikiversity"
+    disabled: false
+  - name: "wikivoyage"
+    disabled: false
+  - name: "wiktionary"
+    disabled: false
+  - name: "wolframalpha"
+    disabled: true
+  - name: "wordnik"
+    disabled: false
+  - name: "woxikon.de synonyme"
+    disabled: true
+  - name: "wttr.in"
+    disabled: true
+  - name: "xonaly"
+    disabled: false
+    inactive: false
+  - name: "xprivo"
+    disabled: false
+    inactive: false
+  - name: "xprivo news"
+    disabled: false
+    inactive: false
+  - name: "xprivo videos"
+    disabled: false
+    inactive: false
+  - name: "yacy"
+    disabled: true
+  - name: "yacy images"
+    disabled: true
+  - name: "yahoo"
+    disabled: false
+  - name: "yahoo news"
+    disabled: false
+    inactive: false
+  - name: "yandex"
+    disabled: false
+  - name: "yandex images"
+    disabled: false
+  - name: "yandex music"
+    disabled: true
+  - name: "yep"
+    disabled: true
+  - name: "youtube"
+    disabled: false
+  - name: "z-library"
+    disabled: true
+    inactive: false
+  - name: "zapmeta"
+    disabled: true
+  - name: "zoo search"
+    disabled: true
+    inactive: false
+  - name: "ahmia"
+    inactive: true
+  - name: "torch"
+    inactive: true

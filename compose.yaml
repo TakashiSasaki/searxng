@@ -1,0 +1,23 @@
+name: searxng-mcp-local
+services:
+  searxng:
+    build:
+      context: .
+    image: searxng-mcp-cache:2026.10.30
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SEARXNG_PORT:-8081}:8080"
+    env_file:
+      - ./searxng/secret.env
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - ./searxng/cache.yml:/etc/searxng/cache.yml:ro
+      - searxng-data:/var/cache/searxng
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+volumes:
+  searxng-data:
