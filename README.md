@@ -170,7 +170,9 @@ HTTPサーバーを常駐させる場合のユーザーサービス例は[searxn
 
 `tunnel-client dev proxy`のローカル制御プレーンを使い、STDIO・HTTP双方をトンネル経由でも検証しました。検索結果を実際に受信できています。この検証はOpenAIクラウドへの接続ではなく、実際のトンネルID・APIキーは使用していません。ログ内の`tunnel_2222...`はローカルテスト用の固定値で、実際の接続には使いません。[STDIOを中継したログ](logs/tunnel-local-stdio-client.log)、[HTTPを中継したログ](logs/tunnel-local-http-client.log)
 
-実際のOpenAIトンネルも接続済みです。2026-10-31の検証では、認証されたポーリングが成功し、`live=true`・`ready=true`、systemdで単一プロセスが稼働していることを確認しました。ユーザーサービスの自動起動が有効で、ホストのユーザーlingerも有効です。クラウド側のアプリからのツール呼び出しは、まだ観測されていません。[接続検証記録](logs/tunnel-cloud-verification.json)
+実際のOpenAIトンネルも接続済みです。2026-10-31の検証では、認証されたポーリングが成功し、`live=true`・`ready=true`、systemdで単一プロセスが稼働していることを確認しました。ユーザーサービスの自動起動が有効で、ホストのユーザーlingerも有効です。[初期接続の検証記録](logs/tunnel-cloud-verification.json)
+
+同日、ユーザーからChatGPTでBing・arXivなどを使った実検索の成功報告を受けました。サーバー側でもMCP初期化の成功とクラウドへの応答受理を確認し、ChatGPTからの実利用まで検証済みとしました。確認時点の応答受理は26件で、検索以外のプロトコル要求も含みます。個別の検索エンジンの成功はユーザー報告に基づきます。[実利用の確認記録（ローカル）](logs/tunnel-cloud-acceptance.json)
 
 | 項目 | 設定 |
 | --- | --- |
@@ -380,6 +382,7 @@ Claude Codeはプロジェクトルートの`.mcp.json`へ、[configs/claude-cod
 | 検証 | 結果 | 実行ログ |
 | --- | --- | --- |
 | MCPの単体・両トランスポート | 24テスト成功 | [transport-tests.log](logs/transport-tests.log) |
+| ChatGPTからの実検索 | Bing・arXivなどの成功をユーザーが確認。サーバー側でもMCP初期化・クラウドへの応答受理を観測 | [実利用の確認記録](logs/tunnel-cloud-acceptance.json) |
 | 実検索のHTTP・STDIO確認 | 両方で3件を取得 | [HTTP](logs/transport-live-http.log)、[STDIO](logs/transport-live-stdio.log) |
 | tunnel-clientのローカル中継 | 両方式で検索成功 | [HTTP](logs/tunnel-local-http-client.log)、[STDIO](logs/tunnel-local-stdio-client.log) |
 | SearXNG標準SQLiteを使うキャッシュ | 16テスト成功 | [native-cache-tests.log](logs/native-cache-tests.log) |
