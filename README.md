@@ -257,6 +257,42 @@ sudo docker compose exec -T searxng /usr/local/searxng/.venv/bin/python /opt/sea
 
 DockerサービスはOS起動時の自動起動が有効です。SearXNGコンテナは`restart: unless-stopped`で起動します。手動停止したコンテナは、停止状態を維持します。OS再起動そのものは検証目的では実行していません。
 
+## トップページのキャッシュ統計
+
+`web/index.html` がトップページです。SearXNGコンテナ内の追加モジュール
+`native_cache/cache_stats.py` が、`GET /api/cache-stats` へ読み取り専用の集計を返します。
+`native_cache/cached_app.py` で既存のFlaskアプリに登録し、新しい常駐サービスは追加しません。
+Caddyでは `/` にHTMLを配信し、`/api/cache-stats` だけをバックエンドの
+`127.0.0.1:8081` へ転送します。MCPのアクセス制限は別に維持します。
+
+表示する情報は次のとおりです。
+
+- 保存レコード総数と、検索結果JSON・検索エンジン内部情報などの種類別件数。
+- DBの期限による期限内・期限切れ件数。これは検索条件や設定まで一致するキャッシュヒットの保証ではありません。
+- 直列化された保存値のバイト数と、SQLite本体・WAL・SHMのファイル容量・合計。
+- 現在のキャッシュ保持期間の設定と、統計の最終集計時刻。
+
+検索語・保存キー・結果の本文・URL・内部パスは統計APIに含めません。
+保存値の復号・デシリアライズも行いません。読み取り用のSQLite接続を使用し、
+統計の取得で期限切れ清掃、チェックポイント、検索リクエストを実行しません。
+DBが利用できない場合は503を返し、空キャッシュの0件と区別します。
+
+HTMLと統計APIは `Cache-Control: no-store` で配信します。
+ページ表示中は10秒ごとに再取得し、タブへ戻った際と手動ボタンでも更新できます。
+更新に失敗した場合は前回の値を残して、その集計が古いことを表示します。
+既存のTTLと、容量上限を設けない方針は維持します。
+
+派生コンテナのビルド時は `SOURCE_REVISION` にGitの短縮コミットを渡します。
+未コミット変更がある場合は `.dirty` を付けます。イメージのラベルと起動ログは
+上流の `2026.10.30-ffa88e3ba` に `+local.<revision>` を付けて識別します。
+追加ラベルは `work.moukaeritai.searxng-cache.*` を使用し、上流イメージのラベルも保持します。
+引数のないビルドは `+local.archive` と表示されます。
+
+```bash
+sudo docker compose build --build-arg SOURCE_REVISION="$(git rev-parse --short=12 HEAD)" searxng
+sudo docker compose up -d --no-build searxng
+```
+
 ## 利用できる検索サービス
 
 2026-10-31（UTC）に、このホストから各エンジンを個別に呼び出して検査しました。最初に328種類を検査し、0件だった37種類はサービスに合った検索語でも確認しました。設定不足だったPipedの音楽モードも修正して検査しています。
