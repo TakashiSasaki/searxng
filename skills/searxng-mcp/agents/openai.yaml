@@ -1,0 +1,4 @@
+interface:
+  display_name: "SearXNG MCP"
+  short_description: "Maintain SearXNG search tools and persistent SQLite caching"
+  default_prompt: "Use $searxng-mcp to maintain my search bridge, cache settings, and MCP connection."

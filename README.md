@@ -23,7 +23,10 @@
 └── main/            mainブランチの作業ディレクトリ
 ```
 
-`main/AGENTS.md`には、このブリッジの開発・検証手順を記載しています。GitHubのリポジトリやremoteは未作成です。後で公開するときは`github`というremote名を使います。
+`main/AGENTS.md`には、このブリッジの開発・検証手順を記載しています。
+GitHubの保存先は非公開の [TakashiSasaki/searxng-mcp](https://github.com/TakashiSasaki/searxng-mcp) です。
+remote名は`github`、取得対象ブランチは`main`です。
+運用・キャッシュ保持方針のエージェントスキルも [skills/searxng-mcp](skills/searxng-mcp/SKILL.md) に保存しています。
 
 `.venv/`、`logs/`、`searxng/secret.env`、キャッシュDB、移行前の設定スナップショットはGit管理から除外します。実際のトンネルIDと秘密ファイルへの参照を含む稼働用プロファイルはリポジトリ外に保持します。`searxng/settings.yml`と設定例には秘密値を入れません。別ホストへ導入する場合は、設定例の絶対パスを配置先へ変更してください。
 
