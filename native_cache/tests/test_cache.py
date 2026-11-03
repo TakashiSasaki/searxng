@@ -1,3 +1,4 @@
+# Copyright (c) 2026 佐々木隆志 (Takashi Sasaki) <takashi316@gmail.com> (https://x.com/TakashiSasaki)
 """Test native SearXNG SQLite persistence and Flask JSON response caching."""
 
 import concurrent.futures
@@ -11,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from flask import Flask, jsonify, request
-from cache_runtime import CONTEXT, DEFAULTS, create_cache, install_search_cache, load_config
+from cache_runtime import CONTEXT, DEFAULTS, QUERY_TTLS, create_cache, install_search_cache, load_config
 
 ROW = {"title": "Example", "url": "https://example.org", "content": "result", "engine": "test"}
 
@@ -163,6 +164,106 @@ class NativeCacheTests(unittest.TestCase):
     def test_invalid_configuration_is_rejected(self):
         path = Path(self.directory.name) / "config.yml"
         for data in [{"search_ttl_seconds": -1}, {"enabled": "yes"}, {"unknown": 1}, {"directory": "relative"}]:
+            path.write_text(json.dumps(data))
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                load_config(str(path))
+
+    def permanent_app(self):
+        config = {**self.config, **dict.fromkeys(QUERY_TTLS, None), "retain_expired_entries": True}
+        cache = create_cache(config)
+        self.addCleanup(cache.DB.close)
+        return config, cache, self.make_app(cache=cache, config=config)
+
+    def test_permanent_response_survives_years_and_a_new_cache_instance(self):
+        config, cache, app = self.permanent_app()
+        first = self.get(app=app).get_json()
+        self.assertIsNone(first["_cache"]["ttl_seconds"])
+        self.assertIsNone(cache.DB.execute(f"SELECT expire FROM {CONTEXT}").fetchone()[0])
+        with patch("cache_runtime.time.time", return_value=time.time() + 100 * 365 * 86400):
+            other = create_cache(config)
+            self.addCleanup(other.DB.close)
+            result = self.get(app=self.make_app(cache=other, config=config)).get_json()
+        self.assertEqual(result["_cache"]["status"], "HIT")
+        self.assertEqual(result["_cache"]["fetched_at"], first["_cache"]["fetched_at"])
+        self.assertEqual(self.calls, 1)
+
+    def test_adopts_saved_expired_queries_without_rewriting_the_payload(self):
+        first = self.get().get_json()
+        with self.cache.DB:
+            self.cache.DB.execute(f"UPDATE {CONTEXT} SET expire = 1")
+        before = self.cache.DB.execute(f"SELECT value FROM {CONTEXT}").fetchone()[0]
+        _, cache, app = self.permanent_app()
+        result = self.get(app=app).get_json()
+        self.assertEqual(result["_cache"]["status"], "HIT")
+        self.assertIsNone(result["_cache"]["ttl_seconds"])
+        self.assertEqual(result["_cache"]["fetched_at"], first["_cache"]["fetched_at"])
+        self.assertEqual(cache.DB.execute(f"SELECT value FROM {CONTEXT}").fetchone()[0], before)
+        self.assertEqual(self.calls, 1)
+
+    def test_retains_expired_engine_rows_but_renews_engine_state(self):
+        config, cache, _ = self.permanent_app()
+        cache.set("bootstrap", "old-engine-state", expire=60, ctx="eng_demo")
+        with cache.DB:
+            cache.DB.execute("UPDATE eng_demo SET expire = 1")
+        self.assertIsNone(cache.get("bootstrap", ctx="eng_demo"))
+        cache.maintenance(force=True, truncate=True)
+        self.assertEqual(cache.DB.execute("SELECT COUNT(*) FROM eng_demo").fetchone()[0], 1)
+        other = create_cache(config)
+        self.addCleanup(other.DB.close)
+        self.assertEqual(other.DB.execute("SELECT COUNT(*) FROM eng_demo").fetchone()[0], 1)
+        other.set("bootstrap", "new-engine-state", expire=60, ctx="eng_demo")
+        self.assertEqual(other.get("bootstrap", ctx="eng_demo"), "new-engine-state")
+
+    def test_permanent_news_weather_and_empty_queries_are_cached(self):
+        _, _, app = self.permanent_app()
+        for query, params in [("general", {}), ("news", {"engines": "news-engine"}),
+                              ("weather", {"engines": "weather-engine"}), ("empty", {})]:
+            self.get(query, app=app, **params)
+            result = self.get(query, app=app, **params).get_json()
+            self.assertEqual(result["_cache"]["status"], "HIT")
+            self.assertIsNone(result["_cache"]["ttl_seconds"])
+        self.assertEqual(self.calls, 4)
+
+    def test_failed_refresh_keeps_a_permanent_response_and_success_updates_it(self):
+        _, cache, app = self.permanent_app()
+        first = self.get(app=app).get_json()
+        with patch.dict(app.view_functions, {"search": lambda: (jsonify(error="unavailable"), 503)}):
+            failed = self.get(app=app, headers={"Cache-Control": "no-cache"})
+        self.assertEqual(failed.status_code, 503)
+        result = self.get(app=app).get_json()
+        self.assertEqual(result["_cache"]["status"], "HIT")
+        self.assertEqual(result["_cache"]["fetched_at"], first["_cache"]["fetched_at"])
+        refreshed = self.get(app=app, headers={"Cache-Control": "no-cache"}).get_json()
+        self.assertEqual(refreshed["_cache"]["status"], "REFRESH")
+        self.assertIsNone(refreshed["_cache"]["ttl_seconds"])
+        self.assertIsNone(cache.DB.execute(f"SELECT expire FROM {CONTEXT}").fetchone()[0])
+
+    def test_concurrent_permanent_queries_are_coalesced(self):
+        _, _, app = self.permanent_app()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+            statuses = list(executor.map(lambda _: self.get("slow", app=app).get_json()["_cache"]["status"], range(5)))
+        self.assertEqual(statuses.count("MISS"), 1)
+        self.assertEqual(statuses.count("HIT"), 4)
+        self.assertEqual(self.calls, 1)
+
+    def test_finite_ttl_can_be_restored_for_permanent_records(self):
+        config, cache, app = self.permanent_app()
+        self.get(app=app)
+        finite = self.make_app(cache=cache, config={**config, "search_ttl_seconds": 1})
+        with patch("cache_runtime.time.time", return_value=time.time() + 100):
+            result = self.get(app=finite).get_json()
+        self.assertEqual(result["_cache"]["status"], "MISS")
+        self.assertEqual(result["_cache"]["ttl_seconds"], 1)
+        self.assertEqual(self.calls, 2)
+
+    def test_nullable_ttls_are_distinct_from_invalid_config_and_disabled_caching(self):
+        path = Path(self.directory.name) / "retention.yml"
+        path.write_text(json.dumps({**dict.fromkeys(QUERY_TTLS, None), "retain_expired_entries": True}))
+        config = load_config(str(path))
+        self.assertTrue(config["retain_expired_entries"])
+        self.assertTrue(all(config[key] is None for key in QUERY_TTLS))
+        for data in [{"engine_default_ttl_seconds": None}, {"maintenance_seconds": None},
+                     {"retain_expired_entries": "true"}, {"search_ttl_seconds": False}]:
             path.write_text(json.dumps(data))
             with self.subTest(data=data), self.assertRaises(ValueError):
                 load_config(str(path))

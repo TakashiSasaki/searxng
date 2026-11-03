@@ -50,7 +50,7 @@ class CacheStatisticsTests(unittest.TestCase):
             data = read_cache_statistics(self.path)
         self.assertEqual(data["summary"], {
             "entries": 5, "unexpired_entries": 3, "expired_entries": 1,
-            "invalid_expiry_entries": 1, "value_bytes": sum(len(row[2]) for row in rows),
+            "permanent_entries": 0, "invalid_expiry_entries": 1, "value_bytes": sum(len(row[2]) for row in rows),
         })
         groups = {group["kind"]: group for group in data["groups"]}
         self.assertEqual(groups["search_responses"]["entries"], 2)
@@ -73,6 +73,16 @@ class CacheStatisticsTests(unittest.TestCase):
         self.assertEqual(data["summary"]["entries"], 0)
         self.assertEqual(data["summary"]["value_bytes"], 0)
         self.assertTrue(all(not file["exists"] for file in data["files"] if file["role"] != "database"))
+
+    def test_null_search_expiry_is_permanent_and_null_engine_expiry_is_invalid(self):
+        self.insert("search_responses", "query", b"saved-response", None)
+        self.insert("eng_demo", "bootstrap", b"invalid-expiry", None)
+        data = read_cache_statistics(self.path)
+        self.assertEqual(data["summary"]["entries"], 2)
+        self.assertEqual(data["summary"]["permanent_entries"], 1)
+        self.assertEqual(data["summary"]["unexpired_entries"], 1)
+        self.assertEqual(data["summary"]["expired_entries"], 0)
+        self.assertEqual(data["summary"]["invalid_expiry_entries"], 1)
 
     def test_missing_or_unsupported_databases_fail_without_creating_a_file(self):
         missing = self.path.with_name("missing.sqlite")

@@ -8,10 +8,10 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-FIELDS = ("entries", "unexpired_entries", "expired_entries", "invalid_expiry_entries", "value_bytes")
+FIELDS = ("entries", "unexpired_entries", "expired_entries", "permanent_entries", "invalid_expiry_entries", "value_bytes")
 POLICY_FIELDS = (
     "enabled", "search_ttl_seconds", "news_ttl_seconds", "weather_ttl_seconds",
-    "empty_ttl_seconds", "engine_default_ttl_seconds", "maintenance_seconds",
+    "empty_ttl_seconds", "engine_default_ttl_seconds", "maintenance_seconds", "retain_expired_entries",
 )
 
 
@@ -35,11 +35,13 @@ def read_cache_statistics(path: str | Path) -> dict:
             if table == "properties":
                 continue
             quoted = '"' + table.replace('"', '""') + '"'
+            permanent = "expire IS NULL" if table == "search_responses" else "0"
             row = connection.execute(f"""
                 SELECT COUNT(*),
-                    COALESCE(SUM(CASE WHEN typeof(expire) = 'integer' AND expire >= ? THEN 1 ELSE 0 END), 0),
+                    COALESCE(SUM(CASE WHEN ({permanent}) OR (typeof(expire) = 'integer' AND expire >= ?) THEN 1 ELSE 0 END), 0),
                     COALESCE(SUM(CASE WHEN typeof(expire) = 'integer' AND expire < ? THEN 1 ELSE 0 END), 0),
-                    COALESCE(SUM(CASE WHEN typeof(expire) != 'integer' THEN 1 ELSE 0 END), 0),
+                    COALESCE(SUM(CASE WHEN {permanent} THEN 1 ELSE 0 END), 0),
+                    COALESCE(SUM(CASE WHEN NOT ({permanent}) AND typeof(expire) != 'integer' THEN 1 ELSE 0 END), 0),
                     COALESCE(SUM(LENGTH(CAST(value AS BLOB))), 0)
                 FROM {quoted}
             """, (now, now)).fetchone()

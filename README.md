@@ -209,21 +209,27 @@ systemctl --user status tunnel-client@searxng.service --no-pager
 
 MCPサーバーはホストの`server.py`、検索サーバーはDockerのSearXNGです。検索結果のキャッシュはSearXNG側の追加モジュールで実行します。このため、MCP以外からのJSON API検索も同じキャッシュを共有します。対象は`GET /search?format=json`と`GET /?format=json`です。
 
-保存・期限切れ削除にはSearXNG標準の`ExpireCacheSQLite`を使います。内部エンジン用の`EngineCache`も同じ永続DBへ接続し、以前の`/tmp`にあった内部キャッシュはSQLiteのバックアップ機能で移行しました。追加したのは検索JSON全体を保存・再利用するFlaskフックと設定の読み込みです。キャッシュ用の外部サービスや追加Python依存はありません。[SearXNGのEngineCache仕様](https://docs.searxng.org/dev/engines/enginelib.html#searx.enginelib.EngineCache)
+保存にはSearXNG標準の`ExpireCacheSQLite`を拡張した`RetainedCache`を使います。内部エンジン用の`EngineCache`も同じ永続DBへ接続します。検索結果の期限なし保存と、自動清掃を停止する保持モードを追加しています。キャッシュ用の外部サービスや追加Python依存はありません。[SearXNGのEngineCache仕様](https://docs.searxng.org/dev/engines/enginelib.html#searx.enginelib.EngineCache)
 
 設定ファイルは[searxng/cache.yml](searxng/cache.yml)です。
 
-| 設定 | 初期値 | 意味 |
+| 設定 | このホストの設定 | 意味 |
 | --- | ---: | --- |
-| `search_ttl_seconds` | 86400 | 一般検索は24時間再利用 |
-| `news_ttl_seconds` | 900 | ニュース・`time_range=day`は最大15分 |
-| `weather_ttl_seconds` | 300 | 天気・通貨は最大5分 |
-| `empty_ttl_seconds` | 60 | エラーのない0件の検索は最大1分 |
-| `engine_default_ttl_seconds` | 604800 | 内部エンジン用キャッシュの既定期間は7日。エンジン側に個別の期限指定があれば、その指定を使用 |
-| `maintenance_seconds` | 300 | SearXNG内部の期限切れ清掃を5分間隔で実行 |
+| `search_ttl_seconds` | `null` | 一般検索は期限なしで再利用 |
+| `news_ttl_seconds` | `null` | ニュース・`time_range=day`も期限なし |
+| `weather_ttl_seconds` | `null` | 天気・通貨も期限なし |
+| `empty_ttl_seconds` | `null` | エラーのない0件の検索も期限なし |
+| `retain_expired_entries` | `true` | 自動削除を停止し、期限切れの内部情報もDBに保持 |
+| `engine_default_ttl_seconds` | 604800 | 内部情報の更新判定の既定期間は7日。エンジン指定が優先。期限が過ぎても保持モード中は行を削除しない |
+| `maintenance_seconds` | 300 | 自動削除を有効にした場合の清掃間隔。保持モード中は清掃を実行しない |
 | `enabled` | `true` | 検索JSON全体のキャッシュを有効化 |
 
-検索用TTLを`0`にすると該当する検索結果の保存・再利用を無効化します。設定変更後は`sudo docker compose restart searxng`で反映します。期限が過ぎた検索結果は再検索します。期限切れの結果を現在の検索結果として返す処理は入れていません。
+2026-11-03のユーザー指定により、検索結果は期限なし・キャッシュの自動削除なしで運用します。
+検索用TTLの`null`は期限なし、`0`はその種類の保存・再利用の無効化、正の整数は秒数です。
+未指定時の有限TTLも引き続きサポートします。設定変更後はコンテナの再起動で反映します。
+期限なしへ移行するときは、まだDBに残っている検索応答の期限をSQLの`NULL`へ変更し、本文と取得時刻は保持します。
+内部情報は期限切れ後に必要に応じて再取得し、同じキーの値を更新します。古い内部情報を期限切れだけで自動削除することはありません。
+検索結果も`force_refresh: true`で明示的に更新できます。取得失敗時は以前の保存内容を保持します。
 
 保存先はコンテナ内の`/var/cache/searxng/persistent-cache/cache.sqlite`です。既存の名前付きボリューム`searxng-mcp-local_searxng-data`へ保存されるため、MCP終了、SearXNG再起動、コンテナ再作成後も残ります。ボリュームを削除する`docker compose down -v`はキャッシュも削除します。
 
@@ -245,7 +251,7 @@ CLIからの強制更新：
 .venv/bin/python test_client.py --url http://127.0.0.1:8081 --query searxng --engines github --language all --refresh
 ```
 
-使用量の確認、検索結果だけの削除、期限切れ清掃：
+使用量の確認、明示的な検索結果削除、メンテナンス操作：
 
 ```bash
 sudo docker compose exec -T searxng /usr/local/searxng/.venv/bin/python /opt/searxng-cache/cache_admin.py status
@@ -253,7 +259,8 @@ sudo docker compose exec -T searxng /usr/local/searxng/.venv/bin/python /opt/sea
 sudo docker compose exec -T searxng /usr/local/searxng/.venv/bin/python /opt/searxng-cache/cache_admin.py maintenance
 ```
 
-ご指定により、キャッシュ全体の容量上限は実装していません。期限切れのレコードは削除されますが、SQLite本体は空き領域を再利用するため、DBファイルが直ちに縮むとは限りません。
+保持モード中は`maintenance`も自動清掃を実行しません。`clear-searches`は明示的な削除命令です。
+ご指定により、キャッシュ全体の容量上限も実装していません。SQLite本体には空き領域なども含まれます。
 
 DockerサービスはOS起動時の自動起動が有効です。SearXNGコンテナは`restart: unless-stopped`で起動します。手動停止したコンテナは、停止状態を維持します。OS再起動そのものは検証目的では実行していません。
 
@@ -268,7 +275,7 @@ Caddyでは `/` にHTMLを配信し、`/api/cache-stats` だけをバックエ�
 表示する情報は次のとおりです。
 
 - 保存レコード総数と、検索結果JSON・検索エンジン内部情報などの種類別件数。
-- DBの期限による期限内・期限切れ件数。これは検索条件や設定まで一致するキャッシュヒットの保証ではありません。
+- DBの期限による期限内・期限切れ・期限なし件数。期限なしの検索応答は`expire IS NULL`で記録します。期限内件数は検索条件や設定まで一致するキャッシュヒットの保証ではありません。
 - 直列化された保存値のバイト数と、SQLite本体・WAL・SHMのファイル容量・合計。
 - 現在のキャッシュ保持期間の設定と、統計の最終集計時刻。
 
@@ -280,7 +287,7 @@ DBが利用できない場合は503を返し、空キャッシュの0件と区�
 HTMLと統計APIは `Cache-Control: no-store` で配信します。
 ページ表示中は10秒ごとに再取得し、タブへ戻った際と手動ボタンでも更新できます。
 更新に失敗した場合は前回の値を残して、その集計が古いことを表示します。
-既存のTTLと、容量上限を設けない方針は維持します。
+現在の期限なし・自動削除停止の方針と、容量上限を設けない方針を表示します。
 
 派生コンテナのビルド時は `SOURCE_REVISION` にGitの短縮コミットを渡します。
 未コミット変更がある場合は `.dirty` を付けます。イメージのラベルと起動ログは
@@ -446,7 +453,7 @@ Claude Codeはプロジェクトルートの`.mcp.json`へ、[configs/claude-cod
 
 24テストで、入力・URL検証、HTTPパラメーター、件数制限、HTML整形、不正JSON、400/403/429/503、接続不能、タイムアウト、エンジン一覧・絞り込み、検索先の指定、未登録名の拒否、翻訳・回答・情報ボックスの変換、強制更新と取得時刻の引き継ぎ、HTTPとSTDIOでの同等の動作を確認します。実際のSTDIO子プロセスとローカルHTTPテストサーバーを使い、MCPの初期化、ツール一覧、`isError`、エラー後の検索成功も検証します。
 
-キャッシュ側の16テストは、Docker内の実際のSearXNG標準SQLite実装とFlaskテストアプリを使用します。永続化、有効期限、0件の短期保存、キーの分離、同時検索の再利用、強制更新、キャッシュエラー時の通常検索を検証します。外部ネットワークは使いません。
+キャッシュ・統計側の30テストは、Docker内のSearXNG標準SQLite実装とFlaskテストアプリを使用します。有限TTLと期限なし、期限切れ行の保持、検索応答の移行、取得時刻の維持、同時検索の再利用、強制更新と失敗時の保全、統計APIの読み取り・秘匿性を検証します。外部ネットワークは使いません。
 
 ```bash
 sudo docker run --rm --network none --entrypoint /usr/local/searxng/.venv/bin/python --workdir /opt/searxng-cache searxng-mcp-cache:2026.10.30 -m unittest discover -s tests -v

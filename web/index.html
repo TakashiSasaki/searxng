@@ -244,9 +244,10 @@
             <tbody id="cache-files"><tr><td colspan="2">読み込み中…</td></tr></tbody>
           </table>
           <p class="cache-note">保存件数は検索JSON全体と検索エンジン内部情報のレコード数です。検索結果に含まれるリンクの件数ではありません。</p>
-          <p class="cache-note">「期限内」はDBの有効期限による集計です。検索条件や設定によっては再利用されない場合があります。期限切れデータは既存の清掃処理で削除されます。</p>
+          <p class="cache-note">「期限内」はDBの有効期限による集計です。検索条件や設定によっては再利用されない場合があります。内部情報は必要に応じて再取得されます。</p>
           <p class="cache-note">保存データ量は直列化された値のバイト数、ファイル容量はDB・WAL・SHMの合計です。空き領域などを含むため、両者は一致しません。</p>
           <p class="cache-note" id="cache-policy"></p>
+          <p class="cache-note" id="cache-retention-note"></p>
         </div>
         <p class="cache-note">最終集計：<time id="cache-observed-at">—</time></p>
         <noscript><p>キャッシュ統計の自動更新には JavaScript が必要です。</p></noscript>
@@ -400,13 +401,15 @@
         }
         if (typeof data.policy?.enabled !== "boolean") throw new Error("Invalid policy");
         for (const field of ["search_ttl_seconds", "news_ttl_seconds", "weather_ttl_seconds", "empty_ttl_seconds", "engine_default_ttl_seconds"]) {
-          if (!Number.isSafeInteger(data.policy[field]) || data.policy[field] < 0) throw new Error("Invalid retention");
+          if (data.policy[field] !== null && (!Number.isSafeInteger(data.policy[field]) || data.policy[field] < 0)) throw new Error("Invalid retention");
         }
         const kindRows = document.createDocumentFragment();
         for (const group of data.groups) {
           const row = document.createElement("tr");
           const name = cell(row, labels.get(group.kind) || group.kind);
-          const detail = "期限内 " + count(group.unexpired_entries) + " 件・期限切れ " + count(group.expired_entries) + " 件";
+          const detail = "期限内 " + count(group.unexpired_entries) + " 件" +
+            (group.permanent_entries ? "（うち期限なし " + count(group.permanent_entries) + " 件）" : "") +
+            "・期限切れ " + count(group.expired_entries) + " 件";
           if (detail) { const small = document.createElement("small"); small.textContent = detail; name.appendChild(small); }
           cell(row, count(group.entries), true);
           cell(row, bytes(group.value_bytes), true);
@@ -433,8 +436,10 @@
         document.getElementById("cache-total-json").textContent = bytes(data.summary.value_bytes);
         document.getElementById("cache-expiry-summary").textContent =
           "期限内 " + count(data.summary.unexpired_entries) + " 件 ／ 期限切れ " + count(data.summary.expired_entries) + " 件" +
+          (data.summary.permanent_entries ? " ／ 期限なし " + count(data.summary.permanent_entries) + " 件" : "") +
           (data.summary.invalid_expiry_entries ? " ／ 期限情報不正 " + count(data.summary.invalid_expiry_entries) + " 件" : "");
         function duration(seconds) {
+          if (seconds === null) return "期限なし";
           if (seconds === 0) return "無効";
           for (const [unit, divisor] of [["日", 86400], ["時間", 3600], ["分", 60], ["秒", 1]]) {
             if (seconds % divisor === 0) return count(seconds / divisor) + unit;
@@ -444,7 +449,10 @@
         document.getElementById("cache-policy").textContent = "検索結果キャッシュ：" + (policy.enabled ? "有効" : "無効") +
           "。保持期間：一般 " + duration(policy.search_ttl_seconds) + "、ニュース " + duration(policy.news_ttl_seconds) +
           "、天気・通貨 " + duration(policy.weather_ttl_seconds) + "、0件の検索 " + duration(policy.empty_ttl_seconds) +
-          "。内部情報の既定 " + duration(policy.engine_default_ttl_seconds) + "。";
+          "。内部情報の更新判定の既定 " + duration(policy.engine_default_ttl_seconds) + "。";
+        document.getElementById("cache-retention-note").textContent = policy.retain_expired_entries
+          ? "自動削除：停止。期限切れの内部情報もDBに残し、必要に応じて新しい内容へ更新します。"
+          : "自動削除：有効。期限切れデータは既存の清掃処理で削除されます。";
         observed.dateTime = data.observed_at;
         observed.textContent = date(data.observed_at);
         observed.title = data.observed_at;

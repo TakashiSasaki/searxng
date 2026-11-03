@@ -1,10 +1,13 @@
 # JSON search-response caching, backed by SearXNG's ExpireCacheSQLite.
 enabled: true
 directory: /var/cache/searxng/persistent-cache
-search_ttl_seconds: 86400
-news_ttl_seconds: 900
-weather_ttl_seconds: 300
-empty_ttl_seconds: 60
+# null means no expiry; 0 still disables caching for that query class.
+search_ttl_seconds: null
+news_ttl_seconds: null
+weather_ttl_seconds: null
+empty_ttl_seconds: null
+# Keep expired engine state in SQLite while allowing engines to renew it.
+retain_expired_entries: true
 # Native engines can request their own expiry; this is their default.
 engine_default_ttl_seconds: 604800
 maintenance_seconds: 300
