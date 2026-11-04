@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="searxng-mcp-title searxng-mcp-desc">
+<!-- Copyright (c) 2026 佐々木隆志 (Takashi Sasaki) <takashi316@gmail.com> (https://x.com/TakashiSasaki) -->
+<title id="searxng-mcp-title">SearXNG MCP</title>
+<desc id="searxng-mcp-desc">複数の検索先が集まる、ひとつのレンズ。</desc>
+<defs>
+  <linearGradient id="searxng-mcp-bg" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#43613A"/><stop offset="1" stop-color="#213F33"/>
+  </linearGradient>
+  <radialGradient id="searxng-mcp-light" cx=".2" cy="0" r="1">
+    <stop stop-color="#D4EF92" stop-opacity=".14"/><stop offset="1" stop-color="#D4EF92" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="256" height="256" rx="0" fill="url(#searxng-mcp-bg)"/>
+<rect width="256" height="256" rx="0" fill="url(#searxng-mcp-light)"/>
+<g transform="translate(128 128) scale(.92) translate(-128 -128)"><path d="M150 151L195 196" fill="none" stroke="#D4EF92" stroke-width="23" stroke-linecap="round"/><circle cx="110" cy="111" r="48" fill="none" stroke="#F6FAFF" stroke-width="19"/><path d="M90 99L110 115L130 99M110 115V133" fill="none" stroke="#D4EF92" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

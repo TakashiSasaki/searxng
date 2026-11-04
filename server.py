@@ -5,18 +5,20 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import json
 import math
 import os
 import re
 import sys
 from html.parser import HTMLParser
+from pathlib import Path
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 import httpx
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
-from mcp.types import ToolAnnotations
+from mcp.types import Icon, ToolAnnotations
 from pydantic import BaseModel, Field
 from starlette.responses import JSONResponse
 from version import version
@@ -26,6 +28,9 @@ DEFAULT_TIMEOUT = 30.0
 
 mcp = FastMCP(
     "SearXNG Search",
+    website_url="https://searxng.moukaeritai.work/",
+    icons=[Icon.model_validate(icon) for icon in json.loads(
+        (Path(__file__).parent / "web" / "server-icons.json").read_text())],
     instructions=(
         "Search the web through the configured SearXNG instance. "
         "Use searxng_list_engines to discover services and pass their exact names "
