@@ -185,6 +185,25 @@ pre-change SQLite backup are under the owning checkout's `logs/no-expiry/`.
 
 ## Checks and evidence
 
+The research-usability update returns search results in one text JSON block,
+with the same structured `result` array and additional `search_info`: requested,
+returned and backend candidate counts, selection mode, selected/observed engines,
+upstream failures, cache provenance and shortfall warnings. Verify all rows in
+content[0] as well as structuredContent; ten text blocks previously held ten rows,
+so a client reading the first block alone could miss the others. That is a
+serialization risk, not proof of a particular Gemini client's behavior.
+
+Implicit Japanese general searches prefer currently enabled bing/brave/
+duckduckgo/yahoo from the live catalog. Explicit engines, category searches,
+translation syntax and query shortcuts retain control. Discovery has a bounded
+deadline and category fallback; registration/enabled state is not a guarantee of
+availability. max_results is a cap, not a minimum. Preserve cached sparse results;
+force_refresh is an explicit refresh rather than TTL cleanup. No backend rebuild
+is needed for this adapter change. Reload both the HTTP adapter and the owning
+STDIO tunnel when idle, keeping one poller and the named SQLite volume.
+The adapter now reports the pinned backend version plus .local.<commit> in
+initialize, healthz and startup stderr.
+
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python -m pip check

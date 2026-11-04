@@ -20,7 +20,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 SERVER = Path(__file__).resolve().parents[1] / "server.py"
 ENGINES = [{"name": "fixture", "categories": ["it", "general"], "enabled": True, "shortcut": "fx"}]
-ROWS = [{"title": "Fixture", "url": "https://example.org/", "content": "検索結果", "engine": "fixture"}]
+ROWS = [{"title": f"Fixture {i}", "url": f"https://example.org/{i}", "content": "検索結果", "engine": "fixture"} for i in range(10)]
 
 
 class TransportTests(unittest.IsolatedAsyncioTestCase):
@@ -60,8 +60,11 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 catalog = await session.call_tool("searxng_list_engines", {"category": "it"})
                 self.assertFalse(catalog.isError)
                 self.assertEqual(catalog.structuredContent["result"][0]["name"], "fixture")
-                success = await session.call_tool("searxng_search", {"query": "日本語", "engines": ["fixture"]})
+                success = await session.call_tool("searxng_search", {"query": "日本語", "engines": ["fixture"], "max_results": 10})
                 self.assertFalse(success.isError)
+                self.assertEqual(len(success.content),1)
+                self.assertEqual(len(json.loads(success.content[0].text)["result"]),10)
+                self.assertEqual(success.structuredContent["search_info"]["returned_results"],10)
                 self.assertEqual(success.structuredContent["result"][0]["content"], "検索結果")
                 invalid = await session.call_tool("searxng_search", {"query": "test", "engines": ["unknown"]})
                 self.assertTrue(invalid.isError)

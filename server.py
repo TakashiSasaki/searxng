@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import logging
 import math
 import os
+import re
 import sys
 from html.parser import HTMLParser
 from typing import Annotated, Any, Literal
@@ -17,6 +19,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 from starlette.responses import JSONResponse
+from version import version
 
 DEFAULT_URL = "http://localhost:8080"
 DEFAULT_TIMEOUT = 30.0
@@ -36,11 +39,12 @@ mcp = FastMCP(
     stateless_http=True,
     json_response=True,
 )
+mcp._mcp_server.version = version()
 
 
 @mcp.custom_route("/healthz", methods=["GET"])
 async def healthz(_request):
-    return JSONResponse({"status": "ok", "server": "SearXNG Search", "mcp_path": "/mcp"})
+    return JSONResponse({"status": "ok", "server": "SearXNG Search", "mcp_path": "/mcp", "version": mcp._mcp_server.version})
 
 
 class SearchResult(BaseModel):
@@ -59,6 +63,37 @@ class SearchEngine(BaseModel):
     shortcut: str
     language_support: bool
     time_range_support: bool
+
+
+class SearchInfo(BaseModel):
+    requested_results: int
+    returned_results: int
+    backend_results: int
+    selection_mode: str
+    selected_engines: list[str]
+    observed_engines: list[str]
+    unresponsive_engines: list[list[str]]
+    shortfall: bool
+    warnings: list[str]
+    cache_status: str | None = None
+    retrieved_at: str | None = None
+
+
+class SearchResponse(BaseModel):
+    result: list[SearchResult]
+    search_info: SearchInfo
+
+
+JAPANESE_WEB_ENGINES = ("bing", "brave", "duckduckgo", "yahoo")
+
+
+def japanese_general_search(query, language, categories):
+    if categories != ["general"] or re.match(r"^[a-z]{2,3}-[a-z]{2,3}\s", query, re.I):
+        return False
+    if re.search(r"(?:^|\s)!\S+", query):
+        return False  # Honor explicit query shortcuts as well as engines=.
+    return language.lower().startswith("ja") or (not language.lower().startswith("zh")
+        and bool(re.search(r"[\u3040-\u30ff\u3400-\u9fff]", query)))
 
 
 READ_ONLY = ToolAnnotations(
@@ -313,19 +348,22 @@ async def searxng_search(
         Field(min_length=1, description="Exact engine names from searxng_list_engines; overrides categories"),
     ] = None,
     force_refresh: bool = False,
-) -> list[SearchResult]:
+) -> SearchResponse:
     """Search SearXNG and return title, URL, snippet and source engine.
 
     Set engines to search specific services, including default-off engines.
     When engines is supplied, categories is ignored. Unknown names are errors.
-    Omit engines for the instance's default engines in the selected categories.
+    Japanese general searches without engines prefer available enabled broad
+    web engines (bing, brave, duckduckgo, yahoo). Other category defaults remain.
     Translation queries use 'en-ja hello' syntax. Dictionary, weather and
     knowledge answers are included; answers without a source URL link to the
     same search on the configured SearXNG instance.
     Results expose retrieved_at and cache_status when supported by the instance.
     Use force_refresh=True when fresh results are required.
-    Time filters depend on the instance and engines. An empty list means no
-    matches. Failures are returned as MCP tool errors.
+    All rows are returned in ONE JSON text block and structured result array.
+    max_results is an upper bound, not a guaranteed count. search_info reports
+    counts, engine selection/failures, cache provenance and shortfall warnings.
+    Failures without results are MCP tool errors.
     """
     query = query.strip()
     if not query:
@@ -337,7 +375,11 @@ async def searxng_search(
     if not language:
         raise ToolError("language must not be blank; use ja-JP or all.")
     params = {"q": query, "format": "json", "language": language}
+    selected_engines = []
+    selection_mode = "category_defaults"
+    warnings = []
     if engines is not None:
+        selection_mode = "explicit"
         selected_engines = list(dict.fromkeys(engine.strip() for engine in engines))
         if not selected_engines or any(not e or "," in e for e in selected_engines):
             raise ToolError("engines must contain non-empty names without commas.")
@@ -350,7 +392,21 @@ async def searxng_search(
             )
         params["engines"] = ",".join(selected_engines)
     else:
-        params["categories"] = ",".join(selected_categories)
+        if japanese_general_search(query, language, selected_categories):
+            try:
+                async with asyncio.timeout(3):
+                    catalog = await searxng_list_engines()
+                enabled = {engine.name for engine in catalog if engine.enabled_by_default}
+                selected_engines = [name for name in JAPANESE_WEB_ENGINES if name in enabled]
+            except (ToolError, TimeoutError):
+                warnings.append("Engine discovery unavailable; using category defaults.")
+            if selected_engines:
+                params["engines"] = ",".join(selected_engines)
+                selection_mode = "japanese_web_profile"
+            else:
+                warnings.append("Japanese web profile unavailable; using category defaults.")
+        if not selected_engines:
+            params["categories"] = ",".join(selected_categories)
     if time_range is not None:
         params["time_range"] = time_range
     payload = await request_json("/search", params, force_refresh=force_refresh)
@@ -365,6 +421,8 @@ async def searxng_search(
     search_url = str(httpx.URL(endpoint, params={k: v for k, v in params.items() if k != "format"}))
     rows = rows + supplementary_results(payload, query, search_url)
 
+    backend_count = len(rows)
+    observed_engines = set()
     results: list[SearchResult] = []
     for row in rows:
         if not isinstance(row, dict):
@@ -380,13 +438,17 @@ async def searxng_search(
         except ValueError:
             continue
         engine = row.get("engine")
+        row_engines = row.get("engines", [])
+        if isinstance(row_engines, list):
+            observed_engines.update(e for e in row_engines if isinstance(e, str))
         if not isinstance(engine, str) or not engine:
-            engines = row.get("engines", [])
             engine = (
-                ", ".join(e for e in engines if isinstance(e, str))
-                if isinstance(engines, list)
+                ", ".join(e for e in row_engines if isinstance(e, str))
+                if isinstance(row_engines, list)
                 else ""
             )
+        elif engine:
+            observed_engines.add(engine)
         results.append(
             SearchResult(
                 title=title,
@@ -406,7 +468,24 @@ async def searxng_search(
             "SearXNG returned no results and reported upstream engine failures. "
             "Try again or inspect the SearXNG logs and enabled engines."
         )
-    return results
+    issues = []
+    failures = payload.get("unresponsive_engines", [])
+    for issue in failures[:30] if isinstance(failures, list) else []:
+        if isinstance(issue, (list, tuple)):
+            issues.append([str(value)[:160] for value in issue[:2]])
+    if issues:
+        warnings.append("Some upstream engines failed; available results are retained.")
+    if len(results) < max_results:
+        warnings.append("Fewer results than requested are available; max_results is an upper bound.")
+        if cache_status == "HIT":
+            warnings.append("This is a saved response; force_refresh=true requests an update without deleting the saved cache.")
+    return SearchResponse(result=results, search_info=SearchInfo(
+        requested_results=max_results, returned_results=len(results), backend_results=backend_count,
+        selection_mode=selection_mode, selected_engines=selected_engines, observed_engines=sorted(observed_engines),
+        unresponsive_engines=issues, shortfall=len(results)<max_results, warnings=warnings,
+        cache_status=cache_status if isinstance(cache_status,str) else None,
+        retrieved_at=retrieved_at if isinstance(retrieved_at,str) else None,
+    ))
 
 
 def main() -> None:
@@ -422,6 +501,7 @@ def main() -> None:
     # STDOUT belongs exclusively to MCP JSON-RPC messages.
     logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger(__name__).warning("SearXNG MCP starting version=%s", mcp._mcp_server.version)
     mcp.run(transport=args.transport)
 
 

@@ -63,12 +63,12 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
 
         query = "日本語 & format=html + MCP"
         with self.backend(handler):
-            results = await server.searxng_search(query)
+            results = (await server.searxng_search(query)).result
         self.assertEqual(len(results), 5)
         self.assertEqual(results[0].title, "SearXNG & MCP")
         self.assertEqual(results[0].content, "Private web search. 日本語")
         self.assertEqual(results[0].engine, "test-engine")
-        params = requests[0].url.params
+        params = requests[-1].url.params
         self.assertEqual(params["q"], query)
         self.assertEqual(params["format"], "json")
         self.assertEqual(params["categories"], "general")
@@ -85,8 +85,8 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
                 "_cache": {"status": "REFRESH", "fetched_at": "2026-10-31T09:00:00+00:00"},
             })
         with self.backend(handler):
-            results = await server.searxng_search("MCP", force_refresh=True)
-        self.assertEqual(seen[0].headers["cache-control"], "no-cache")
+            results = (await server.searxng_search("MCP", force_refresh=True)).result
+        self.assertEqual(seen[-1].headers["cache-control"], "no-cache")
         self.assertEqual(results[0].cache_status, "REFRESH")
         self.assertEqual(results[0].retrieved_at, "2026-10-31T09:00:00+00:00")
 
@@ -99,10 +99,10 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
 
         os.environ["SEARXNG_URL"] = "https://search.example.test/searx/"
         with self.backend(handler):
-            results = await server.searxng_search(
+            results = (await server.searxng_search(
                 "MCP", categories=["it", "science"], language="all",
                 time_range="week", max_results=2,
-            )
+            )).result
         self.assertEqual(len(results), 2)
         self.assertEqual(seen[0].url.path, "/searx/search")
         self.assertEqual(seen[0].url.params["categories"], "it,science")
@@ -140,9 +140,9 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
 
         os.environ["SEARXNG_URL"] = "http://localhost:8080/prefix/"
         with self.backend(handler):
-            results = await server.searxng_search(
+            results = (await server.searxng_search(
                 "python", categories=["news"], engines=["test-engine", "test-engine"]
-            )
+            )).result
         self.assertEqual(results[0].engine, "test-engine")
         self.assertEqual([r.url.path for r in requests], ["/prefix/config", "/prefix/search"])
         self.assertEqual(requests[-1].url.params["engines"], "test-engine")
@@ -157,7 +157,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
 
         with self.backend(handler):
             with self.assertRaisesRegex(ToolError, "Unknown or unavailable.*typo"):
-                await server.searxng_search("python", engines=["test-engine", "typo"])
+                (await server.searxng_search("python", engines=["test-engine", "typo"])).result
         self.assertEqual(len(requests), 1)
         self.assertEqual(requests[0].url.path, "/config")
 
@@ -165,14 +165,14 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         row = {"title": "Valid", "url": "https://example.org", "engines": ["a", "b"]}
         invalid = [None, {"title": "Bad", "url": "javascript:alert(1)"}, {"url": "https://example.org"}]
         with self.backend(lambda r: httpx.Response(200, json={"results": invalid + [row, ROW]})):
-            results = await server.searxng_search("MCP", max_results=1)
+            results = (await server.searxng_search("MCP", max_results=1)).result
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].engine, "a, b")
         self.assertEqual(results[0].content, "")
 
     async def test_legitimate_empty_results(self):
         with self.backend(lambda r: httpx.Response(200, json={"results": []})):
-            self.assertEqual(await server.searxng_search("no matches"), [])
+            self.assertEqual((await server.searxng_search("no matches")).result, [])
 
     async def test_translation_answers_preserve_examples(self):
         payload = {"results": [], "answers": [{
@@ -180,7 +180,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
             "translations": [{"text": "", "examples": ["hello : こんにちは"], "synonyms": []}],
         }]}
         with self.backend(lambda r: httpx.Response(200, json=payload)):
-            results = await server.searxng_search("en-ja hello")
+            results = (await server.searxng_search("en-ja hello")).result
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].content, "hello : こんにちは")
         self.assertEqual(results[0].engine, "translator")
@@ -193,7 +193,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
             "infoboxes": [{"infobox": "Python", "content": "Programming language", "id": "https://example.org/Python", "engine": "knowledge"}],
         }
         with self.backend(lambda r: httpx.Response(200, json=payload)):
-            results = await server.searxng_search("Python", max_results=2)
+            results = (await server.searxng_search("Python", max_results=2)).result
         self.assertEqual([r.engine for r in results], ["weather", "knowledge"])
         self.assertEqual(results[1].title, "Python")
         self.assertEqual(results[1].url, "https://example.org/Python")
@@ -201,7 +201,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
     async def test_answer_without_url_links_to_same_local_search(self):
         payload = {"results": [], "answers": [{"answer": "hello", "engine": "local-answer"}]}
         with self.backend(lambda r: httpx.Response(200, json=payload)):
-            result = (await server.searxng_search("hello & world", language="all"))[0]
+            result = ((await server.searxng_search("hello & world", language="all")).result)[0]
         url = httpx.URL(result.url)
         self.assertEqual(url.host, "localhost")
         self.assertEqual(url.path, "/search")
@@ -211,7 +211,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
     async def test_blank_auxiliary_answers_are_not_fabricated_results(self):
         payload = {"results": [], "answers": [{}, {"translations": [{"text": ""}]}], "infoboxes": [{}]}
         with self.backend(lambda r: httpx.Response(200, json=payload)):
-            self.assertEqual(await server.searxng_search("no matches"), [])
+            self.assertEqual((await server.searxng_search("no matches")).result, [])
 
     async def test_structured_weather_answer_preserves_zero_values_and_units(self):
         payload = {"results": [], "answers": [{
@@ -223,7 +223,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
             },
         }]}
         with self.backend(lambda r: httpx.Response(200, json=payload)):
-            result = (await server.searxng_search("Tokyo"))[0]
+            result = ((await server.searxng_search("Tokyo")).result)[0]
         self.assertEqual(result.title, "Weather: Tokyo")
         self.assertIn("Temperature: 0 °C", result.content)
         self.assertIn("Humidity: 0 %", result.content)
@@ -234,7 +234,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         payload = {"results": [], "unresponsive_engines": [["google", "CAPTCHA"]]}
         with self.backend(lambda r: httpx.Response(200, json=payload)):
             with self.assertRaisesRegex(ToolError, "upstream engine failures"):
-                await server.searxng_search("MCP")
+                (await server.searxng_search("MCP")).result
 
     async def test_http_errors_have_actionable_messages(self):
         for status, message in [(400, "settings.yml"), (403, "settings.yml"),
@@ -242,12 +242,12 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(status=status):
                 with self.backend(lambda r: httpx.Response(status)):
                     with self.assertRaisesRegex(ToolError, message):
-                        await server.searxng_search("MCP")
+                        (await server.searxng_search("MCP")).result
 
     async def test_html_response_explains_json_and_wrong_endpoint(self):
         with self.backend(lambda r: httpx.Response(200, text="<html>Another app</html>")):
             with self.assertRaisesRegex(ToolError, "SEARXNG_URL.*search.formats"):
-                await server.searxng_search("MCP")
+                (await server.searxng_search("MCP")).result
 
     async def test_malformed_payloads_fail(self):
         for payload in [[], {}, {"results": {}}, {"error": "failed", "results": []},
@@ -255,7 +255,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(payload=payload):
                 with self.backend(lambda r: httpx.Response(200, json=payload)):
                     with self.assertRaises(ToolError):
-                        await server.searxng_search("MCP")
+                        (await server.searxng_search("MCP")).result
 
     async def test_network_errors(self):
         for error, message in [(httpx.ConnectError, "Cannot connect"),
@@ -267,7 +267,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(error=error):
                 with self.backend(handler):
                     with self.assertRaisesRegex(ToolError, message):
-                        await server.searxng_search("MCP")
+                        (await server.searxng_search("MCP")).result
 
     async def test_schema_and_whitespace_validation(self):
         invalid_arguments = [

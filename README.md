@@ -2,6 +2,22 @@
 
 公式Python MCP SDKの`FastMCP`と`httpx.AsyncClient`を使用し、ローカルSearXNGのJSON APIを`searxng_search`・`searxng_list_engines`ツールとして提供します。既定で有効にした検索サービスは、外部APIキーやAPI契約なしで実検索を確認しています。MCPメッセージだけを標準出力へ送り、診断ログは標準エラー出力へ送ります。
 
+## 調査向けの検索応答
+
+`searxng_search` は全件を1つのJSONテキストブロックにまとめ、構造化応答でも
+従来の `result` 配列を維持します。`search_info` に要求件数・返却件数・バックエンドの
+候補数、選定方法、指定/観測エンジン、エンジン障害、キャッシュの元取得時刻を添えます。
+`max_results` は上限です。候補不足は `shortfall: true` と案内を返します。
+保存済みの少数結果を更新したい場合は `force_refresh: true` を指定できます。
+
+日本語の一般検索で `engines` を省略した場合、現在のカタログで有効な
+`bing`・`brave`・`duckduckgo`・`yahoo` を優先します。明示的なエンジン指定、
+翻訳形式、検索ショートカット、専門カテゴリは維持します。カタログを取得できない場合や
+対象エンジンがない場合はカテゴリ既定へ戻し、その旨を通知します。
+
+バージョンは、固定バックエンドの `2026.10.30+ffa88e3ba` を残して
+`.local.<commit>[.dirty]` を付け、MCP initialize・healthz・起動ログに表示します。
+
 ## このホストでの構築結果
 
 - 配置先：`/data/searxng-mcp/main/`
