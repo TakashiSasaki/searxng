@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import logging
 import json
+import logging
 import math
 import os
 import re
@@ -14,19 +14,52 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 import httpx
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
-from mcp.types import Icon, ToolAnnotations
+from mcp.types import CallToolResult, Icon, TextContent, ToolAnnotations
 from pydantic import BaseModel, Field
 from starlette.responses import JSONResponse
 from version import version
 
 DEFAULT_URL = "http://localhost:8080"
 DEFAULT_TIMEOUT = 30.0
+SEARCH_ERROR_META = "searxng.moukaeritai.work/error"
+LOG = logging.getLogger(__name__)
 
-mcp = FastMCP(
+
+class SearchBackendError(ToolError):
+    def __init__(self, code: str, message: str, unresponsive_engines: list[list[str]] | None = None):
+        super().__init__(message)
+        self.code = code
+        self.unresponsive_engines = unresponsive_engines or []
+
+
+class SearXNGMCP(FastMCP):
+    async def call_tool(self, name: str, arguments: dict[str, Any]):
+        try:
+            return await super().call_tool(name, arguments)
+        except ToolError as exc:
+            # FastMCP 1.30 wraps tool exceptions but exposes the original cause.
+            failure = exc.__cause__
+            if name != "searxng_search" or not isinstance(failure, SearchBackendError):
+                raise
+            request_id = uuid4().hex
+            LOG.warning("SearXNG MCP search failed code=%s request_id=%s", failure.code, request_id)
+            return CallToolResult(
+                isError=True,
+                content=[TextContent(type="text", text=f"{failure} [{failure.code}; request_id={request_id}]")],
+                _meta={SEARCH_ERROR_META: {
+                    "code": failure.code,
+                    "request_id": request_id,
+                    "unresponsive_engines": failure.unresponsive_engines,
+                }},
+            )
+
+
+mcp = SearXNGMCP(
     "SearXNG Search",
     website_url="https://searxng.moukaeritai.work/",
     icons=[Icon.model_validate(icon) for icon in json.loads(
@@ -243,46 +276,64 @@ async def request_json(path: str, params: dict[str, str] | None = None,
         ) as client:
             response = await client.get(endpoint, params=params)
     except httpx.TimeoutException as exc:
-        raise ToolError(
+        raise SearchBackendError(
+            "UPSTREAM_TIMEOUT",
             f"SearXNG timed out after {timeout:g}s at {endpoint}. "
             "Check the instance and its search engines, or increase SEARXNG_TIMEOUT."
         ) from exc
     except httpx.ConnectError as exc:
-        raise ToolError(
+        raise SearchBackendError(
+            "BACKEND_UNAVAILABLE",
             f"Cannot connect to SearXNG at {endpoint}. "
             "Start SearXNG and check SEARXNG_URL and the listening port."
         ) from exc
     except httpx.RequestError as exc:
-        raise ToolError(
+        raise SearchBackendError(
+            "BACKEND_UNAVAILABLE",
             f"SearXNG request failed at {endpoint} ({type(exc).__name__}). "
             "Check the instance and network configuration."
         ) from exc
 
     if path == "/search" and response.status_code in {400, 403}:
-        raise ToolError(
+        raise SearchBackendError(
+            "BACKEND_HTTP_ERROR",
             f"SearXNG returned HTTP {response.status_code}. "
             "Check SEARXNG_URL, search parameters and access controls. "
             "Enable JSON in settings.yml: search.formats: [html, json], "
             "then restart SearXNG. Some instances do not support time_range=week."
         )
     if response.status_code == 429:
-        raise ToolError("SearXNG rate limit reached (HTTP 429). Wait and retry.")
+        raise SearchBackendError("UPSTREAM_RATE_LIMITED", "SearXNG rate limit reached (HTTP 429). Wait and retry.")
     if not response.is_success:
-        raise ToolError(
+        raise SearchBackendError(
+            "BACKEND_HTTP_ERROR",
             f"SearXNG returned HTTP {response.status_code} at {endpoint}. "
             "Check the instance logs and use its final base URL if it redirects."
         )
     try:
         payload = response.json()
     except ValueError as exc:
-        raise ToolError(
+        raise SearchBackendError(
+            "INVALID_BACKEND_RESPONSE",
             "SearXNG returned non-JSON data. Check that SEARXNG_URL points to "
             "SearXNG, enable search.formats: [html, json] in settings.yml, "
             "and restart the instance."
         ) from exc
     if not isinstance(payload, dict) or payload.get("error"):
-        raise ToolError("SearXNG returned an invalid or error JSON response; check its logs.")
+        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG returned an invalid or error JSON response; check its logs.")
     return payload
+
+
+def engine_failure_code(issues: list[list[str]]) -> str:
+    codes_by_reason = {
+        "timeout": "UPSTREAM_TIMEOUT",
+        "too many requests": "UPSTREAM_RATE_LIMITED",
+        "captcha": "UPSTREAM_CAPTCHA",
+    }
+    codes = {codes_by_reason.get(reason.strip().casefold().removeprefix("suspended: ")) for _, reason in issues}
+    if len(codes) == 1:
+        return codes.pop() or "UPSTREAM_ENGINE_FAILURE"
+    return "UPSTREAM_ENGINE_FAILURE"
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -308,7 +359,7 @@ async def searxng_list_engines(
     payload = await request_json("/config")
     rows = payload.get("engines")
     if not isinstance(rows, list):
-        raise ToolError("SearXNG /config response is missing the engines array.")
+        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG /config response is missing the engines array.")
     results: list[SearchEngine] = []
     valid_rows = 0
     for row in rows:
@@ -335,7 +386,7 @@ async def searxng_list_engines(
             )
         )
     if rows and not valid_rows:
-        raise ToolError("SearXNG /config returned invalid engine entries.")
+        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG /config returned invalid engine entries.")
     return sorted(results, key=lambda engine: engine.name.casefold())
 
 
@@ -345,7 +396,7 @@ async def searxng_search(
     categories: Annotated[
         list[str], Field(min_length=1, description="Categories used when engines is omitted")
     ] = ["general"],
-    language: Annotated[str, Field(min_length=1)] = "ja-JP",
+    language: Annotated[str, Field(min_length=1, description="SearXNG search language, e.g. ja-JP or all")] = "ja-JP",
     time_range: Literal["day", "week", "month", "year"] | None = None,
     max_results: Annotated[int, Field(ge=1, le=50, strict=True)] = 5,
     engines: Annotated[
@@ -357,7 +408,10 @@ async def searxng_search(
     """Search SearXNG and return title, URL, snippet and source engine.
 
     Set engines to search specific services, including default-off engines.
-    When engines is supplied, categories is ignored. Unknown names are errors.
+    When engines is supplied, categories is ignored. Unknown names and reported
+    failures of a sole explicitly selected DuckDuckGo engine are tool errors.
+    Explicit selection has no category fallback. SearXNG query shortcuts can
+    take precedence over the engines argument.
     Japanese general searches without engines prefer available enabled broad
     web engines (bing, brave, duckduckgo, yahoo). Other category defaults remain.
     Translation queries use 'en-ja hello' syntax. Dictionary, weather and
@@ -391,7 +445,8 @@ async def searxng_search(
         available = {engine.name for engine in await searxng_list_engines()}
         unknown = sorted(set(selected_engines) - available)
         if unknown:
-            raise ToolError(
+            raise SearchBackendError(
+                "ENGINE_UNAVAILABLE",
                 "Unknown or unavailable SearXNG engine(s): " + ", ".join(unknown)
                 + ". Use searxng_list_engines for exact registered names."
             )
@@ -421,7 +476,14 @@ async def searxng_search(
     cache_status = cache_metadata.get("status")
     rows = payload.get("results")
     if not isinstance(rows, list):
-        raise ToolError("SearXNG JSON response is missing the results array.")
+        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG JSON response is missing the results array.")
+    failures = payload.get("unresponsive_engines", [])
+    if not isinstance(failures, list) or any(
+        not isinstance(issue, list) or len(issue) != 2 or not all(isinstance(value, str) for value in issue)
+        for issue in failures
+    ):
+        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG returned invalid engine diagnostics.")
+    issues = [[name[:160], reason[:160]] for name, reason in failures[:30]]
     endpoint, _ = connection_settings()
     search_url = str(httpx.URL(endpoint, params={k: v for k, v in params.items() if k != "format"}))
     rows = rows + supplementary_results(payload, query, search_url)
@@ -466,18 +528,23 @@ async def searxng_search(
         )
         if len(results) >= max_results:
             break
-    if rows and not results:
-        raise ToolError("SearXNG results contained no valid title/HTTP(S) URL pairs.")
-    if not rows and payload.get("unresponsive_engines"):
-        raise ToolError(
-            "SearXNG returned no results and reported upstream engine failures. "
-            "Try again or inspect the SearXNG logs and enabled engines."
+    duckduckgo_failures = []
+    if selection_mode == "explicit" and selected_engines == ["duckduckgo"]:
+        duckduckgo_failures = [issue for issue in failures if issue[0] == "duckduckgo"]
+    if duckduckgo_failures or (not results and failures):
+        summary = (
+            "SearXNG reported upstream engine failures for the selected DuckDuckGo engine."
+            if duckduckgo_failures else "SearXNG returned no usable results and reported upstream engine failures."
         )
-    issues = []
-    failures = payload.get("unresponsive_engines", [])
-    for issue in failures[:30] if isinstance(failures, list) else []:
-        if isinstance(issue, (list, tuple)):
-            issues.append([str(value)[:160] for value in issue[:2]])
+        raise SearchBackendError(
+            engine_failure_code(duckduckgo_failures or failures),
+            summary + " Try again or inspect the SearXNG logs and enabled engines.",
+            issues,
+        )
+    if rows and not results:
+        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG results contained no valid title/HTTP(S) URL pairs.")
+    if not results and "unresponsive_engines" not in payload:
+        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG returned an empty result without engine diagnostics.")
     if issues:
         warnings.append("Some upstream engines failed; available results are retained.")
     if len(results) < max_results:
@@ -506,7 +573,7 @@ def main() -> None:
     # STDOUT belongs exclusively to MCP JSON-RPC messages.
     logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    logging.getLogger(__name__).warning("SearXNG MCP starting version=%s", mcp._mcp_server.version)
+    LOG.warning("SearXNG MCP starting version=%s", mcp._mcp_server.version)
     mcp.run(transport=args.transport)
 
 

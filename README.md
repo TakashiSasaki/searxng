@@ -129,24 +129,24 @@ sudo env SEARXNG_PORT=8082 docker compose up -d
 
 `week`は導入したSearXNGで動作検証済みです。期間指定の適用方法は検索エンジンによって異なります。古いインスタンスがパラメーターを拒否した場合はMCPエラーになります。
 
-戻り値は`title`、`url`、`content`、`engine`を持つ検索結果のリストです。HTMLの強調タグを除去し、`engine`がない場合は`engines`の一覧を使用します。SDKはリストを`structuredContent.result`に格納し、旧クライアント向けのテキストも生成します。[SDKの構造化出力仕様](https://py.sdk.modelcontextprotocol.io/v1/server/#structured-output)
+検索成功時は`isError: false`です。`structuredContent.result`に検索結果の配列、`structuredContent.search_info`に件数・エンジン選択・障害・キャッシュ情報を返します。`content[0].text`にも同じオブジェクトをJSONで返します。検索結果のHTML強調タグを除去し、`engine`がない場合は`engines`の一覧を使用します。[MCPの構造化出力仕様](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content)
 
 翻訳・辞書・天気などの`answers`と、Wikidataなどの`infoboxes`も同じ4フィールドへ変換します。回答に出典URLがない場合は、設定したローカルSearXNGで同じ検索を開くリンクを返します。翻訳は`en-ja hello`のように言語ペアを検索語の先頭へ付けます。
 
-```json
-{
-  "result": [
-    {
-      "title": "検索結果のタイトル",
-      "url": "https://example.org/",
-      "content": "抜粋",
-      "engine": "brave"
-    }
-  ]
-}
-```
+正常な0件は`result: []`です。複数エンジンの検索で障害があっても利用できる結果がある場合は成功とし、`search_info.unresponsive_engines`に障害を記録します。`engines: ["duckduckgo"]`でDuckDuckGo自身の障害が報告された場合は、辞書などの補足回答があってもツールエラーです。明示指定ではカテゴリ既定への切替を行いません。検索語内の`!`によるエンジン指定はSearXNG側で優先される場合があります。
 
-接続不能、タイムアウト、HTTPエラー、HTML応答、不正なJSON、入力不備は`isError: true`のMCPツールエラーとして返します。検索結果が0件でエンジン障害もない場合は空リストです。検索結果や抜粋は外部Webコンテンツとして扱ってください。
+上流の障害や不正な応答は`isError: true`で返します。HTTP 200でも本文の`isError`を確認してください。`result._meta["searxng.moukaeritai.work/error"]`に`code`、`request_id`、`unresponsive_engines`を含めます。同じIDをエラー本文とブリッジのstderrに記録します。入力の形式が不正な場合はSDK標準のツールエラーが返ります。
+
+| `code` | 意味 |
+| --- | --- |
+| `UPSTREAM_TIMEOUT` | ブリッジからのHTTP要求、または上流エンジンのタイムアウト |
+| `UPSTREAM_RATE_LIMITED` | HTTP 429、またはエンジンが報告したレート制限 |
+| `UPSTREAM_CAPTCHA` | エンジンが報告したCAPTCHA |
+| `UPSTREAM_ENGINE_FAILURE` | エンジンの障害。理由が特定できない場合や複数種の障害を含む |
+| `ENGINE_UNAVAILABLE` | 明示指定したエンジンがSearXNGの一覧にない |
+| `BACKEND_UNAVAILABLE` | SearXNGへの接続またはHTTP通信に失敗 |
+| `BACKEND_HTTP_ERROR` | SearXNGからその他のエラーHTTPステータスを受信 |
+| `INVALID_BACKEND_RESPONSE` | 不正なJSON、応答項目の不足、利用できる形式の結果がないなど |
 
 | 環境変数 | 既定値 |
 | --- | --- |

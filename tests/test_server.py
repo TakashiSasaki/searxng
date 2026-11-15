@@ -171,7 +171,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(results[0].content, "")
 
     async def test_legitimate_empty_results(self):
-        with self.backend(lambda r: httpx.Response(200, json={"results": []})):
+        with self.backend(lambda r: httpx.Response(200, json={"results": [], "unresponsive_engines": []})):
             self.assertEqual((await server.searxng_search("no matches")).result, [])
 
     async def test_translation_answers_preserve_examples(self):
@@ -209,7 +209,8 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("format", url.params)
 
     async def test_blank_auxiliary_answers_are_not_fabricated_results(self):
-        payload = {"results": [], "answers": [{}, {"translations": [{"text": ""}]}], "infoboxes": [{}]}
+        payload = {"results": [], "unresponsive_engines": [],
+                   "answers": [{}, {"translations": [{"text": ""}]}], "infoboxes": [{}]}
         with self.backend(lambda r: httpx.Response(200, json=payload)):
             self.assertEqual((await server.searxng_search("no matches")).result, [])
 
@@ -251,6 +252,7 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_malformed_payloads_fail(self):
         for payload in [[], {}, {"results": {}}, {"error": "failed", "results": []},
+                        {"results": []}, {"results": [], "unresponsive_engines": ["duckduckgo"]},
                         {"results": [{"title": "Bad", "url": "file:///etc/passwd"}]}]:
             with self.subTest(payload=payload):
                 with self.backend(lambda r: httpx.Response(200, json=payload)):

@@ -20,21 +20,46 @@ from mcp.client.streamable_http import streamable_http_client
 
 SERVER = Path(__file__).resolve().parents[1] / "server.py"
 ENGINES = [{"name": "fixture", "categories": ["it", "general"], "enabled": True, "shortcut": "fx"}]
+ENGINES.append({"name": "duckduckgo", "categories": ["general"], "enabled": True, "shortcut": "ddg"})
 ROWS = [{"title": f"Fixture {i}", "url": f"https://example.org/{i}", "content": "検索結果", "engine": "fixture"} for i in range(10)]
+ERROR_META = "searxng.moukaeritai.work/error"
+ENGINE_ERRORS = {
+    "timeout": "UPSTREAM_TIMEOUT",
+    "Suspended: too many requests": "UPSTREAM_RATE_LIMITED",
+    "CAPTCHA": "UPSTREAM_CAPTCHA",
+    "localized error": "UPSTREAM_ENGINE_FAILURE",
+}
 
 
 class TransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_stdio_and_stateless_http_discovery_calls_and_errors(self):
         requests = []
+        raw_calls = []
+        request_ids = set()
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
                 parsed = urlsplit(self.path)
                 params = parse_qs(parsed.query)
                 requests.append((parsed.path, params))
-                payload = {"engines": ENGINES} if parsed.path == "/config" else {"results": ROWS}
-                body = json.dumps(payload).encode()
-                self.send_response(200)
+                query = params.get("q", [""])[0]
+                status = 429 if query == "contract-private http429" else 200
+                payload = {"results": ROWS, "unresponsive_engines": []}
+                if parsed.path == "/config":
+                    payload = {"engines": ENGINES}
+                elif query == "contract-private empty":
+                    payload["results"] = []
+                elif query == "contract-private partial":
+                    payload["unresponsive_engines"] = [["duckduckgo", "CAPTCHA"]]
+                elif query.startswith("contract-private engine "):
+                    reason = query.removeprefix("contract-private engine ")
+                    payload = {"results": [], "unresponsive_engines": [["duckduckgo", reason]],
+                               "answers": [{"answer": "Supplementary", "engine": "answerer"}]}
+                elif query == "contract-private disconnect":
+                    self.close_connection = True
+                    return
+                body = b"<html>Not JSON</html>" if query == "contract-private malformed" else json.dumps(payload).encode()
+                self.send_response(status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
@@ -53,24 +78,63 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         process = None
         stderr = tempfile.TemporaryFile(mode="w+")
         try:
+            async def capture_http(response):
+                if response.request.method != "POST" or not response.request.content:
+                    return
+                request = json.loads(response.request.content)
+                if request.get("method") == "tools/call":
+                    raw_calls.append((response.status_code, json.loads(await response.aread())))
+
             async def verify(session):
                 await session.initialize()
                 tools = await session.list_tools()
                 self.assertEqual({t.name for t in tools.tools}, {"searxng_search", "searxng_list_engines"})
+                search = next(tool for tool in tools.tools if tool.name == "searxng_search")
+                self.assertEqual(set(search.outputSchema["required"]), {"result", "search_info"})
+                self.assertIn("all", search.inputSchema["properties"]["language"]["description"])
                 catalog = await session.call_tool("searxng_list_engines", {"category": "it"})
                 self.assertFalse(catalog.isError)
                 self.assertEqual(catalog.structuredContent["result"][0]["name"], "fixture")
                 success = await session.call_tool("searxng_search", {"query": "日本語", "engines": ["fixture"], "max_results": 10})
                 self.assertFalse(success.isError)
                 self.assertEqual(len(success.content),1)
-                self.assertEqual(len(json.loads(success.content[0].text)["result"]),10)
+                self.assertEqual(json.loads(success.content[0].text), success.structuredContent)
                 self.assertEqual(success.structuredContent["search_info"]["returned_results"],10)
                 self.assertEqual(success.structuredContent["result"][0]["content"], "検索結果")
                 invalid = await session.call_tool("searxng_search", {"query": "test", "engines": ["unknown"]})
                 self.assertTrue(invalid.isError)
+                self.assertEqual(invalid.meta[ERROR_META]["code"], "ENGINE_UNAVAILABLE")
+                for label, length in [("empty", 0), ("partial", 5)]:
+                    result = await session.call_tool("searxng_search", {"query": f"contract-private {label}", "language": "all"})
+                    self.assertFalse(result.isError)
+                    self.assertEqual(json.loads(result.content[0].text), result.structuredContent)
+                    self.assertEqual(len(result.structuredContent["result"]), length)
+                    expected = [["duckduckgo", "CAPTCHA"]] if label == "partial" else []
+                    self.assertEqual(result.structuredContent["search_info"]["unresponsive_engines"], expected)
+
+                failures = [
+                    (f"engine {reason}", {"engines": ["duckduckgo"]}, code, [["duckduckgo", reason]])
+                    for reason, code in ENGINE_ERRORS.items()
+                ] + [
+                    ("http429", {}, "UPSTREAM_RATE_LIMITED", []),
+                    ("disconnect", {}, "BACKEND_UNAVAILABLE", []),
+                    ("malformed", {}, "INVALID_BACKEND_RESPONSE", []),
+                ]
+                for query, args, code, issues in failures:
+                    with self.subTest(query=query):
+                        result = await session.call_tool("searxng_search", {"query": f"contract-private {query}", "language": "all", **args})
+                        self.assertTrue(result.isError)
+                        self.assertIsNone(result.structuredContent)
+                        error = result.meta[ERROR_META]
+                        self.assertEqual(error["code"], code)
+                        self.assertEqual(error["unresponsive_engines"], issues)
+                        self.assertRegex(error["request_id"], r"^[0-9a-f]{32}$")
+                        self.assertNotIn(error["request_id"], request_ids)
+                        request_ids.add(error["request_id"])
+                        self.assertIn(error["request_id"], result.content[0].text)
                 recovery = await session.call_tool("searxng_search", {"query": "after-error"})
                 self.assertFalse(recovery.isError)
-                return success.structuredContent, {t.name: t.inputSchema for t in tools.tools}
+                return success.structuredContent, {t.name: (t.inputSchema, t.outputSchema) for t in tools.tools}
 
             params = StdioServerParameters(command=sys.executable, args=[str(SERVER), "--transport", "stdio"], env=env)
             async with stdio_client(params, errlog=stderr) as (read, write):
@@ -82,7 +146,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 env=env, stdout=stderr, stderr=stderr,
             )
             base = f"http://127.0.0.1:{port}"
-            async with httpx.AsyncClient(timeout=10) as client:
+            async with httpx.AsyncClient(timeout=10, event_hooks={"response": [capture_http]}) as client:
                 for _ in range(200):
                     if process.returncode is not None:
                         stderr.seek(0)
@@ -103,9 +167,23 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                         self.assertIsNone(session_id())
                 self.assertEqual(http_result, stdio_result)
                 self.assertEqual(http_schemas, stdio_schemas)
+                self.assertEqual(len(raw_calls), 13)
+                for status, envelope in raw_calls:
+                    self.assertEqual(status, 200)
+                    result = envelope["result"]
+                    if result["isError"]:
+                        self.assertNotIn("structuredContent", result)
+                        self.assertIn(ERROR_META, result["_meta"])
+                    else:
+                        self.assertIn("structuredContent", result)
                 rejected = await client.post(base + "/mcp", headers={"Host": "untrusted.example"}, json={})
                 self.assertEqual(rejected.status_code, 421)
             self.assertTrue(any(p.get("q") == ["日本語"] and p.get("engines") == ["fixture"] and "categories" not in p for _, p in requests))
+            stderr.seek(0)
+            logs = stderr.read()
+            for request_id in request_ids:
+                self.assertIn(f"request_id={request_id}", logs)
+            self.assertNotIn("contract-private", logs)
         finally:
             if process is not None and process.returncode is None:
                 process.terminate()

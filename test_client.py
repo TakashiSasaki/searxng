@@ -18,6 +18,9 @@ from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 
 
+SEARCH_ERROR_META = "searxng.moukaeritai.work/error"
+
+
 @asynccontextmanager
 async def connect(args: argparse.Namespace, env: dict[str, str]):
     if args.transport == "stdio":
@@ -64,28 +67,37 @@ async def run(args: argparse.Namespace) -> int:
             read, write, read_timeout_seconds=timedelta(seconds=args.client_timeout)
         ) as session:
             initialized = await session.initialize()
-            print(f"MCP server: {initialized.serverInfo.name}", flush=True)
+            print(f"MCP server: {initialized.serverInfo.name} {initialized.serverInfo.version}", flush=True)
             tools = await session.list_tools()
             if not any(tool.name == tool_name for tool in tools.tools):
                 raise RuntimeError(f"{tool_name} was not registered.")
             response = await session.call_tool(tool_name, arguments)
+            print(f"MCP isError={str(response.isError).lower()} structuredContent={response.structuredContent is not None}", flush=True)
             if response.isError:
+                details = (response.meta or {}).get(SEARCH_ERROR_META)
+                if details is not None:
+                    print(json.dumps(details, ensure_ascii=False, indent=2), flush=True)
                 messages = "\n".join(
                     block.text for block in response.content if block.type == "text"
                 )
-                print(f"MCP isError=true: {messages}", flush=True)
+                print(messages, flush=True)
                 return 1
             structured = response.structuredContent
             if not isinstance(structured, dict) or not isinstance(structured.get("result"), list):
                 raise RuntimeError("Expected structuredContent.result to be a list.")
             results = structured["result"]
+            if not args.list_engines:
+                if len(response.content) != 1 or response.content[0].type != "text":
+                    raise RuntimeError("Expected one JSON text block for a successful search.")
+                if json.loads(response.content[0].text) != structured:
+                    raise RuntimeError("Structured search output and JSON text differ.")
             if not args.list_engines and len(results) > args.max_results:
                 raise RuntimeError("Response exceeded max_results.")
             for row in results:
                 for key in (("name", "shortcut") if args.list_engines else ("title", "url", "content", "engine")):
                     if not isinstance(row.get(key), str):
                         raise RuntimeError(f"Missing or invalid result field: {key}")
-            print(json.dumps(results, ensure_ascii=False, indent=2), flush=True)
+            print(json.dumps(structured, ensure_ascii=False, indent=2), flush=True)
             if args.require_results and not results:
                 print("FAIL: --require-results was set but the search had no matches.", flush=True)
                 return 1
