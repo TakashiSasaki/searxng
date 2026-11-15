@@ -19,8 +19,10 @@ from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 
 SERVER = Path(__file__).resolve().parents[1] / "server.py"
-ENGINES = [{"name": "fixture", "categories": ["it", "general"], "enabled": True, "shortcut": "fx"}]
-ENGINES.append({"name": "duckduckgo", "categories": ["general"], "enabled": True, "shortcut": "ddg"})
+ENGINES = [
+    {"name": "fixture", "categories": ["it", "general"], "enabled": True, "shortcut": "fx"},
+    {"name": "duckduckgo", "categories": ["general"], "enabled": True, "shortcut": "ddg"},
+]
 ROWS = [{"title": f"Fixture {i}", "url": f"https://example.org/{i}", "content": "検索結果", "engine": "fixture"} for i in range(10)]
 ERROR_META = "searxng.moukaeritai.work/error"
 ENGINE_ERRORS = {
@@ -51,6 +53,12 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     payload["results"] = []
                 elif query == "contract-private partial":
                     payload["unresponsive_engines"] = [["duckduckgo", "CAPTCHA"]]
+                elif query == "contract-private supplemental":
+                    payload = {
+                        "results": [], "unresponsive_engines": [], "language_applied": "fr",
+                        "answers": [{"answer": "Supplementary", "engine": "answerer"}],
+                        "infoboxes": [{"infobox": "Knowledge", "content": "A fact", "id": "https://example.org/fact"}],
+                    }
                 elif query.startswith("contract-private engine "):
                     reason = query.removeprefix("contract-private engine ")
                     payload = {"results": [], "unresponsive_engines": [["duckduckgo", reason]],
@@ -101,6 +109,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(json.loads(success.content[0].text), success.structuredContent)
                 self.assertEqual(success.structuredContent["search_info"]["returned_results"],10)
                 self.assertEqual(success.structuredContent["result"][0]["content"], "検索結果")
+                self.assertIsNone(success.structuredContent["search_info"]["language_applied"])
                 invalid = await session.call_tool("searxng_search", {"query": "test", "engines": ["unknown"]})
                 self.assertTrue(invalid.isError)
                 self.assertEqual(invalid.meta[ERROR_META]["code"], "ENGINE_UNAVAILABLE")
@@ -111,6 +120,13 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(len(result.structuredContent["result"]), length)
                     expected = [["duckduckgo", "CAPTCHA"]] if label == "partial" else []
                     self.assertEqual(result.structuredContent["search_info"]["unresponsive_engines"], expected)
+                args = {"query": "contract-private supplemental", "language": "all"}
+                for organic_only, length in [(False, 2), (True, 0)]:
+                    result = await session.call_tool("searxng_search", {**args, "organic_only": organic_only})
+                    self.assertFalse(result.isError)
+                    self.assertEqual(json.loads(result.content[0].text), result.structuredContent)
+                    self.assertEqual(len(result.structuredContent["result"]), length)
+                    self.assertEqual(result.structuredContent["search_info"]["language_applied"], "fr")
 
                 failures = [
                     (f"engine {reason}", {"engines": ["duckduckgo"]}, code, [["duckduckgo", reason]])
@@ -167,7 +183,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                         self.assertIsNone(session_id())
                 self.assertEqual(http_result, stdio_result)
                 self.assertEqual(http_schemas, stdio_schemas)
-                self.assertEqual(len(raw_calls), 13)
+                self.assertEqual(len(raw_calls), 15)
                 for status, envelope in raw_calls:
                     self.assertEqual(status, 200)
                     result = envelope["result"]
@@ -179,6 +195,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 rejected = await client.post(base + "/mcp", headers={"Host": "untrusted.example"}, json={})
                 self.assertEqual(rejected.status_code, 421)
             self.assertTrue(any(p.get("q") == ["日本語"] and p.get("engines") == ["fixture"] and "categories" not in p for _, p in requests))
+            self.assertTrue(all("organic_only" not in params for _, params in requests))
             stderr.seek(0)
             logs = stderr.read()
             for request_id in request_ids:

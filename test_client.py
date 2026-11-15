@@ -53,6 +53,7 @@ async def run(args: argparse.Namespace) -> int:
             "max_results": args.max_results,
             "engines": args.engines,
             "force_refresh": args.refresh,
+            **({"organic_only": True} if args.organic_only else {}),
         }
     )
     print(f"UTC: {datetime.now(timezone.utc).isoformat()}", flush=True)
@@ -119,6 +120,7 @@ def main() -> int:
     selection.add_argument("--list-engines", action="store_true", help="List registered search engines.")
     parser.add_argument("--engine-filter", help="Filter --list-engines by a part of the engine name.")
     parser.add_argument("--refresh", action="store_true", help="Refresh search results without using a saved response.")
+    parser.add_argument("--organic-only", action="store_true", help="Exclude direct answers and infoboxes.")
     parser.add_argument("--language", default="ja-JP")
     parser.add_argument("--time-range", choices=["day", "week", "month", "year"])
     parser.add_argument("--max-results", type=int, default=5)

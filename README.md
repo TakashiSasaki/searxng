@@ -126,8 +126,11 @@ sudo env SEARXNG_PORT=8082 docker compose up -d
 | `max_results` | 整数、`5` | 1〜50。検索結果の先頭ページから最大件数まで返す |
 | `engines` | `list[str]`または`null`、`null` | エンジン名を直接指定。指定時は`categories`に優先。名前は`searxng_list_engines`で取得 |
 | `force_refresh` | 真偽値、`false` | 保存済みの検索結果を使わず再検索し、キャッシュを更新 |
+| `organic_only` | 真偽値、`false` | `true`ならSearXNGの通常の検索結果だけを返し、直接回答と情報ボックスを除く |
 
 `week`は導入したSearXNGで動作検証済みです。期間指定の適用方法は検索エンジンによって異なります。古いインスタンスがパラメーターを拒否した場合はMCPエラーになります。
+
+`search_info.language_applied`は、言語ショートカットや`auto`を解決した後にSearXNGが検索で使用した言語です。従来のキャッシュや対応していないSearXNGからの応答では`null`です。`all`はSearXNGで言語を絞らずに検索する指定で、DuckDuckGoの地域指定には`wt-wt`（全地域）が使われます。他のエンジンはそれぞれの言語・地域設定を使います。
 
 検索成功時は`isError: false`です。`structuredContent.result`に検索結果の配列、`structuredContent.search_info`に件数・エンジン選択・障害・キャッシュ情報を返します。`content[0].text`にも同じオブジェクトをJSONで返します。検索結果のHTML強調タグを除去し、`engine`がない場合は`engines`の一覧を使用します。[MCPの構造化出力仕様](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content)
 
@@ -252,7 +255,7 @@ MCPサーバーはホストの`server.py`、検索サーバーはDockerのSearXN
 
 保存先はコンテナ内の`/var/cache/searxng/persistent-cache/cache.sqlite`です。既存の名前付きボリューム`searxng-mcp-local_searxng-data`へ保存されるため、MCP終了、SearXNG再起動、コンテナ再作成後も残ります。ボリュームを削除する`docker compose down -v`はキャッシュも削除します。
 
-キャッシュキーには検索語、言語、カテゴリ、エンジン、期間、ページ、セーフサーチ等のHTTPパラメーターとSearXNG設定の識別子を含めます。MCPの`max_results`は保存内容を絞り込まず、返却時に適用します。一度2件を要求した検索でも、次回5件を要求すると保存済みのページ全体から返せます。同時に来た同じ検索も再利用します。
+キャッシュキーには検索語、言語、カテゴリ、エンジン、期間、ページ、セーフサーチ等のHTTPパラメーターとSearXNG設定の識別子を含めます。MCPの`organic_only`と`max_results`は返却時に適用します。一度2件を要求した検索でも、次回5件を要求すると保存済みのページ全体から返せます。同時に来た同じ検索も再利用します。
 
 HTTPエラー、結果が0件でエンジン障害がある応答、不正JSONは保存しません。CookieやAuthorizationを持つリクエストと`Cache-Control: no-store`は共有キャッシュを使いません。
 

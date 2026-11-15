@@ -113,6 +113,7 @@ class SearchInfo(BaseModel):
     unresponsive_engines: list[list[str]]
     shortfall: bool
     warnings: list[str]
+    language_applied: str | None = None
     cache_status: str | None = None
     retrieved_at: str | None = None
 
@@ -404,6 +405,9 @@ async def searxng_search(
         Field(min_length=1, description="Exact engine names from searxng_list_engines; overrides categories"),
     ] = None,
     force_refresh: bool = False,
+    organic_only: Annotated[
+        bool, Field(description="Return only the main SearXNG results, excluding direct answers and infoboxes")
+    ] = False,
 ) -> SearchResponse:
     """Search SearXNG and return title, URL, snippet and source engine.
 
@@ -416,12 +420,14 @@ async def searxng_search(
     web engines (bing, brave, duckduckgo, yahoo). Other category defaults remain.
     Translation queries use 'en-ja hello' syntax. Dictionary, weather and
     knowledge answers are included; answers without a source URL link to the
-    same search on the configured SearXNG instance.
+    same search on the configured SearXNG instance. Use organic_only=True to
+    exclude direct answers and infoboxes.
     Results expose retrieved_at and cache_status when supported by the instance.
     Use force_refresh=True when fresh results are required.
     All rows are returned in ONE JSON text block and structured result array.
     max_results is an upper bound, not a guaranteed count. search_info reports
     counts, engine selection/failures, cache provenance and shortfall warnings.
+    language_applied is the SearXNG search locale when reported by the backend.
     Failures without results are MCP tool errors.
     """
     query = query.strip()
@@ -484,9 +490,10 @@ async def searxng_search(
     ):
         raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG returned invalid engine diagnostics.")
     issues = [[name[:160], reason[:160]] for name, reason in failures[:30]]
-    endpoint, _ = connection_settings()
-    search_url = str(httpx.URL(endpoint, params={k: v for k, v in params.items() if k != "format"}))
-    rows = rows + supplementary_results(payload, query, search_url)
+    if not organic_only:
+        endpoint, _ = connection_settings()
+        search_url = str(httpx.URL(endpoint, params={k: v for k, v in params.items() if k != "format"}))
+        rows = rows + supplementary_results(payload, query, search_url)
 
     backend_count = len(rows)
     observed_engines = set()
@@ -551,10 +558,12 @@ async def searxng_search(
         warnings.append("Fewer results than requested are available; max_results is an upper bound.")
         if cache_status == "HIT":
             warnings.append("This is a saved response; force_refresh=true requests an update without deleting the saved cache.")
+    language_applied = payload.get("language_applied")
     return SearchResponse(result=results, search_info=SearchInfo(
         requested_results=max_results, returned_results=len(results), backend_results=backend_count,
         selection_mode=selection_mode, selected_engines=selected_engines, observed_engines=sorted(observed_engines),
         unresponsive_engines=issues, shortfall=len(results)<max_results, warnings=warnings,
+        language_applied=language_applied if isinstance(language_applied, str) and language_applied else None,
         cache_status=cache_status if isinstance(cache_status,str) else None,
         retrieved_at=retrieved_at if isinstance(retrieved_at,str) else None,
     ))
