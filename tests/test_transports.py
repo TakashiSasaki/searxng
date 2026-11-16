@@ -31,6 +31,7 @@ ENGINE_ERRORS = {
     "Suspended: too many requests": "UPSTREAM_RATE_LIMITED",
     "CAPTCHA": "UPSTREAM_CAPTCHA",
     "localized error": "UPSTREAM_ENGINE_FAILURE",
+    "server API error": "UPSTREAM_ENGINE_FAILURE",
 }
 
 
@@ -202,7 +203,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                         self.assertIsNone(session_id())
                 self.assertEqual(http_result, stdio_result)
                 self.assertEqual(http_schemas, stdio_schemas)
-                self.assertEqual(len(raw_calls), 19)
+                self.assertEqual(len(raw_calls), 20)
                 for status, envelope in raw_calls:
                     self.assertEqual(status, 200)
                     result = envelope["result"]

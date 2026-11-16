@@ -6,10 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 
 class SearchMetadataTests(unittest.TestCase):
-    def test_search_json_language_and_mcp_engine_exclusion(self):
+    def test_search_json_language_engine_exclusion_and_duckduckgo_errors(self):
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory, "cache.yml")
             config.write_text(f"directory: {directory}\n")
@@ -58,3 +59,46 @@ class SearchMetadataTests(unittest.TestCase):
                             self.assertEqual(excluded["_cache"]["status"], "MISS")
                             self.assertEqual(seen_engines[-1], seen_engines[-2] - {"duckduckgo"})
                             self.assertEqual(default["_cache"]["status"], "MISS")
+
+                    self.verify_duckduckgo_missing_first_page_link(client)
+
+    def verify_duckduckgo_missing_first_page_link(self, client):
+        import searx.network
+        from searx.engines import engines
+        from searx.extended_types import SXNG_Response
+
+        def response(url, html):
+            reply = SXNG_Response()
+            reply.url = url
+            reply.status_code = 200
+            reply.content = html
+            return reply
+
+        params = {"q": "missing results link", "engines": "duckduckgo web", "format": "json", "language": "all"}
+        engine = engines["duckduckgo web"]
+        with (
+            patch.object(engine, "get", side_effect=lambda url, **_: response(url, b"<html>Challenge</html>")) as first,
+            patch.object(searx.network, "get") as followup,
+        ):
+            for query in [params["q"], "q" * 500]:
+                failed = client.get("/search", query_string={**params, "q": query}).get_json()
+                self.assertEqual(failed["results"], [])
+                self.assertEqual(failed["unresponsive_engines"], [["duckduckgo web", "server API error"]])
+                self.assertNotIn("_cache", failed)
+            self.assertEqual(first.call_count, 1)
+            followup.assert_not_called()
+
+        def empty_results(url, **_):
+            self.assertEqual(urlsplit(url).path, "/d.js")
+            return response(url, b'{"results":[]}')
+
+        html = b'<link id="deep_preload_link" href="https://links.duckduckgo.com/d.js?q=fixture">'
+        with (
+            patch.object(engine, "get", side_effect=lambda url, **_: response(url, html)),
+            patch.object(searx.network, "get", side_effect=empty_results),
+        ):
+            valid = client.get("/search", query_string=params).get_json()
+            self.assertEqual(valid["results"], [])
+            self.assertEqual(valid["unresponsive_engines"], [])
+            self.assertEqual(valid["_cache"]["status"], "MISS")
+            self.assertEqual(client.get("/search", query_string=params).get_json()["_cache"]["status"], "HIT")

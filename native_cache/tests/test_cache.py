@@ -42,7 +42,7 @@ class NativeCacheTests(unittest.TestCase):
             if query == "engines-failed":
                 return jsonify(results=[], unresponsive_engines=[["test", "timeout"]])
             if query == "empty":
-                return jsonify(results=[])
+                return jsonify(results=[], unresponsive_engines=[])
             return jsonify(results=[ROW] * 7)
 
         install_search_cache(app, cache or self.cache, config or self.config,
@@ -137,6 +137,28 @@ class NativeCacheTests(unittest.TestCase):
         result = self.get("empty").get_json()
         self.assertEqual(self.calls, 1)
         self.assertEqual(result["_cache"]["ttl_seconds"], 60)
+
+    def test_legacy_empty_response_requires_a_verified_refresh(self):
+        _, cache, app = self.permanent_app()
+        self.get("empty", app=app)
+        key = cache.DB.execute(f"SELECT key FROM {CONTEXT}").fetchone()[0]
+        saved = cache.get(key, ctx=CONTEXT)
+        saved.pop("empty_response_verified")
+        cache.set(key, saved, expire=None, ctx=CONTEXT)
+
+        failures = [["duckduckgo web", "server API error"]]
+        with patch.dict(app.view_functions, {
+            "search": lambda: jsonify(results=[], unresponsive_engines=failures),
+        }):
+            failed = self.get("empty", app=app).get_json()
+        self.assertEqual(failed["unresponsive_engines"], failures)
+        self.assertNotIn("_cache", failed)
+        self.assertEqual(cache.get(key, ctx=CONTEXT), saved)
+
+        verified = self.get("empty", app=app).get_json()
+        self.assertEqual(verified["_cache"]["status"], "MISS")
+        self.assertEqual(self.get("empty", app=app).get_json()["_cache"]["status"], "HIT")
+        self.assertIsNone(verified["_cache"]["ttl_seconds"])
 
     def test_news_and_weather_ttls(self):
         self.assertEqual(self.get(engines="news-engine").get_json()["_cache"]["ttl_seconds"], 900)

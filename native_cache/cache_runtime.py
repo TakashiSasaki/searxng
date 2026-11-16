@@ -146,6 +146,9 @@ def install_search_cache(app, cache: ExpireCacheSQLite, config: dict,
     locks = Path(config["directory"]) / "locks"
     locks.mkdir(mode=0o700, exist_ok=True)
 
+    def has_search_content(payload: dict) -> bool:
+        return any(payload.get(name) for name in ("results", "answers", "infoboxes"))
+
     def annotate(payload: dict, status: str, fetched_at: float, ttl: int | None) -> Response:
         data = dict(payload)
         age = max(0, time.time() - fetched_at)
@@ -164,6 +167,9 @@ def install_search_cache(app, cache: ExpireCacheSQLite, config: dict,
     def read_entry(key: str, ttl: int | None):
         entry = cache.get(key, ctx=CONTEXT)
         if not isinstance(entry, dict) or not isinstance(entry.get("payload"), dict):
+            return None
+        # Older empty pages could come from DuckDuckGo skipping a failed request.
+        if not has_search_content(entry["payload"]) and entry.get("empty_response_verified") is not True:
             return None
         effective_ttl = minimum_ttl(ttl, entry["ttl"]) if ttl is not None else None
         if effective_ttl is not None and time.time() - entry["fetched_at"] >= effective_ttl:
@@ -232,8 +238,8 @@ def install_search_cache(app, cache: ExpireCacheSQLite, config: dict,
         payload = response.get_json(silent=True)
         if not isinstance(payload, dict) or payload.get("error") or not isinstance(payload.get("results"), list):
             return response
-        positive = any(payload.get(name) for name in ("results", "answers", "infoboxes"))
-        if not positive and payload.get("unresponsive_engines"):
+        positive = has_search_content(payload)
+        if not positive and payload.get("unresponsive_engines") != []:
             return response
         ttl = g.search_cache_ttl if positive else minimum_ttl(g.search_cache_ttl, config["empty_ttl_seconds"])
         fetched_at = time.time()
@@ -242,6 +248,7 @@ def install_search_cache(app, cache: ExpireCacheSQLite, config: dict,
             try:
                 saved = cache.set(g.search_cache_key, {
                     "payload": payload, "fetched_at": fetched_at, "ttl": ttl,
+                    "empty_response_verified": not positive,
                 }, expire=ttl, ctx=CONTEXT)
                 if not saved:
                     status = "BYPASS"

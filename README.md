@@ -140,6 +140,8 @@ DuckDuckGoのWeb検索には `engines: ["duckduckgo web"]` を指定してくだ
 
 正常な0件は`result: []`です。複数エンジンの検索で障害があっても利用できる結果がある場合は成功とし、`search_info.unresponsive_engines`に障害を記録します。`duckduckgo web`だけを指定してそのエンジンの障害が報告された場合は、補足回答があってもツールエラーです。明示指定ではカテゴリ既定への切替を行いません。検索語内の`!`によるエンジン指定はSearXNG側で優先される場合があります。
 
+`duckduckgo web`で入口ページに検索結果のURLがない場合や検索語が499文字を超える場合は、エンジン障害として報告します。単独指定では `UPSTREAM_ENGINE_FAILURE` と `unresponsive_engines: [["duckduckgo web", "server API error"]]` が返ります。
+
 上流の障害や不正な応答は`isError: true`で返します。HTTP 200でも本文の`isError`を確認してください。`result._meta["searxng.moukaeritai.work/error"]`に`code`、`request_id`、`unresponsive_engines`を含めます。同じIDをエラー本文とブリッジのstderrに記録します。入力の形式が不正な場合はSDK標準のツールエラーが返ります。
 
 | `code` | 意味 |
@@ -263,6 +265,8 @@ MCPサーバーはホストの`server.py`、検索サーバーはDockerのSearXN
 MCPのカテゴリ検索でDuckDuckGoのHTML経路を除外するときは、その条件をキャッシュキーにも含めます。同じ条件で取得した応答を再利用します。
 
 HTTPエラー、結果が0件でエンジン障害がある応答、不正JSONは保存しません。CookieやAuthorizationを持つリクエストと`Cache-Control: no-store`は共有キャッシュを使いません。
+
+検索結果・直接回答・情報ボックスがすべて空の旧キャッシュは、初回の再利用時に再検索します。正常な空応答が確認できれば保存し、再検索が失敗した場合は旧レコードを保持します。
 
 結果には従来の4項目に加え、元の取得時刻`retrieved_at`と`cache_status`を返します。`cache_status`は`MISS`（初回検索）、`HIT`（再利用）、`REFRESH`（強制更新）です。取得元が追加キャッシュ情報を返さない場合は`null`です。HTTPから直接確認する場合は`X-SearXNG-Cache`と`Age`ヘッダー、JSON内の`_cache`も使用できます。
 
