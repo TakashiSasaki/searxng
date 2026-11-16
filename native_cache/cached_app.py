@@ -15,10 +15,21 @@ cache = create_cache(config)
 searx.enginelib.ENGINES_CACHE = cache
 
 from searx import webutils  # noqa: E402
+from searx import webapp  # noqa: E402
 from searx.engines import engines  # noqa: E402
-from searx.webapp import app  # noqa: E402
 
+app = webapp.app
 _get_json_response = webutils.get_json_response
+_get_search_query_from_webapp = webapp.get_search_query_from_webapp
+
+
+def search_query_with_mcp_engine_exclusion(preferences, form):
+    parsed = _get_search_query_from_webapp(preferences, form)
+    if form.get("mcp_exclude_duckduckgo_html") == "1":
+        # Filter after resolving both category arguments and inline shortcuts.
+        query = parsed[0]
+        query.engineref_list = [ref for ref in query.engineref_list if ref.name != "duckduckgo"]
+    return parsed
 
 
 def search_json_with_language(search_query, result_container):
@@ -29,6 +40,7 @@ def search_json_with_language(search_query, result_container):
 
 
 webutils.get_json_response = search_json_with_language
+webapp.get_search_query_from_webapp = search_query_with_mcp_engine_exclusion
 
 settings = Path(os.environ.get("SEARXNG_SETTINGS_PATH", "/etc/searxng/settings.yml"))
 settings_tag = hashlib.sha256(settings.read_bytes()).hexdigest() if settings.is_file() else "default"

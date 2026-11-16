@@ -22,6 +22,7 @@ SERVER = Path(__file__).resolve().parents[1] / "server.py"
 ENGINES = [
     {"name": "fixture", "categories": ["it", "general"], "enabled": True, "shortcut": "fx"},
     {"name": "duckduckgo", "categories": ["general"], "enabled": True, "shortcut": "ddg"},
+    {"name": "duckduckgo web", "categories": ["general"], "enabled": True, "shortcut": "ddgw"},
 ]
 ROWS = [{"title": f"Fixture {i}", "url": f"https://example.org/{i}", "content": "検索結果", "engine": "fixture"} for i in range(10)]
 ERROR_META = "searxng.moukaeritai.work/error"
@@ -52,7 +53,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 elif query == "contract-private empty":
                     payload["results"] = []
                 elif query == "contract-private partial":
-                    payload["unresponsive_engines"] = [["duckduckgo", "CAPTCHA"]]
+                    payload["unresponsive_engines"] = [["duckduckgo web", "CAPTCHA"]]
                 elif query == "contract-private supplemental":
                     payload = {
                         "results": [], "unresponsive_engines": [], "language_applied": "fr",
@@ -61,7 +62,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     }
                 elif query.startswith("contract-private engine "):
                     reason = query.removeprefix("contract-private engine ")
-                    payload = {"results": [], "unresponsive_engines": [["duckduckgo", reason]],
+                    payload = {"results": [], "unresponsive_engines": [["duckduckgo web", reason]],
                                "answers": [{"answer": "Supplementary", "engine": "answerer"}]}
                 elif query == "contract-private disconnect":
                     self.close_connection = True
@@ -94,15 +95,33 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     raw_calls.append((response.status_code, json.loads(await response.aread())))
 
             async def verify(session):
-                await session.initialize()
+                initialization = await session.initialize()
+                self.assertIn('engines=["duckduckgo web"]', initialization.instructions)
                 tools = await session.list_tools()
                 self.assertEqual({t.name for t in tools.tools}, {"searxng_search", "searxng_list_engines"})
                 search = next(tool for tool in tools.tools if tool.name == "searxng_search")
                 self.assertEqual(set(search.outputSchema["required"]), {"result", "search_info"})
                 self.assertIn("all", search.inputSchema["properties"]["language"]["description"])
+                self.assertIn('engines=["duckduckgo web"]', search.description)
+                self.assertIn('engines=["duckduckgo web"]', search.inputSchema["properties"]["engines"]["description"])
                 catalog = await session.call_tool("searxng_list_engines", {"category": "it"})
                 self.assertFalse(catalog.isError)
                 self.assertEqual(catalog.structuredContent["result"][0]["name"], "fixture")
+                duckduckgo = await session.call_tool("searxng_list_engines", {"name_contains": "duckduckgo"})
+                self.assertEqual([row["name"] for row in duckduckgo.structuredContent["result"]], ["duckduckgo web"])
+                requests_before = len(requests)
+                for arguments in (
+                    {"query": "test", "engines": ["fixture", "duckduckgo"]},
+                    {"query": "test !DDG", "engines": ["duckduckgo web"]},
+                    {"query": "!duckduckgo test"},
+                ):
+                    blocked = await session.call_tool("searxng_search", arguments)
+                    self.assertTrue(blocked.isError)
+                    error = blocked.meta[ERROR_META]
+                    self.assertEqual(error["code"], "ENGINE_UNSUPPORTED")
+                    self.assertEqual(error["replacement_engine"], "duckduckgo web")
+                    self.assertIn('engines=["duckduckgo web"]', blocked.content[0].text)
+                self.assertEqual(len(requests), requests_before)
                 success = await session.call_tool("searxng_search", {"query": "日本語", "engines": ["fixture"], "max_results": 10})
                 self.assertFalse(success.isError)
                 self.assertEqual(len(success.content),1)
@@ -118,7 +137,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(result.isError)
                     self.assertEqual(json.loads(result.content[0].text), result.structuredContent)
                     self.assertEqual(len(result.structuredContent["result"]), length)
-                    expected = [["duckduckgo", "CAPTCHA"]] if label == "partial" else []
+                    expected = [["duckduckgo web", "CAPTCHA"]] if label == "partial" else []
                     self.assertEqual(result.structuredContent["search_info"]["unresponsive_engines"], expected)
                 args = {"query": "contract-private supplemental", "language": "all"}
                 for organic_only, length in [(False, 2), (True, 0)]:
@@ -129,7 +148,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(result.structuredContent["search_info"]["language_applied"], "fr")
 
                 failures = [
-                    (f"engine {reason}", {"engines": ["duckduckgo"]}, code, [["duckduckgo", reason]])
+                    (f"engine {reason}", {"engines": ["duckduckgo web"]}, code, [["duckduckgo web", reason]])
                     for reason, code in ENGINE_ERRORS.items()
                 ] + [
                     ("http429", {}, "UPSTREAM_RATE_LIMITED", []),
@@ -183,7 +202,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                         self.assertIsNone(session_id())
                 self.assertEqual(http_result, stdio_result)
                 self.assertEqual(http_schemas, stdio_schemas)
-                self.assertEqual(len(raw_calls), 15)
+                self.assertEqual(len(raw_calls), 19)
                 for status, envelope in raw_calls:
                     self.assertEqual(status, 200)
                     result = envelope["result"]

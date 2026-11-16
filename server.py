@@ -28,13 +28,23 @@ DEFAULT_URL = "http://localhost:8080"
 DEFAULT_TIMEOUT = 30.0
 SEARCH_ERROR_META = "searxng.moukaeritai.work/error"
 LOG = logging.getLogger(__name__)
+DUCKDUCKGO_HTML = "duckduckgo"
+DUCKDUCKGO_WEB = "duckduckgo web"
+DUCKDUCKGO_GUIDANCE = (
+    'For DuckDuckGo web search, use engines=["duckduckgo web"]. '
+    'The CAPTCHA-prone DuckDuckGo HTML route ("duckduckgo", !ddg) is unsupported by this MCP server.'
+)
 
 
 class SearchBackendError(ToolError):
-    def __init__(self, code: str, message: str, unresponsive_engines: list[list[str]] | None = None):
+    def __init__(
+        self, code: str, message: str, unresponsive_engines: list[list[str]] | None = None,
+        *, replacement_engine: str | None = None,
+    ):
         super().__init__(message)
         self.code = code
         self.unresponsive_engines = unresponsive_engines or []
+        self.replacement_engine = replacement_engine
 
 
 class SearXNGMCP(FastMCP):
@@ -48,14 +58,17 @@ class SearXNGMCP(FastMCP):
                 raise
             request_id = uuid4().hex
             LOG.warning("SearXNG MCP search failed code=%s request_id=%s", failure.code, request_id)
+            error = {
+                "code": failure.code,
+                "request_id": request_id,
+                "unresponsive_engines": failure.unresponsive_engines,
+            }
+            if failure.replacement_engine is not None:
+                error["replacement_engine"] = failure.replacement_engine
             return CallToolResult(
                 isError=True,
                 content=[TextContent(type="text", text=f"{failure} [{failure.code}; request_id={request_id}]")],
-                _meta={SEARCH_ERROR_META: {
-                    "code": failure.code,
-                    "request_id": request_id,
-                    "unresponsive_engines": failure.unresponsive_engines,
-                }},
+                _meta={SEARCH_ERROR_META: error},
             )
 
 
@@ -66,6 +79,7 @@ mcp = SearXNGMCP(
         (Path(__file__).parent / "web" / "server-icons.json").read_text())],
     instructions=(
         "Search the web through the configured SearXNG instance. "
+        f"{DUCKDUCKGO_GUIDANCE} "
         "Use searxng_list_engines to discover services and pass their exact names "
         "in searxng_search.engines to search selected services. Engines that are "
         "off by default can still be selected explicitly. "
@@ -123,7 +137,15 @@ class SearchResponse(BaseModel):
     search_info: SearchInfo
 
 
-JAPANESE_WEB_ENGINES = ("bing", "brave", "duckduckgo", "yahoo")
+JAPANESE_WEB_ENGINES = ("bing", "brave", DUCKDUCKGO_WEB, "yahoo")
+DUCKDUCKGO_HTML_BANG = re.compile(r"(?:^|\s)!(?:ddg|duckduckgo)(?=\s|$)", re.IGNORECASE)
+CATEGORY_BANG = re.compile(r"(?:^|\s)!(?:general|web)(?=\s|$)", re.IGNORECASE)
+
+
+def unsupported_duckduckgo_engine() -> SearchBackendError:
+    return SearchBackendError(
+        "ENGINE_UNSUPPORTED", DUCKDUCKGO_GUIDANCE, replacement_engine=DUCKDUCKGO_WEB,
+    )
 
 
 def japanese_general_search(query, language, categories):
@@ -343,8 +365,10 @@ async def searxng_list_engines(
     name_contains: str | None = None,
     enabled_only: bool = False,
 ) -> list[SearchEngine]:
-    """List registered search services, including those off by default.
+    """List supported search engines, including those off by default.
 
+    For DuckDuckGo web search use "duckduckgo web". The HTML engine
+    "duckduckgo" is unsupported and is omitted from this list.
     Filter by an exact category or a case-insensitive part of the engine name.
     enabled_by_default=False engines are available with searxng_search.engines.
     Registration does not guarantee an upstream service is currently responding.
@@ -370,6 +394,8 @@ async def searxng_list_engines(
         if not isinstance(categories, list) or not all(isinstance(c, str) for c in categories):
             continue
         valid_rows += 1
+        if row["name"] == DUCKDUCKGO_HTML:
+            continue
         if category is not None and category not in categories:
             continue
         if name_contains is not None and name_contains not in row["name"].casefold():
@@ -402,7 +428,10 @@ async def searxng_search(
     max_results: Annotated[int, Field(ge=1, le=50, strict=True)] = 5,
     engines: Annotated[
         list[str] | None,
-        Field(min_length=1, description="Exact engine names from searxng_list_engines; overrides categories"),
+        Field(
+            min_length=1,
+            description=DUCKDUCKGO_GUIDANCE + " Use exact names from searxng_list_engines. Overrides categories.",
+        ),
     ] = None,
     force_refresh: bool = False,
     organic_only: Annotated[
@@ -411,13 +440,15 @@ async def searxng_search(
 ) -> SearchResponse:
     """Search SearXNG and return title, URL, snippet and source engine.
 
+    For DuckDuckGo web search pass engines=["duckduckgo web"]. The HTML engine
+    "duckduckgo" and its !ddg shortcut are unsupported by this MCP server.
+    If a call returns ENGINE_UNSUPPORTED, use the suggested replacement engine.
     Set engines to search specific services, including default-off engines.
-    When engines is supplied, categories is ignored. Unknown names and reported
-    failures of a sole explicitly selected DuckDuckGo engine are tool errors.
+    When engines is supplied, categories is ignored. Unknown names are errors.
     Explicit selection has no category fallback. SearXNG query shortcuts can
     take precedence over the engines argument.
     Japanese general searches without engines prefer available enabled broad
-    web engines (bing, brave, duckduckgo, yahoo). Other category defaults remain.
+    web engines (bing, brave, duckduckgo web, yahoo).
     Translation queries use 'en-ja hello' syntax. Dictionary, weather and
     knowledge answers are included; answers without a source URL link to the
     same search on the configured SearXNG instance. Use organic_only=True to
@@ -433,6 +464,8 @@ async def searxng_search(
     query = query.strip()
     if not query:
         raise ToolError("query must contain at least one non-whitespace character.")
+    if DUCKDUCKGO_HTML_BANG.search(query):
+        raise unsupported_duckduckgo_engine()
     selected_categories = [category.strip() for category in categories]
     if any(not category or "," in category for category in selected_categories):
         raise ToolError("categories must contain non-empty names without commas.")
@@ -448,6 +481,8 @@ async def searxng_search(
         selected_engines = list(dict.fromkeys(engine.strip() for engine in engines))
         if not selected_engines or any(not e or "," in e for e in selected_engines):
             raise ToolError("engines must contain non-empty names without commas.")
+        if any(engine.casefold() == DUCKDUCKGO_HTML for engine in selected_engines):
+            raise unsupported_duckduckgo_engine()
         available = {engine.name for engine in await searxng_list_engines()}
         unknown = sorted(set(selected_engines) - available)
         if unknown:
@@ -473,6 +508,9 @@ async def searxng_search(
                 warnings.append("Japanese web profile unavailable; using category defaults.")
         if not selected_engines:
             params["categories"] = ",".join(selected_categories)
+    # SearXNG category shortcuts can override an explicit engine selection.
+    if not selected_engines or CATEGORY_BANG.search(query):
+        params["mcp_exclude_duckduckgo_html"] = "1"
     if time_range is not None:
         params["time_range"] = time_range
     payload = await request_json("/search", params, force_refresh=force_refresh)
@@ -536,8 +574,8 @@ async def searxng_search(
         if len(results) >= max_results:
             break
     duckduckgo_failures = []
-    if selection_mode == "explicit" and selected_engines == ["duckduckgo"]:
-        duckduckgo_failures = [issue for issue in failures if issue[0] == "duckduckgo"]
+    if selection_mode == "explicit" and selected_engines == [DUCKDUCKGO_WEB]:
+        duckduckgo_failures = [issue for issue in failures if issue[0] == DUCKDUCKGO_WEB]
     if duckduckgo_failures or (not results and failures):
         summary = (
             "SearXNG reported upstream engine failures for the selected DuckDuckGo engine."

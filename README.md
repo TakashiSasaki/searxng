@@ -11,7 +11,7 @@
 保存済みの少数結果を更新したい場合は `force_refresh: true` を指定できます。
 
 日本語の一般検索で `engines` を省略した場合、現在のカタログで有効な
-`bing`・`brave`・`duckduckgo`・`yahoo` を優先します。明示的なエンジン指定、
+`bing`・`brave`・`duckduckgo web`・`yahoo` を優先します。明示的なエンジン指定、
 翻訳形式、検索ショートカット、専門カテゴリは維持します。カタログを取得できない場合や
 対象エンジンがない場合はカテゴリ既定へ戻し、その旨を通知します。
 
@@ -130,13 +130,15 @@ sudo env SEARXNG_PORT=8082 docker compose up -d
 
 `week`は導入したSearXNGで動作検証済みです。期間指定の適用方法は検索エンジンによって異なります。古いインスタンスがパラメーターを拒否した場合はMCPエラーになります。
 
-`search_info.language_applied`は、言語ショートカットや`auto`を解決した後にSearXNGが検索で使用した言語です。従来のキャッシュや対応していないSearXNGからの応答では`null`です。`all`はSearXNGで言語を絞らずに検索する指定で、DuckDuckGoの地域指定には`wt-wt`（全地域）が使われます。他のエンジンはそれぞれの言語・地域設定を使います。
+`search_info.language_applied`は、言語ショートカットや`auto`を解決した後のSearXNGの検索言語です。従来のキャッシュや対応していないSearXNGからの応答では`null`です。`all`はSearXNGで言語を絞らずに検索する指定です。`duckduckgo web`のように言語指定に対応しないエンジンでは、上流側の言語や地域の適用を保証する値ではありません。
 
 検索成功時は`isError: false`です。`structuredContent.result`に検索結果の配列、`structuredContent.search_info`に件数・エンジン選択・障害・キャッシュ情報を返します。`content[0].text`にも同じオブジェクトをJSONで返します。検索結果のHTML強調タグを除去し、`engine`がない場合は`engines`の一覧を使用します。[MCPの構造化出力仕様](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content)
 
 翻訳・辞書・天気などの`answers`と、Wikidataなどの`infoboxes`も同じ4フィールドへ変換します。回答に出典URLがない場合は、設定したローカルSearXNGで同じ検索を開くリンクを返します。翻訳は`en-ja hello`のように言語ペアを検索語の先頭へ付けます。
 
-正常な0件は`result: []`です。複数エンジンの検索で障害があっても利用できる結果がある場合は成功とし、`search_info.unresponsive_engines`に障害を記録します。`engines: ["duckduckgo"]`でDuckDuckGo自身の障害が報告された場合は、辞書などの補足回答があってもツールエラーです。明示指定ではカテゴリ既定への切替を行いません。検索語内の`!`によるエンジン指定はSearXNG側で優先される場合があります。
+DuckDuckGoのWeb検索には `engines: ["duckduckgo web"]` を指定してください。このMCPではCAPTCHAが繰り返し発生したHTMLエンジン `duckduckgo` を一覧とカテゴリ検索から除外します。`engines: ["duckduckgo"]` や検索語の `!ddg`、`!duckduckgo` は送信前に拒否し、`ENGINE_UNSUPPORTED` と `replacement_engine: "duckduckgo web"` を返します。DuckDuckGoの画像・ニュース・動画などはそれぞれの名前で指定できます。
+
+正常な0件は`result: []`です。複数エンジンの検索で障害があっても利用できる結果がある場合は成功とし、`search_info.unresponsive_engines`に障害を記録します。`duckduckgo web`だけを指定してそのエンジンの障害が報告された場合は、補足回答があってもツールエラーです。明示指定ではカテゴリ既定への切替を行いません。検索語内の`!`によるエンジン指定はSearXNG側で優先される場合があります。
 
 上流の障害や不正な応答は`isError: true`で返します。HTTP 200でも本文の`isError`を確認してください。`result._meta["searxng.moukaeritai.work/error"]`に`code`、`request_id`、`unresponsive_engines`を含めます。同じIDをエラー本文とブリッジのstderrに記録します。入力の形式が不正な場合はSDK標準のツールエラーが返ります。
 
@@ -147,6 +149,7 @@ sudo env SEARXNG_PORT=8082 docker compose up -d
 | `UPSTREAM_CAPTCHA` | エンジンが報告したCAPTCHA |
 | `UPSTREAM_ENGINE_FAILURE` | エンジンの障害。理由が特定できない場合や複数種の障害を含む |
 | `ENGINE_UNAVAILABLE` | 明示指定したエンジンがSearXNGの一覧にない |
+| `ENGINE_UNSUPPORTED` | DuckDuckGoのHTML経路はMCPのサポート対象外。代替名は `replacement_engine` |
 | `BACKEND_UNAVAILABLE` | SearXNGへの接続またはHTTP通信に失敗 |
 | `BACKEND_HTTP_ERROR` | SearXNGからその他のエラーHTTPステータスを受信 |
 | `INVALID_BACKEND_RESPONSE` | 不正なJSON、応答項目の不足、利用できる形式の結果がないなど |
@@ -256,6 +259,8 @@ MCPサーバーはホストの`server.py`、検索サーバーはDockerのSearXN
 保存先はコンテナ内の`/var/cache/searxng/persistent-cache/cache.sqlite`です。既存の名前付きボリューム`searxng-mcp-local_searxng-data`へ保存されるため、MCP終了、SearXNG再起動、コンテナ再作成後も残ります。ボリュームを削除する`docker compose down -v`はキャッシュも削除します。
 
 キャッシュキーには検索語、言語、カテゴリ、エンジン、期間、ページ、セーフサーチ等のHTTPパラメーターとSearXNG設定の識別子を含めます。MCPの`organic_only`と`max_results`は返却時に適用します。一度2件を要求した検索でも、次回5件を要求すると保存済みのページ全体から返せます。同時に来た同じ検索も再利用します。
+
+MCPのカテゴリ検索でDuckDuckGoのHTML経路を除外するときは、その条件をキャッシュキーにも含めます。同じ条件で取得した応答を再利用します。
 
 HTTPエラー、結果が0件でエンジン障害がある応答、不正JSONは保存しません。CookieやAuthorizationを持つリクエストと`Cache-Control: no-store`は共有キャッシュを使いません。
 
