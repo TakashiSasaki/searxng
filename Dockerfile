@@ -26,6 +26,12 @@ replacements = (
         'from searx.enginelib import EngineCache\nfrom searx.exceptions import SearxEngineAPIException\n',
     ),
     (
+        'about = {\n',
+        'class DuckDuckGoQueryTooLong(SearxEngineAPIException):\n'
+        '    """DuckDuckGo rejected the length of the parsed search query."""\n\n\n'
+        'about = {\n',
+    ),
+    (
         '        logger.error("vqd: failed to load first page JS url from ddg response (return empty string)")\n'
         '        return ""',
         '        raise SearxEngineAPIException("DuckDuckGo search page lacked the results URL")',
@@ -34,7 +40,7 @@ replacements = (
         '        # DDG does not accept queries with more than 499 chars\n'
         '        params["url"] = None\n'
         '        return',
-        '        raise SearxEngineAPIException("DuckDuckGo Web accepts at most 499 query characters")',
+        '        raise DuckDuckGoQueryTooLong("DuckDuckGo Web accepts at most 499 query characters")',
     ),
 )
 for old, new in replacements:

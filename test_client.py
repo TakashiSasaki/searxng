@@ -19,6 +19,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 
 SEARCH_ERROR_META = "searxng.moukaeritai.work/error"
+SEARCH_PROBE_META = "searxng.moukaeritai.work/probe"
 
 
 @asynccontextmanager
@@ -72,7 +73,7 @@ async def run(args: argparse.Namespace) -> int:
             tools = await session.list_tools()
             if not any(tool.name == tool_name for tool in tools.tools):
                 raise RuntimeError(f"{tool_name} was not registered.")
-            response = await session.call_tool(tool_name, arguments)
+            response = await session.call_tool(tool_name, arguments, meta={SEARCH_PROBE_META: True} if args.probe else None)
             print(f"MCP isError={str(response.isError).lower()} structuredContent={response.structuredContent is not None}", flush=True)
             if response.isError:
                 details = (response.meta or {}).get(SEARCH_ERROR_META)
@@ -121,6 +122,7 @@ def main() -> int:
     parser.add_argument("--engine-filter", help="Filter --list-engines by a part of the engine name.")
     parser.add_argument("--refresh", action="store_true", help="Refresh search results without using a saved response.")
     parser.add_argument("--organic-only", action="store_true", help="Exclude direct answers and infoboxes.")
+    parser.add_argument("--probe", action="store_true", help="Tag search calls as operational probes in server logs.")
     parser.add_argument("--language", default="ja-JP")
     parser.add_argument("--time-range", choices=["day", "week", "month", "year"])
     parser.add_argument("--max-results", type=int, default=5)
@@ -133,6 +135,8 @@ def main() -> int:
         parser.error("--max-results must be between 1 and 50")
     if args.engine_filter and not args.list_engines:
         parser.error("--engine-filter requires --list-engines")
+    if args.probe and args.list_engines:
+        parser.error("--probe applies to search calls")
     if args.transport == "http" and args.url:
         parser.error("--url configures the STDIO child; configure SEARXNG_URL on the HTTP server instead")
     try:

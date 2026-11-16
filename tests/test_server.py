@@ -287,8 +287,9 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
         ]
         for arguments in invalid_arguments:
             with self.subTest(arguments=arguments):
-                with self.assertRaises(ToolError):
-                    await server.mcp.call_tool("searxng_search", arguments)
+                result = await server.mcp.call_tool("searxng_search", arguments)
+                self.assertTrue(result.isError)
+                self.assertEqual(result.meta[server.SEARCH_ERROR_META]["code"], "INVALID_ARGUMENTS")
 
     def test_invalid_url_configuration(self):
         for value in ["", "localhost:8080", "ftp://localhost", "http://user:secret@localhost",

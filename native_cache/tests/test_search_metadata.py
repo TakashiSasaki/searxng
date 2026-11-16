@@ -1,6 +1,7 @@
 # Copyright (c) 2026 佐々木隆志 (Takashi Sasaki) <takashi316@gmail.com> (https://x.com/TakashiSasaki)
 """Exercise applied language through the pinned SearXNG route and cache."""
 
+import json
 import os
 import tempfile
 import unittest
@@ -83,7 +84,12 @@ class SearchMetadataTests(unittest.TestCase):
             for query in [params["q"], "q" * 500]:
                 failed = client.get("/search", query_string={**params, "q": query}).get_json()
                 self.assertEqual(failed["results"], [])
-                self.assertEqual(failed["unresponsive_engines"], [["duckduckgo web", "server API error"]])
+                if len(query) == 500:
+                    self.assertEqual(failed["unresponsive_engines"], [["duckduckgo web", "query too long"]])
+                    self.assertEqual(failed["_engine_error_codes"], {"duckduckgo web": "QUERY_TOO_LONG"})
+                else:
+                    self.assertEqual(failed["unresponsive_engines"], [["duckduckgo web", "server API error"]])
+                    self.assertNotIn("_engine_error_codes", failed)
                 self.assertNotIn("_cache", failed)
             self.assertEqual(first.call_count, 1)
             followup.assert_not_called()
@@ -101,4 +107,12 @@ class SearchMetadataTests(unittest.TestCase):
             self.assertEqual(valid["results"], [])
             self.assertEqual(valid["unresponsive_engines"], [])
             self.assertEqual(valid["_cache"]["status"], "MISS")
-            self.assertEqual(client.get("/search", query_string=params).get_json()["_cache"]["status"], "HIT")
+            request_id = "a" * 32
+            with self.assertLogs("searxng_mcp.backend_access", level="INFO") as seen:
+                reused = client.get("/search", query_string=params, headers={"X-Request-ID": request_id}).get_json()
+            self.assertEqual(reused["_cache"]["status"], "HIT")
+            self.assertEqual(reused["_cache"]["fetched_at"], valid["_cache"]["fetched_at"])
+            event = json.loads(seen.records[0].getMessage())
+            self.assertEqual(event["request_id"], request_id)
+            self.assertEqual(event["cache_status"], "HIT")
+            self.assertNotIn(params["q"], seen.output[0])

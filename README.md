@@ -140,9 +140,9 @@ DuckDuckGoのWeb検索には `engines: ["duckduckgo web"]` を指定してくだ
 
 正常な0件は`result: []`です。複数エンジンの検索で障害があっても利用できる結果がある場合は成功とし、`search_info.unresponsive_engines`に障害を記録します。`duckduckgo web`だけを指定してそのエンジンの障害が報告された場合は、補足回答があってもツールエラーです。明示指定ではカテゴリ既定への切替を行いません。検索語内の`!`によるエンジン指定はSearXNG側で優先される場合があります。
 
-`duckduckgo web`で入口ページに検索結果のURLがない場合や検索語が499文字を超える場合は、エンジン障害として報告します。単独指定では `UPSTREAM_ENGINE_FAILURE` と `unresponsive_engines: [["duckduckgo web", "server API error"]]` が返ります。
+`duckduckgo web`の入口ページに検索結果のURLがない場合、単独指定では `UPSTREAM_ENGINE_FAILURE` が返ります。SearXNGが解釈した検索語が499文字を超える場合は `QUERY_TOO_LONG` が返るので、検索語を短縮してください。
 
-上流の障害や不正な応答は`isError: true`で返します。HTTP 200でも本文の`isError`を確認してください。`result._meta["searxng.moukaeritai.work/error"]`に`code`、`request_id`、`unresponsive_engines`を含めます。同じIDをエラー本文とブリッジのstderrに記録します。入力の形式が不正な場合はSDK標準のツールエラーが返ります。
+入力の不備、上流の障害や不正な応答は`isError: true`で返します。HTTP 200でも本文の`isError`を確認してください。`result._meta["searxng.moukaeritai.work/error"]`に`code`、`request_id`、`unresponsive_engines`を含めます。同じIDをエラー本文とブリッジのstderrに記録します。
 
 | `code` | 意味 |
 | --- | --- |
@@ -152,8 +152,11 @@ DuckDuckGoのWeb検索には `engines: ["duckduckgo web"]` を指定してくだ
 | `UPSTREAM_ENGINE_FAILURE` | エンジンの障害。理由が特定できない場合や複数種の障害を含む |
 | `ENGINE_UNAVAILABLE` | 明示指定したエンジンがSearXNGの一覧にない |
 | `ENGINE_UNSUPPORTED` | DuckDuckGoのHTML経路はMCPのサポート対象外。代替名は `replacement_engine` |
+| `INVALID_ARGUMENTS` | MCP検索引数の形式や値が不正 |
+| `QUERY_TOO_LONG` | DuckDuckGo Webの入力が長すぎる。検索語を499文字以下に短縮する |
 | `BACKEND_UNAVAILABLE` | SearXNGへの接続またはHTTP通信に失敗 |
 | `BACKEND_HTTP_ERROR` | SearXNGからその他のエラーHTTPステータスを受信 |
+| `BACKEND_CONFIGURATION` | MCPブリッジのSearXNG接続設定が不正 |
 | `INVALID_BACKEND_RESPONSE` | 不正なJSON、応答項目の不足、利用できる形式の結果がないなど |
 
 | 環境変数 | 既定値 |
@@ -450,6 +453,15 @@ Claude Codeはプロジェクトルートの`.mcp.json`へ、[configs/claude-cod
 ```
 
 ## 検証とログ
+
+`searxng_search` はHTTPとSTDIOの両方で、呼び出しごとに `search_completed` を1行のJSONとしてstderrに記録します。所要時間、結果区分、返却件数、エンジン名、バックエンドHTTPステータス、キャッシュ状態を含みます。成功時の照合IDは `search_info.request_id`、エラー時は上記のエラー情報にあります。照合IDはSearXNGにも渡され、コンテナの `mcp_backend_completed` ログで同じIDのHTTP処理を確認できます。検索語・結果本文・応答ヘッダーの認証情報はこれらのログ項目に含めません。
+
+疎通試験は `test_client.py --probe` を使います。MCPリクエストの `params._meta` に `"searxng.moukaeritai.work/probe": true` を指定すると、完了ログの `traffic` が `probe` になります。その他の検索は `unlabeled` です。試験を除いた集計例は次のとおりです。
+
+```sh
+journalctl --user -u searxng-mcp-http.service -u tunnel-client@searxng.service --since today -o cat |
+  jq -R 'fromjson? | objects | select(.event == "search_completed" and .traffic == "unlabeled")'
+```
 
 2026-10-31（UTC）の検証結果です。`logs/`のリンクはこのホストに保存した記録です。検索内容や稼働環境の情報を含むためGitには追加せず、配布先では必要な検証を再実行します。
 

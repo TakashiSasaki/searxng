@@ -26,6 +26,7 @@ ENGINES = [
 ]
 ROWS = [{"title": f"Fixture {i}", "url": f"https://example.org/{i}", "content": "検索結果", "engine": "fixture"} for i in range(10)]
 ERROR_META = "searxng.moukaeritai.work/error"
+PROBE_META = "searxng.moukaeritai.work/probe"
 ENGINE_ERRORS = {
     "timeout": "UPSTREAM_TIMEOUT",
     "Suspended: too many requests": "UPSTREAM_RATE_LIMITED",
@@ -38,6 +39,7 @@ ENGINE_ERRORS = {
 class TransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_stdio_and_stateless_http_discovery_calls_and_errors(self):
         requests = []
+        upstream_request_ids = []
         raw_calls = []
         request_ids = set()
 
@@ -46,6 +48,8 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 parsed = urlsplit(self.path)
                 params = parse_qs(parsed.query)
                 requests.append((parsed.path, params))
+                if parsed.path == "/search":
+                    upstream_request_ids.append(self.headers.get("X-Request-ID"))
                 query = params.get("q", [""])[0]
                 status = 429 if query == "contract-private http429" else 200
                 payload = {"results": ROWS, "unresponsive_engines": []}
@@ -65,6 +69,12 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     reason = query.removeprefix("contract-private engine ")
                     payload = {"results": [], "unresponsive_engines": [["duckduckgo web", reason]],
                                "answers": [{"answer": "Supplementary", "engine": "answerer"}]}
+                elif query == "contract-private too-long":
+                    payload = {
+                        "results": [],
+                        "unresponsive_engines": [["duckduckgo web", "query too long"]],
+                        "_engine_error_codes": {"duckduckgo web": "QUERY_TOO_LONG"},
+                    }
                 elif query == "contract-private disconnect":
                     self.close_connection = True
                     return
@@ -123,13 +133,21 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(error["replacement_engine"], "duckduckgo web")
                     self.assertIn('engines=["duckduckgo web"]', blocked.content[0].text)
                 self.assertEqual(len(requests), requests_before)
-                success = await session.call_tool("searxng_search", {"query": "日本語", "engines": ["fixture"], "max_results": 10})
+                success = await session.call_tool(
+                    "searxng_search", {"query": "日本語", "engines": ["fixture"], "max_results": 10},
+                    meta={PROBE_META: True},
+                )
                 self.assertFalse(success.isError)
                 self.assertEqual(len(success.content),1)
                 self.assertEqual(json.loads(success.content[0].text), success.structuredContent)
                 self.assertEqual(success.structuredContent["search_info"]["returned_results"],10)
                 self.assertEqual(success.structuredContent["result"][0]["content"], "検索結果")
                 self.assertIsNone(success.structuredContent["search_info"]["language_applied"])
+                success_id = success.structuredContent["search_info"]["request_id"]
+                self.assertRegex(success_id, r"^[0-9a-f]{32}$")
+                self.assertNotIn(success_id, request_ids)
+                request_ids.add(success_id)
+                self.assertEqual(upstream_request_ids[-1], success_id)
                 invalid = await session.call_tool("searxng_search", {"query": "test", "engines": ["unknown"]})
                 self.assertTrue(invalid.isError)
                 self.assertEqual(invalid.meta[ERROR_META]["code"], "ENGINE_UNAVAILABLE")
@@ -152,6 +170,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     (f"engine {reason}", {"engines": ["duckduckgo web"]}, code, [["duckduckgo web", reason]])
                     for reason, code in ENGINE_ERRORS.items()
                 ] + [
+                    ("too-long", {"engines": ["duckduckgo web"]}, "QUERY_TOO_LONG", [["duckduckgo web", "query too long"]]),
                     ("http429", {}, "UPSTREAM_RATE_LIMITED", []),
                     ("disconnect", {}, "BACKEND_UNAVAILABLE", []),
                     ("malformed", {}, "INVALID_BACKEND_RESPONSE", []),
@@ -168,14 +187,21 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                         self.assertNotIn(error["request_id"], request_ids)
                         request_ids.add(error["request_id"])
                         self.assertIn(error["request_id"], result.content[0].text)
+                        self.assertEqual(upstream_request_ids[-1], error["request_id"])
+                        if code == "QUERY_TOO_LONG":
+                            self.assertIn("499", result.content[0].text)
+                invalid = await session.call_tool("searxng_search", {"query": "contract-private invalid", "max_results": 0})
+                self.assertTrue(invalid.isError)
+                self.assertEqual(invalid.meta[ERROR_META]["code"], "INVALID_ARGUMENTS")
+                request_ids.add(invalid.meta[ERROR_META]["request_id"])
                 recovery = await session.call_tool("searxng_search", {"query": "after-error"})
                 self.assertFalse(recovery.isError)
-                return success.structuredContent, {t.name: (t.inputSchema, t.outputSchema) for t in tools.tools}
+                return success_id, success.structuredContent, {t.name: (t.inputSchema, t.outputSchema) for t in tools.tools}
 
             params = StdioServerParameters(command=sys.executable, args=[str(SERVER), "--transport", "stdio"], env=env)
             async with stdio_client(params, errlog=stderr) as (read, write):
                 async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=15)) as session:
-                    stdio_result, stdio_schemas = await verify(session)
+                    stdio_id, stdio_result, stdio_schemas = await verify(session)
 
             process = await asyncio.create_subprocess_exec(
                 sys.executable, str(SERVER), "--transport", "streamable-http", "--port", str(port),
@@ -199,11 +225,12 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(health.json()["mcp_path"], "/mcp")
                 async with streamable_http_client(base + "/mcp", http_client=client) as (read, write, session_id):
                     async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=15)) as session:
-                        http_result, http_schemas = await verify(session)
+                        http_id, http_result, http_schemas = await verify(session)
                         self.assertIsNone(session_id())
+                del http_result["search_info"]["request_id"], stdio_result["search_info"]["request_id"]
                 self.assertEqual(http_result, stdio_result)
                 self.assertEqual(http_schemas, stdio_schemas)
-                self.assertEqual(len(raw_calls), 20)
+                self.assertEqual(len(raw_calls), 22)
                 for status, envelope in raw_calls:
                     self.assertEqual(status, 200)
                     result = envelope["result"]
@@ -218,9 +245,27 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(all("organic_only" not in params for _, params in requests))
             stderr.seek(0)
             logs = stderr.read()
-            for request_id in request_ids:
-                self.assertIn(f"request_id={request_id}", logs)
+            completed = [json.loads(line) for line in logs.splitlines() if line.startswith('{"event": "search_completed"')]
+            self.assertEqual(len(completed), 40)
+            by_id = {event["request_id"]: event for event in completed}
+            self.assertEqual(len(by_id), len(completed))
+            self.assertLessEqual(request_ids, by_id.keys())
+            self.assertLessEqual(set(upstream_request_ids), by_id.keys())
+            for trace_id, transport in [(stdio_id, "stdio"), (http_id, "http")]:
+                event = by_id[trace_id]
+                self.assertEqual(event["transport"], transport)
+                self.assertEqual(event["traffic"], "probe")
+                self.assertEqual(event["returned_results"], 10)
+                self.assertEqual(event["selected_engines"], ["fixture"])
+                self.assertEqual(event["observed_engines"], ["fixture"])
+                self.assertEqual(event["backend_http_status"], 200)
+                self.assertGreaterEqual(event["duration_ms"], 0)
+            self.assertEqual({event["outcome"] for event in completed}, {"success", "empty", "partial", "input_error", "upstream_error"})
+            self.assertEqual([e["outcome"] for e in completed if e["error_code"] == "QUERY_TOO_LONG"], ["input_error", "input_error"])
+            self.assertEqual([e["outcome"] for e in completed if e["error_code"] == "INVALID_ARGUMENTS"], ["input_error", "input_error"])
+            self.assertEqual(sum(e["traffic"] == "unlabeled" for e in completed), 38)
             self.assertNotIn("contract-private", logs)
+            self.assertNotIn("検索結果", logs)
         finally:
             if process is not None and process.returncode is None:
                 process.terminate()
