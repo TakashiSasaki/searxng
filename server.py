@@ -10,9 +10,11 @@ import math
 import os
 import re
 import sys
+from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from pathlib import Path
 from time import monotonic
 from typing import Annotated, Any, Literal
@@ -20,10 +22,14 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import httpx
+from anyio.abc import ObjectReceiveStream
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
-from mcp.types import CallToolResult, Icon, TextContent, ToolAnnotations
+from mcp.shared.message import ServerMessageMetadata, SessionMessage
+from mcp.types import CallToolResult, Icon, JSONRPCRequest, TextContent, ToolAnnotations
 from pydantic import BaseModel, Field, ValidationError
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.requests import Request
 from starlette.responses import JSONResponse
 from version import version
 
@@ -40,6 +46,70 @@ DUCKDUCKGO_GUIDANCE = (
     'The CAPTCHA-prone DuckDuckGo HTML route ("duckduckgo", !ddg) is unsupported by this MCP server.'
 )
 INPUT_ERROR_CODES = {"ENGINE_UNAVAILABLE", "ENGINE_UNSUPPORTED", "INVALID_ARGUMENTS", "QUERY_TOO_LONG"}
+LOGGED_MCP_METHODS = {"initialize", "tools/list", "tools/call"}
+
+
+@dataclass(frozen=True)
+class MCPRequestTrace:
+    request_id: str
+    ingress: str
+
+
+def mcp_request_trace(request: object) -> MCPRequestTrace:
+    if isinstance(request, Request):
+        return getattr(request.state, "searxng_trace", None) or MCPRequestTrace(uuid4().hex, "http")
+    if isinstance(request, MCPRequestTrace):
+        return request
+    return MCPRequestTrace(uuid4().hex, "stdio")
+
+
+class MCPHTTPTrace:
+    """Attach the server-generated request ID to the response and parsed MCP request."""
+
+    def __init__(self, app, path):
+        self.app = app
+        self.path = path
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["path"] != self.path or scope["method"] != "POST":
+            await self.app(scope, receive, send)
+            return
+        ingress = "caddy" if Headers(scope=scope).get("X-SearXNG-Ingress") == "caddy" else "http"
+        trace = MCPRequestTrace(uuid4().hex, ingress)
+        scope.setdefault("state", {})["searxng_trace"] = trace
+
+        async def send_with_request_id(message):
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message)["X-Request-ID"] = trace.request_id
+            await send(message)
+
+        await self.app(scope, receive, send_with_request_id)
+
+
+class MCPRequestLog(ObjectReceiveStream[SessionMessage | Exception]):
+    """Log selected methods after the SDK decodes the transport message."""
+
+    def __init__(self, stream):
+        self.stream = stream
+
+    async def receive(self):
+        message = await self.stream.receive()
+        if isinstance(message, SessionMessage) and isinstance(message.message.root, JSONRPCRequest):
+            method = message.message.root.method
+            if method in LOGGED_MCP_METHODS:
+                if not isinstance(message.metadata, ServerMessageMetadata):
+                    message.metadata = ServerMessageMetadata()
+                trace = mcp_request_trace(message.metadata.request_context)
+                if message.metadata.request_context is None:
+                    message.metadata.request_context = trace
+                ACCESS_LOG.info(json.dumps({
+                    "event": "mcp_request", "request_id": trace.request_id,
+                    "ingress": trace.ingress, "method": method,
+                }))
+        return message
+
+    async def aclose(self):
+        await self.stream.aclose()
 
 
 @dataclass
@@ -51,6 +121,7 @@ class SearchTrace:
     selected_engines: list[str] = field(default_factory=list)
     observed_engines: list[str] = field(default_factory=list)
     failed_engines: list[str] = field(default_factory=list)
+    engine_error_codes: dict[str, str] = field(default_factory=dict)
 
 
 SEARCH_TRACE: ContextVar[SearchTrace | None] = ContextVar("searxng_search_trace", default=None)
@@ -68,6 +139,44 @@ class SearchBackendError(ToolError):
 
 
 class SearXNGMCP(FastMCP):
+    backend_client: httpx.AsyncClient | None = None
+
+    def _setup_handlers(self):
+        super()._setup_handlers()
+        run = self._mcp_server.run
+
+        async def run_with_request_logging(read_stream, *args, **kwargs):
+            await run(MCPRequestLog(read_stream), *args, **kwargs)
+
+        self._mcp_server.run = run_with_request_logging
+
+    @asynccontextmanager
+    async def backend_connection(self):
+        cookies = CookieJar(policy=DefaultCookiePolicy(allowed_domains=()))
+        async with httpx.AsyncClient(cookies=cookies, follow_redirects=False) as client:
+            self.backend_client = client
+            try:
+                yield
+            finally:
+                self.backend_client = None
+
+    async def run_stdio_async(self):
+        async with self.backend_connection():
+            await super().run_stdio_async()
+
+    def streamable_http_app(self):
+        app = super().streamable_http_app()
+        sdk_lifespan = app.router.lifespan_context
+
+        @asynccontextmanager
+        async def lifespan(app):
+            async with self.backend_connection(), sdk_lifespan(app) as state:
+                yield state
+
+        app.router.lifespan_context = lifespan
+        app.add_middleware(MCPHTTPTrace, path=self.settings.streamable_http_path)
+        return app
+
     async def call_tool(self, name: str, arguments: dict[str, Any]):
         if name != "searxng_search":
             return await super().call_tool(name, arguments)
@@ -79,7 +188,8 @@ class SearXNGMCP(FastMCP):
         probe = context is not None and context.meta is not None and (
             (context.meta.model_extra or {}).get(SEARCH_PROBE_META) is True
         )
-        trace = SearchTrace()
+        protocol = mcp_request_trace(context.request if context is not None else None)
+        trace = SearchTrace(request_id=protocol.request_id)
         token = SEARCH_TRACE.set(trace)
         started = monotonic()
         outcome = "internal_error"
@@ -105,6 +215,8 @@ class SearXNGMCP(FastMCP):
             }
             if failure.replacement_engine is not None:
                 error["replacement_engine"] = failure.replacement_engine
+            if trace.engine_error_codes:
+                error["engine_error_codes"] = trace.engine_error_codes
             return CallToolResult(
                 isError=True,
                 content=[TextContent(type="text", text=f"{failure} [{code}; request_id={trace.request_id}]")],
@@ -125,7 +237,8 @@ class SearXNGMCP(FastMCP):
             ACCESS_LOG.info(json.dumps({
                 "event": "search_completed",
                 "request_id": trace.request_id,
-                "transport": "http" if context is not None and context.request is not None else "stdio",
+                "transport": "stdio" if protocol.ingress == "stdio" else "http",
+                "ingress": protocol.ingress,
                 "traffic": "probe" if probe else "unlabeled",
                 "outcome": outcome,
                 "error_code": code,
@@ -136,6 +249,7 @@ class SearXNGMCP(FastMCP):
                 "selected_engines": trace.selected_engines[:30],
                 "observed_engines": trace.observed_engines[:30],
                 "failed_engines": trace.failed_engines[:30],
+                "engine_error_codes": trace.engine_error_codes,
             }))
 
 
@@ -368,12 +482,12 @@ async def request_json(path: str, params: dict[str, str] | None = None,
         headers["X-Request-ID"] = trace.request_id
         trace.backend_status = None
     try:
-        async with httpx.AsyncClient(
-            timeout=httpx.Timeout(timeout, connect=min(5.0, timeout)),
-            headers=headers,
-            follow_redirects=False,
-        ) as client:
-            response = await client.get(endpoint, params=params)
+        request_timeout = httpx.Timeout(timeout, connect=min(5.0, timeout))
+        if mcp.backend_client is not None:
+            response = await mcp.backend_client.get(endpoint, params=params, headers=headers, timeout=request_timeout)
+        else:
+            async with httpx.AsyncClient(follow_redirects=False) as client:
+                response = await client.get(endpoint, params=params, headers=headers, timeout=request_timeout)
     except httpx.TimeoutException as exc:
         raise SearchBackendError(
             "UPSTREAM_TIMEOUT",
@@ -611,8 +725,12 @@ async def searxng_search(
     ):
         raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG returned invalid engine diagnostics.")
     issues = [[name[:160], reason[:160]] for name, reason in failures[:30]]
+    backend_codes = payload.get("_engine_error_codes")
+    ddg_code = backend_codes.get(DUCKDUCKGO_WEB) if isinstance(backend_codes, dict) else None
     if trace is not None:
         trace.failed_engines = sorted({name for name, _ in issues})
+        if DUCKDUCKGO_WEB in trace.failed_engines and ddg_code in ("QUERY_TOO_LONG", "MISSING_RESULTS"):
+            trace.engine_error_codes = {DUCKDUCKGO_WEB: ddg_code}
     if not organic_only:
         endpoint, _ = connection_settings()
         search_url = str(httpx.URL(endpoint, params={k: v for k, v in params.items() if k != "format"}))
@@ -663,12 +781,8 @@ async def searxng_search(
         duckduckgo_failures = [issue for issue in failures if issue[0] == DUCKDUCKGO_WEB]
     if duckduckgo_failures or (not results and failures):
         fatal_issues = duckduckgo_failures or failures
-        backend_codes = payload.get("_engine_error_codes")
-        if (
-            isinstance(backend_codes, dict)
-            and backend_codes.get(DUCKDUCKGO_WEB) == "QUERY_TOO_LONG"
-            and all(name == DUCKDUCKGO_WEB for name, _ in fatal_issues)
-        ):
+        ddg_only = all(name == DUCKDUCKGO_WEB for name, _ in fatal_issues)
+        if ddg_only and ddg_code == "QUERY_TOO_LONG":
             raise SearchBackendError(
                 "QUERY_TOO_LONG", "DuckDuckGo Web accepts at most 499 search characters. Shorten the query.", issues,
             )
@@ -676,6 +790,8 @@ async def searxng_search(
             "SearXNG reported upstream engine failures for the selected DuckDuckGo engine."
             if duckduckgo_failures else "SearXNG returned no usable results and reported upstream engine failures."
         )
+        if ddg_code == "MISSING_RESULTS" and any(name == DUCKDUCKGO_WEB for name, _ in fatal_issues):
+            summary += " DuckDuckGo Web returned a JSON response without a results field."
         raise SearchBackendError(
             engine_failure_code(fatal_issues),
             summary + " Try again or inspect the SearXNG logs and enabled engines.",

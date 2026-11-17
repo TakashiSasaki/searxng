@@ -29,6 +29,8 @@ replacements = (
         'about = {\n',
         'class DuckDuckGoQueryTooLong(SearxEngineAPIException):\n'
         '    """DuckDuckGo rejected the length of the parsed search query."""\n\n\n'
+        'class DuckDuckGoMissingResults(SearxEngineAPIException):\n'
+        '    """The upstream JSON object lacked the results field."""\n\n\n'
         'about = {\n',
     ),
     (
@@ -41,6 +43,13 @@ replacements = (
         '        params["url"] = None\n'
         '        return',
         '        raise DuckDuckGoQueryTooLong("DuckDuckGo Web accepts at most 499 query characters")',
+    ),
+    (
+        '    results = resp.json()["results"]\n',
+        '    payload = resp.json()\n'
+        '    if isinstance(payload, dict) and "results" not in payload:\n'
+        '        raise DuckDuckGoMissingResults("DuckDuckGo Web JSON response lacked the results field")\n'
+        '    results = payload["results"]\n',
     ),
 )
 for old, new in replacements:

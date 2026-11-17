@@ -142,6 +142,8 @@ DuckDuckGoのWeb検索には `engines: ["duckduckgo web"]` を指定してくだ
 
 `duckduckgo web`の入口ページに検索結果のURLがない場合、単独指定では `UPSTREAM_ENGINE_FAILURE` が返ります。SearXNGが解釈した検索語が499文字を超える場合は `QUERY_TOO_LONG` が返るので、検索語を短縮してください。
 
+DuckDuckGoのJSON応答に `results` がない場合は、エンジン診断に `MISSING_RESULTS` が付きます。単独指定では `UPSTREAM_ENGINE_FAILURE` と欠落の説明が返り、`result._meta["searxng.moukaeritai.work/error"].engine_error_codes` で理由を取得できます。
+
 入力の不備、上流の障害や不正な応答は`isError: true`で返します。HTTP 200でも本文の`isError`を確認してください。`result._meta["searxng.moukaeritai.work/error"]`に`code`、`request_id`、`unresponsive_engines`を含めます。同じIDをエラー本文とブリッジのstderrに記録します。
 
 | `code` | 意味 |
@@ -455,6 +457,8 @@ Claude Codeはプロジェクトルートの`.mcp.json`へ、[configs/claude-cod
 ## 検証とログ
 
 `searxng_search` はHTTPとSTDIOの両方で、呼び出しごとに `search_completed` を1行のJSONとしてstderrに記録します。所要時間、結果区分、返却件数、エンジン名、バックエンドHTTPステータス、キャッシュ状態を含みます。成功時の照合IDは `search_info.request_id`、エラー時は上記のエラー情報にあります。照合IDはSearXNGにも渡され、コンテナの `mcp_backend_completed` ログで同じIDのHTTP処理を確認できます。検索語・結果本文・応答ヘッダーの認証情報はこれらのログ項目に含めません。
+
+`initialize`、`tools/list`、`tools/call` はSDKが受信した時点で `mcp_request` に記録します。HTTPのPOST応答は照合IDを `X-Request-ID` にも返します。Caddyでは各MCP用 `reverse_proxy` に [MCPのプロキシヘッダー](deploy/mcp-proxy-headers.caddy) の `searxng_mcp_proxy_headers` を読み込み、MCP側の `ingress: "caddy"` とCaddyのJSONアクセスログの応答ヘッダーを使って照合します。Secure MCP TunnelのSTDIO呼び出しは `tunnel-client@searxng.service` のジャーナルで確認できます。
 
 疎通試験は `test_client.py --probe` を使います。MCPリクエストの `params._meta` に `"searxng.moukaeritai.work/probe": true` を指定すると、完了ログの `traffic` が `probe` になります。その他の検索は `unlabeled` です。試験を除いた集計例は次のとおりです。
 

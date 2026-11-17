@@ -26,8 +26,11 @@ app = webapp.app
 _get_json_response = webutils.get_json_response
 _get_search_query_from_webapp = webapp.get_search_query_from_webapp
 # The SearXNG engine loader uses the source filename as the module name.
-DDG_LENGTH_ERROR = "duckduckgo_web.DuckDuckGoQueryTooLong"
-webutils.exception_classname_to_text[DDG_LENGTH_ERROR] = "query too long"
+DDG_ERROR_CODES = {
+    "duckduckgo_web.DuckDuckGoQueryTooLong": ("QUERY_TOO_LONG", "query too long"),
+    "duckduckgo_web.DuckDuckGoMissingResults": ("MISSING_RESULTS", "missing results field"),
+}
+webutils.exception_classname_to_text.update({name: detail for name, (_, detail) in DDG_ERROR_CODES.items()})
 ACCESS_LOG = logging.getLogger("searxng_mcp.backend_access")
 ACCESS_LOG.addHandler(logging.StreamHandler(sys.stderr))
 ACCESS_LOG.propagate = False
@@ -47,8 +50,13 @@ def search_json_with_language(search_query, result_container):
     # Use the resolved SearchQuery, which also reflects inline language selectors.
     data = json.loads(_get_json_response(search_query, result_container))
     data["language_applied"] = search_query.lang
-    if any(failure.error_type == DDG_LENGTH_ERROR for failure in result_container.unresponsive_engines):
-        data["_engine_error_codes"] = {"duckduckgo web": "QUERY_TOO_LONG"}
+    codes = {
+        failure.engine: DDG_ERROR_CODES[failure.error_type][0]
+        for failure in result_container.unresponsive_engines
+        if failure.error_type in DDG_ERROR_CODES
+    }
+    if codes:
+        data["_engine_error_codes"] = codes
     return json.dumps(data)
 
 

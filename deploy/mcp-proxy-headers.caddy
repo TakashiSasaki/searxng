@@ -1,0 +1,4 @@
+# Copyright (c) 2026 佐々木隆志 (Takashi Sasaki) <takashi316@gmail.com> (https://x.com/TakashiSasaki)
+(searxng_mcp_proxy_headers) {
+	header_up X-SearXNG-Ingress caddy
+}

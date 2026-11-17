@@ -101,6 +101,16 @@ class SearchMetadataTests(unittest.TestCase):
         html = b'<link id="deep_preload_link" href="https://links.duckduckgo.com/d.js?q=fixture">'
         with (
             patch.object(engine, "get", side_effect=lambda url, **_: response(url, html)),
+            patch.object(searx.network, "get", side_effect=lambda url, **_: response(url, b'{"status":"unknown"}')),
+        ):
+            invalid = client.get("/search", query_string=params).get_json()
+            self.assertEqual(invalid["results"], [])
+            self.assertEqual(invalid["unresponsive_engines"], [["duckduckgo web", "missing results field"]])
+            self.assertEqual(invalid["_engine_error_codes"], {"duckduckgo web": "MISSING_RESULTS"})
+            self.assertNotIn("_cache", invalid)
+
+        with (
+            patch.object(engine, "get", side_effect=lambda url, **_: response(url, html)),
             patch.object(searx.network, "get", side_effect=empty_results),
         ):
             valid = client.get("/search", query_string=params).get_json()
