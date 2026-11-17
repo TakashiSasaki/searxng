@@ -142,7 +142,7 @@ DuckDuckGoのWeb検索には `engines: ["duckduckgo web"]` を指定してくだ
 
 `duckduckgo web`の入口ページに検索結果のURLがない場合、単独指定では `UPSTREAM_ENGINE_FAILURE` が返ります。SearXNGが解釈した検索語が499文字を超える場合は `QUERY_TOO_LONG` が返るので、検索語を短縮してください。
 
-DuckDuckGoのJSON応答に `results` がない場合は、エンジン診断に `MISSING_RESULTS` が付きます。単独指定では `UPSTREAM_ENGINE_FAILURE` と欠落の説明が返り、`result._meta["searxng.moukaeritai.work/error"].engine_error_codes` で理由を取得できます。
+DuckDuckGoのJSON応答に `results` がない場合は、エンジン診断に `MISSING_RESULTS` が付きます。単独指定では `UPSTREAM_ENGINE_FAILURE` と欠落の説明が返り、`result._meta["searxng.moukaeritai.work/error"].engine_error_codes` で理由を取得できます。DuckDuckGo Webの上流障害ではエラー本文と同じ `guidance` をメタデータでも返します。項目欠落やタイムアウトの場合は少し待って1回再試行し、CAPTCHAやレート制限の場合は即時の再試行を避けるよう案内します。別のエンジンが使えるタスクではクライアントが明示的に選びます。
 
 入力の不備、上流の障害や不正な応答は`isError: true`で返します。HTTP 200でも本文の`isError`を確認してください。`result._meta["searxng.moukaeritai.work/error"]`に`code`、`request_id`、`unresponsive_engines`を含めます。同じIDをエラー本文とブリッジのstderrに記録します。
 
@@ -167,6 +167,8 @@ DuckDuckGoのJSON応答に `results` がない場合は、エンジン診断に 
 | `SEARXNG_TIMEOUT` | `30`（HTTP処理のタイムアウト秒数、接続は最大5秒） |
 
 URLにはHTTP(S)のベースURLを指定します。末尾の`/search`、認証情報、クエリ文字列は付けません。サブパス付きのベースURLにも対応しています。
+
+MCPプロセスは検証できたエンジン一覧を10秒間保持し、検索時のエンジン選択と `searxng_list_engines` で共有します。有効期間を過ぎると次の呼び出しが `/config` を取得します。検索結果のキャッシュは独立しています。
 
 ## HTTP・STDIOとSecure MCP Tunnel
 

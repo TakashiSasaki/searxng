@@ -135,11 +135,6 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn("all", search.inputSchema["properties"]["language"]["description"])
                 self.assertIn('engines=["duckduckgo web"]', search.description)
                 self.assertIn('engines=["duckduckgo web"]', search.inputSchema["properties"]["engines"]["description"])
-                catalog = await session.call_tool("searxng_list_engines", {"category": "it"})
-                self.assertFalse(catalog.isError)
-                self.assertEqual(catalog.structuredContent["result"][0]["name"], "fixture")
-                duckduckgo = await session.call_tool("searxng_list_engines", {"name_contains": "duckduckgo"})
-                self.assertEqual([row["name"] for row in duckduckgo.structuredContent["result"]], ["duckduckgo web"])
                 requests_before = len(requests)
                 for arguments in (
                     {"query": "test", "engines": ["fixture", "duckduckgo"]},
@@ -168,6 +163,13 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn(success_id, request_ids)
                 request_ids.add(success_id)
                 self.assertEqual(upstream_request_ids[-1], success_id)
+                requests_before = len(requests)
+                catalog = await session.call_tool("searxng_list_engines", {"category": "it"})
+                self.assertFalse(catalog.isError)
+                self.assertEqual(catalog.structuredContent["result"][0]["name"], "fixture")
+                duckduckgo = await session.call_tool("searxng_list_engines", {"name_contains": "duckduckgo"})
+                self.assertEqual([row["name"] for row in duckduckgo.structuredContent["result"]], ["duckduckgo web"])
+                self.assertEqual(len(requests), requests_before)
                 invalid = await session.call_tool("searxng_search", {"query": "test", "engines": ["unknown"]})
                 self.assertTrue(invalid.isError)
                 self.assertEqual(invalid.meta[ERROR_META]["code"], "ENGINE_UNAVAILABLE")
@@ -215,6 +217,12 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                         if query == "missing-results":
                             self.assertEqual(error["engine_error_codes"], {"duckduckgo web": "MISSING_RESULTS"})
                             self.assertIn("without a results field", result.content[0].text)
+                            self.assertIn("Retry once", error["guidance"])
+                        if query.startswith("engine "):
+                            self.assertIn("choose another engine explicitly", error["guidance"])
+                            self.assertIn(error["guidance"], result.content[0].text)
+                        if query in ("engine CAPTCHA", "engine Suspended: too many requests"):
+                            self.assertIn("Avoid immediate retries", error["guidance"])
                 invalid = await session.call_tool("searxng_search", {"query": "contract-private invalid", "max_results": 0})
                 self.assertTrue(invalid.isError)
                 self.assertEqual(invalid.meta[ERROR_META]["code"], "INVALID_ARGUMENTS")

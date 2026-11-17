@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import sys
@@ -53,6 +54,38 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
 
         with patch("server.httpx.AsyncClient", side_effect=factory):
             yield
+
+    async def test_engine_catalog_shares_refresh_and_expires(self):
+        now = 100.0
+        requests = []
+        failed = False
+
+        async def handler(request):
+            requests.append(request.url.host)
+            await asyncio.sleep(0)
+            if failed:
+                return httpx.Response(200, json={"engines": "invalid"})
+            return httpx.Response(200, json={"engines": ENGINE_ROWS})
+
+        with self.backend(handler), patch("server.monotonic", side_effect=lambda: now):
+            async with server.mcp.backend_connection():
+                catalog, enabled = await asyncio.gather(
+                    server.searxng_list_engines(), server.searxng_list_engines(enabled_only=True),
+                )
+                self.assertEqual(len(catalog), 2)
+                self.assertEqual([engine.name for engine in enabled], ["default-engine"])
+                self.assertEqual(requests, ["localhost"])
+                now += server.ENGINE_CATALOG_TTL
+                failed = True
+                with self.assertRaises(server.SearchBackendError) as error:
+                    await server.searxng_list_engines()
+                self.assertEqual(error.exception.code, "INVALID_BACKEND_RESPONSE")
+                failed = False
+                await server.searxng_list_engines()
+                self.assertEqual(requests, ["localhost"] * 3)
+                with patch.dict(os.environ, {"SEARXNG_URL": "http://127.0.0.1:8081"}):
+                    await server.searxng_list_engines()
+                self.assertEqual(requests, ["localhost"] * 3 + ["127.0.0.1"])
 
     async def test_encoded_query_defaults_and_result_limit(self):
         requests = []

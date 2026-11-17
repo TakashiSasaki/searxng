@@ -35,6 +35,7 @@ from version import version
 
 DEFAULT_URL = "http://localhost:8080"
 DEFAULT_TIMEOUT = 30.0
+ENGINE_CATALOG_TTL = 10.0
 SEARCH_ERROR_META = "searxng.moukaeritai.work/error"
 SEARCH_PROBE_META = "searxng.moukaeritai.work/probe"
 LOG = logging.getLogger(__name__)
@@ -130,16 +131,18 @@ SEARCH_TRACE: ContextVar[SearchTrace | None] = ContextVar("searxng_search_trace"
 class SearchBackendError(ToolError):
     def __init__(
         self, code: str, message: str, unresponsive_engines: list[list[str]] | None = None,
-        *, replacement_engine: str | None = None,
+        *, replacement_engine: str | None = None, guidance: str | None = None,
     ):
         super().__init__(message)
         self.code = code
         self.unresponsive_engines = unresponsive_engines or []
         self.replacement_engine = replacement_engine
+        self.guidance = guidance
 
 
 class SearXNGMCP(FastMCP):
     backend_client: httpx.AsyncClient | None = None
+    engine_catalog: EngineCatalog | None = None
 
     def _setup_handlers(self):
         super()._setup_handlers()
@@ -155,9 +158,11 @@ class SearXNGMCP(FastMCP):
         cookies = CookieJar(policy=DefaultCookiePolicy(allowed_domains=()))
         async with httpx.AsyncClient(cookies=cookies, follow_redirects=False) as client:
             self.backend_client = client
+            self.engine_catalog = EngineCatalog()
             try:
                 yield
             finally:
+                self.engine_catalog = None
                 self.backend_client = None
 
     async def run_stdio_async(self):
@@ -215,6 +220,8 @@ class SearXNGMCP(FastMCP):
             }
             if failure.replacement_engine is not None:
                 error["replacement_engine"] = failure.replacement_engine
+            if failure.guidance is not None:
+                error["guidance"] = failure.guidance
             if trace.engine_error_codes:
                 error["engine_error_codes"] = trace.engine_error_codes
             return CallToolResult(
@@ -551,6 +558,56 @@ def engine_failure_code(issues: list[list[str]]) -> str:
     return "UPSTREAM_ENGINE_FAILURE"
 
 
+async def fetch_engine_catalog() -> list[SearchEngine]:
+    payload = await request_json("/config")
+    rows = payload.get("engines")
+    if not isinstance(rows, list):
+        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG /config response is missing the engines array.")
+    results: list[SearchEngine] = []
+    valid_rows = 0
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("name"), str):
+            continue
+        categories = row.get("categories")
+        if not isinstance(categories, list) or not all(isinstance(c, str) for c in categories):
+            continue
+        valid_rows += 1
+        if row["name"] == DUCKDUCKGO_HTML:
+            continue
+        results.append(
+            SearchEngine(
+                name=row["name"],
+                categories=categories,
+                enabled_by_default=bool(row.get("enabled", False)),
+                shortcut=row.get("shortcut", ""),
+                language_support=bool(row.get("language_support", False)),
+                time_range_support=bool(row.get("time_range_support", False)),
+            )
+        )
+    if rows and not valid_rows:
+        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG /config returned invalid engine entries.")
+    return sorted(results, key=lambda engine: engine.name.casefold())
+
+
+class EngineCatalog:
+    def __init__(self):
+        self.lock = asyncio.Lock()
+        self.backend = None
+        self.expires_at = 0.0
+        self.engines: list[SearchEngine] = []
+
+    async def get(self) -> list[SearchEngine]:
+        endpoint, _ = connection_settings()
+        # Concurrent lookups share the refresh. A failed refresh leaves the
+        # entry expired so callers receive the error and later calls can retry.
+        async with self.lock:
+            if self.backend != endpoint or monotonic() >= self.expires_at:
+                self.engines = await fetch_engine_catalog()
+                self.backend = endpoint
+                self.expires_at = monotonic() + ENGINE_CATALOG_TTL
+            return self.engines
+
+
 @mcp.tool(annotations=READ_ONLY)
 async def searxng_list_engines(
     category: str | None = None,
@@ -573,40 +630,13 @@ async def searxng_list_engines(
         name_contains = name_contains.strip().casefold()
         if not name_contains:
             raise ToolError("name_contains must not be blank.")
-    payload = await request_json("/config")
-    rows = payload.get("engines")
-    if not isinstance(rows, list):
-        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG /config response is missing the engines array.")
-    results: list[SearchEngine] = []
-    valid_rows = 0
-    for row in rows:
-        if not isinstance(row, dict) or not isinstance(row.get("name"), str):
-            continue
-        categories = row.get("categories")
-        if not isinstance(categories, list) or not all(isinstance(c, str) for c in categories):
-            continue
-        valid_rows += 1
-        if row["name"] == DUCKDUCKGO_HTML:
-            continue
-        if category is not None and category not in categories:
-            continue
-        if name_contains is not None and name_contains not in row["name"].casefold():
-            continue
-        if enabled_only and not row.get("enabled", False):
-            continue
-        results.append(
-            SearchEngine(
-                name=row["name"],
-                categories=categories,
-                enabled_by_default=bool(row.get("enabled", False)),
-                shortcut=row.get("shortcut", ""),
-                language_support=bool(row.get("language_support", False)),
-                time_range_support=bool(row.get("time_range_support", False)),
-            )
-        )
-    if rows and not valid_rows:
-        raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG /config returned invalid engine entries.")
-    return sorted(results, key=lambda engine: engine.name.casefold())
+    engines = await mcp.engine_catalog.get() if mcp.engine_catalog is not None else await fetch_engine_catalog()
+    return [
+        engine for engine in engines
+        if (category is None or category in engine.categories)
+        and (name_contains is None or name_contains in engine.name.casefold())
+        and (not enabled_only or engine.enabled_by_default)
+    ]
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -635,6 +665,8 @@ async def searxng_search(
     For DuckDuckGo web search pass engines=["duckduckgo web"]. The HTML engine
     "duckduckgo" and its !ddg shortcut are unsupported by this MCP server.
     If a call returns ENGINE_UNSUPPORTED, use the suggested replacement engine.
+    DuckDuckGo Web upstream errors include guidance on when to retry or choose
+    another engine explicitly.
     Set engines to search specific services, including default-off engines.
     When engines is supplied, categories is ignored. Unknown names are errors.
     Explicit selection has no category fallback. SearXNG query shortcuts can
@@ -790,13 +822,19 @@ async def searxng_search(
             "SearXNG reported upstream engine failures for the selected DuckDuckGo engine."
             if duckduckgo_failures else "SearXNG returned no usable results and reported upstream engine failures."
         )
+        code = engine_failure_code(fatal_issues)
+        guidance = None
         if ddg_code == "MISSING_RESULTS" and any(name == DUCKDUCKGO_WEB for name, _ in fatal_issues):
             summary += " DuckDuckGo Web returned a JSON response without a results field."
-        raise SearchBackendError(
-            engine_failure_code(fatal_issues),
-            summary + " Try again or inspect the SearXNG logs and enabled engines.",
-            issues,
-        )
+            guidance = "Retry once after a short wait. If it recurs, choose another engine explicitly if the task allows."
+        elif ddg_only and code == "UPSTREAM_TIMEOUT":
+            guidance = "Retry once after a short wait, or choose another engine explicitly if the task allows."
+        elif ddg_only and code in {"UPSTREAM_CAPTCHA", "UPSTREAM_RATE_LIMITED"}:
+            guidance = "Wait before retrying, or choose another engine explicitly if the task allows. Avoid immediate retries."
+        elif ddg_only:
+            guidance = "Check the engine diagnostics, or choose another engine explicitly if the task allows."
+        advice = guidance or "Try again or inspect the SearXNG logs and enabled engines."
+        raise SearchBackendError(code, f"{summary} {advice}", issues, guidance=guidance)
     if rows and not results:
         raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG results contained no valid title/HTTP(S) URL pairs.")
     if not results and "unresponsive_engines" not in payload:
