@@ -316,6 +316,8 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(event["backend_http_status"], 200)
                 self.assertGreaterEqual(event["duration_ms"], 0)
             self.assertEqual({event["outcome"] for event in completed}, {"success", "empty", "partial", "input_error", "upstream_error"})
+            self.assertTrue(all(event["engine_failure_reasons"] == {"duckduckgo web": "UPSTREAM_CAPTCHA"}
+                                for event in completed if event["outcome"] == "partial"))
             self.assertEqual([e["outcome"] for e in completed if e["error_code"] == "QUERY_TOO_LONG"], ["input_error", "input_error"])
             self.assertEqual([e["outcome"] for e in completed if e["error_code"] == "INVALID_ARGUMENTS"], ["input_error", "input_error"])
             self.assertEqual(sum(e["traffic"] == "unlabeled" for e in completed), 40)

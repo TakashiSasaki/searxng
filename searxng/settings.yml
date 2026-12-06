@@ -93,7 +93,7 @@ engines:
   - name: "bpb"
     disabled: false
   - name: "brave"
-    disabled: false
+    disabled: true
   - name: "brave.images"
     disabled: false
   - name: "brave.news"

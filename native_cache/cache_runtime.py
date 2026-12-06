@@ -8,6 +8,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import sqlite3
 import time
 from datetime import datetime, timezone
@@ -30,6 +31,7 @@ DEFAULTS = {
     "engine_default_ttl_seconds": 604800,
     "maintenance_seconds": 300,
     "retain_expired_entries": False,
+    "previous_settings_tags": (),
 }
 
 
@@ -56,6 +58,11 @@ def load_config(path: str | None = None) -> dict:
         raise ValueError("engine default TTL and maintenance interval must be positive")
     if not isinstance(config["directory"], str) or not Path(config["directory"]).is_absolute():
         raise ValueError("cache directory must be an absolute path")
+    tags = config["previous_settings_tags"]
+    if not isinstance(tags, (list, tuple)) or any(
+        not isinstance(tag, str) or not re.fullmatch(r"[0-9a-f]{64}", tag) for tag in tags
+    ):
+        raise ValueError("previous_settings_tags must be a list of settings SHA-256 digests")
     return config
 
 
@@ -143,6 +150,7 @@ def install_search_cache(app, cache: ExpireCacheSQLite, config: dict,
                          engine_categories: dict[str, list[str]] | None = None,
                          settings_tag: str = "") -> None:
     engine_categories = engine_categories or {}
+    settings_tags = tuple(dict.fromkeys((settings_tag, *config["previous_settings_tags"])))
     locks = Path(config["directory"]) / "locks"
     locks.mkdir(mode=0o700, exist_ok=True)
 
@@ -199,16 +207,17 @@ def install_search_cache(app, cache: ExpireCacheSQLite, config: dict,
             elif name == "q":
                 values = [value.strip() for value in values]
             parameters.append((name, values))
-        key = cache.secret_hash(json.dumps(
-            ["json-search-v1", settings_tag, parameters, request.headers.get("Accept-Language", "")],
+        keys = [cache.secret_hash(json.dumps(
+            ["json-search-v1", tag, parameters, request.headers.get("Accept-Language", "")],
             ensure_ascii=False, separators=(",", ":"),
-        ))
+        )) for tag in settings_tags]
+        key = keys[0]
         refresh = "no-cache" in controls or "max-age=0" in controls
         try:
             if not refresh:
-                entry = read_entry(key, ttl)
-                if entry:
-                    return annotate(entry["payload"], "HIT", entry["fetched_at"], entry["ttl"])
+                for candidate in keys:
+                    if entry := read_entry(candidate, ttl):
+                        return annotate(entry["payload"], "HIT", entry["fetched_at"], entry["ttl"])
             # Fixed lock stripes coalesce concurrent requests across processes.
             # Engine-cache DB operations do not hold this request lock.
             descriptor = os.open(locks / (key[:2] + ".lock"), os.O_CREAT | os.O_RDWR, 0o600)

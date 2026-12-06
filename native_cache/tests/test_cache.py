@@ -85,6 +85,19 @@ class NativeCacheTests(unittest.TestCase):
         self.assertEqual(response.get_json()["_cache"]["status"], "HIT")
         self.assertEqual(self.calls, 1)
 
+    def test_previous_settings_remain_readable_and_refresh_uses_current_key(self):
+        old_tag = "a" * 64
+        oldest = self.get(app=self.make_app(tag=old_tag)).get_json()["_cache"]
+        app = self.make_app(config={**self.config, "previous_settings_tags": [old_tag]}, tag="current")
+        inherited = self.get(app=app).get_json()["_cache"]
+        self.assertEqual(inherited["status"], "HIT")
+        self.assertEqual(inherited["fetched_at"], oldest["fetched_at"])
+        self.assertEqual(self.calls, 1)
+        refreshed = self.get(app=app, headers={"Cache-Control": "no-cache"}).get_json()["_cache"]
+        self.assertEqual(refreshed["status"], "REFRESH")
+        self.assertEqual(self.get(app=app).get_json()["_cache"]["fetched_at"], refreshed["fetched_at"])
+        self.assertEqual(self.cache.DB.execute(f"SELECT COUNT(*) FROM {CONTEXT}").fetchone()[0], 2)
+
     def test_expiration_uses_upstream_sqlite_expiry(self):
         self.get()
         with self.cache.DB:

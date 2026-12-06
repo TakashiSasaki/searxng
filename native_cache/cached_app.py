@@ -91,4 +91,4 @@ settings = Path(os.environ.get("SEARXNG_SETTINGS_PATH", "/etc/searxng/settings.y
 settings_tag = hashlib.sha256(settings.read_bytes()).hexdigest() if settings.is_file() else "default"
 install_search_cache(app, cache, config, {name: engine.categories for name, engine in engines.items()}, settings_tag)
 install_cache_statistics(app, cache.db_url, config)
-print("SearXNG cache integration " + os.environ.get("SEARXNG_CACHE_VERSION", "2026.10.30-ffa88e3ba+local.archive"), file=sys.stderr)
+print("SearXNG cache integration " + os.environ.get("SEARXNG_CACHE_VERSION", "2026.12.4-e734a72f5+local.archive"), file=sys.stderr)

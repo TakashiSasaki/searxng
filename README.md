@@ -15,8 +15,8 @@
 翻訳形式、検索ショートカット、専門カテゴリは維持します。カタログを取得できない場合や
 対象エンジンがない場合はカテゴリ既定へ戻し、その旨を通知します。
 
-バージョンは、固定バックエンドの `2026.10.30+ffa88e3ba` を残して
-`.local.<commit>[.dirty]` を付け、MCP initialize・healthz・起動ログに表示します。
+バージョンは、固定バックエンドの `2026.12.4-e734a72f5` を残して
+`+local.<commit>[.dirty]` を付け、MCP initialize・healthz・起動ログに表示します。
 
 ## このホストでの構築結果
 
@@ -24,7 +24,7 @@
 - Python 3.12.3、MCP SDK 1.30.0、httpx 0.28.1で検証。
 - `localhost:8080`は既存のInfisicalが使用していたため、SearXNGを`http://127.0.0.1:8081`で起動。
 - サーバーコードの既定値は指示どおり`http://localhost:8080`。このホストでは設定JSONの`SEARXNG_URL`で8081を指定します。
-- SearXNG：`2026.10.30-ffa88e3ba`。ダイジェスト固定の公式ARM64イメージを基に、永続キャッシュを接続する起動モジュールを加えた派生イメージをDocker Composeで起動します。SearXNG本体のソースは編集せず、公式の初期化処理を実行した後に追加モジュールを読み込みます。公開ポートはIPv4ループバックだけにバインドします。
+- SearXNG：`2026.12.4-e734a72f5`。ダイジェスト固定の公式ARM64イメージを基に、永続キャッシュを接続する起動モジュールを加えた派生イメージをDocker Composeで起動します。公式の初期化後に追加モジュールを読み込みます。Dockerfile は DuckDuckGo Web の初回リクエスト互換性とエラー診断の差分も適用します。公開ポートはIPv4ループバックだけにバインドします。
 - 検索結果は実際に外部の検索エンジンから取得します。検索語はSearXNG経由でそれらのエンジンへ送信されます。
 - 検索エンジンの選択肢を261→329種類、既定で有効なエンジンを81→198種類へ拡張。画像・動画・ニュースの別モードをそれぞれ1種類として数えています。
 
@@ -327,9 +327,14 @@ HTMLと統計APIは `Cache-Control: no-store` で配信します。
 更新に失敗した場合は前回の値を残して、その集計が古いことを表示します。
 現在の期限なし・自動削除停止の方針と、容量上限を設けない方針を表示します。
 
+Brave Web は既定検索で無効です。エンジンを明示すれば利用でき、画像・動画・ニュースは個別の既定設定に従います。
+`cache.yml` の `previous_settings_tags` に登録した設定の保存済み応答は、同じ検索引数で元の取得時刻のまま再利用できます。更新要求は現行設定のキーへ保存します。
+Wikipedia・Wikidata・OpenStreetMap を有効にするには、運用者が許可した連絡先を
+`searxng/secret.env` の `SEARXNG_CONTACT_URL` に設定します。上流エンジンへのリクエストに使われます。
+
 派生コンテナのビルド時は `SOURCE_REVISION` にGitの短縮コミットを渡します。
 未コミット変更がある場合は `.dirty` を付けます。イメージのラベルと起動ログは
-上流の `2026.10.30-ffa88e3ba` に `+local.<revision>` を付けて識別します。
+上流の `2026.12.4-e734a72f5` に `+local.<revision>` を付けて識別します。
 追加ラベルは `work.moukaeritai.searxng-cache.*` を使用し、上流イメージのラベルも保持します。
 引数のないビルドは `+local.archive` と表示されます。
 
@@ -505,7 +510,7 @@ journalctl --user -u searxng-mcp-http.service -u tunnel-client@searxng.service -
 キャッシュ・統計側の30テストは、Docker内のSearXNG標準SQLite実装とFlaskテストアプリを使用します。有限TTLと期限なし、期限切れ行の保持、検索応答の移行、取得時刻の維持、同時検索の再利用、強制更新と失敗時の保全、統計APIの読み取り・秘匿性を検証します。外部ネットワークは使いません。
 
 ```bash
-sudo docker run --rm --network none --entrypoint /usr/local/searxng/.venv/bin/python --workdir /opt/searxng-cache searxng-mcp-cache:2026.10.30 -m unittest discover -s tests -v
+sudo docker run --rm --network none --entrypoint /usr/local/searxng/.venv/bin/python --workdir /opt/searxng-cache searxng-mcp-cache:2026.12.4 -m unittest discover -s tests -v
 ```
 
 実際のSearXNGへSTDIO経由で検索：

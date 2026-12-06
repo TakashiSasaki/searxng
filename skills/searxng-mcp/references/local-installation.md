@@ -165,6 +165,13 @@ Container updates retain the Compose project and cache volume. Build with
 `--build-arg SOURCE_REVISION=<short-sha>[.dirty]`; the custom integration version
 is exposed in startup logs and `work.moukaeritai.searxng-cache.*` image labels,
 preserving the upstream image labels. An unspecified revision is `archive`.
+The current base is `2026.12.4-e734a72f5`, pinned by digest. Brave Web is
+disabled by default. `SEARXNG_CONTACT_URL` in the ignored environment file
+supplies the approved operator contact required by Wikipedia, Wikidata, and
+OpenStreetMap. Keep the search cache secret when switching images. The
+`previous_settings_tags` list makes saved responses from named prior settings
+readable with their original retrieval time.
+
 API source changes require rebuilding/recreating the backend; static HTML is
 served directly from the worktree. Keep the host's all-port
 Fail2Ban policy and operator ISP exemptions when diagnosing access failures.

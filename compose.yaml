@@ -3,7 +3,7 @@ services:
   searxng:
     build:
       context: .
-    image: searxng-mcp-cache:2026.10.30
+    image: searxng-mcp-cache:2026.12.4
     restart: unless-stopped
     ports:
       - "127.0.0.1:${SEARXNG_PORT:-8081}:8080"

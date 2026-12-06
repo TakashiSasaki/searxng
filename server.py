@@ -122,6 +122,7 @@ class SearchTrace:
     selected_engines: list[str] = field(default_factory=list)
     observed_engines: list[str] = field(default_factory=list)
     failed_engines: list[str] = field(default_factory=list)
+    engine_failure_reasons: dict[str, str] = field(default_factory=dict)
     engine_error_codes: dict[str, str] = field(default_factory=dict)
 
 
@@ -256,6 +257,7 @@ class SearXNGMCP(FastMCP):
                 "selected_engines": trace.selected_engines[:30],
                 "observed_engines": trace.observed_engines[:30],
                 "failed_engines": trace.failed_engines[:30],
+                "engine_failure_reasons": trace.engine_failure_reasons,
                 "engine_error_codes": trace.engine_error_codes,
             }))
 
@@ -761,6 +763,14 @@ async def searxng_search(
     ddg_code = backend_codes.get(DUCKDUCKGO_WEB) if isinstance(backend_codes, dict) else None
     if trace is not None:
         trace.failed_engines = sorted({name for name, _ in issues})
+        diagnostic_codes = {
+            "access denied": "UPSTREAM_ACCESS_DENIED",
+            "query not supported": "UPSTREAM_QUERY_UNSUPPORTED",
+            "server api error": "UPSTREAM_API_ERROR",
+        }
+        for name, reason in issues:
+            normalized = reason.strip().casefold().removeprefix("suspended: ")
+            trace.engine_failure_reasons[name] = diagnostic_codes.get(normalized) or engine_failure_code([[name, reason]])
         if DUCKDUCKGO_WEB in trace.failed_engines and ddg_code in ("QUERY_TOO_LONG", "MISSING_RESULTS"):
             trace.engine_error_codes = {DUCKDUCKGO_WEB: ddg_code}
     if not organic_only:
