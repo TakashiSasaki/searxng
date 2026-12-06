@@ -317,6 +317,8 @@ class SearchInfo(BaseModel):
     unresponsive_engines: list[list[str]]
     shortfall: bool
     warnings: list[str]
+    outcome: Literal["success", "partial", "empty"] | None = None
+    engine_error_codes: dict[str, str] | None = None
     request_id: str | None = None
     language_applied: str | None = None
     cache_status: str | None = None
@@ -761,8 +763,14 @@ async def searxng_search(
     issues = [[name[:160], reason[:160]] for name, reason in failures[:30]]
     backend_codes = payload.get("_engine_error_codes")
     ddg_code = backend_codes.get(DUCKDUCKGO_WEB) if isinstance(backend_codes, dict) else None
+    failed_engine_names = sorted({name for name, _ in issues})
+    engine_error_codes = (
+        {DUCKDUCKGO_WEB: ddg_code}
+        if DUCKDUCKGO_WEB in failed_engine_names and ddg_code in ("QUERY_TOO_LONG", "MISSING_RESULTS")
+        else {}
+    )
     if trace is not None:
-        trace.failed_engines = sorted({name for name, _ in issues})
+        trace.failed_engines = failed_engine_names
         diagnostic_codes = {
             "access denied": "UPSTREAM_ACCESS_DENIED",
             "query not supported": "UPSTREAM_QUERY_UNSUPPORTED",
@@ -771,8 +779,8 @@ async def searxng_search(
         for name, reason in issues:
             normalized = reason.strip().casefold().removeprefix("suspended: ")
             trace.engine_failure_reasons[name] = diagnostic_codes.get(normalized) or engine_failure_code([[name, reason]])
-        if DUCKDUCKGO_WEB in trace.failed_engines and ddg_code in ("QUERY_TOO_LONG", "MISSING_RESULTS"):
-            trace.engine_error_codes = {DUCKDUCKGO_WEB: ddg_code}
+        if engine_error_codes:
+            trace.engine_error_codes = engine_error_codes
     if not organic_only:
         endpoint, _ = connection_settings()
         search_url = str(httpx.URL(endpoint, params={k: v for k, v in params.items() if k != "format"}))
@@ -806,18 +814,17 @@ async def searxng_search(
             )
         elif engine:
             observed_engines.add(engine)
-        results.append(
-            SearchResult(
-                title=title,
-                url=result_url,
-                content=plain_text(row.get("content")),
-                engine=engine,
-                retrieved_at=retrieved_at if isinstance(retrieved_at, str) else None,
-                cache_status=cache_status if isinstance(cache_status, str) else None,
+        if len(results) < max_results:
+            results.append(
+                SearchResult(
+                    title=title,
+                    url=result_url,
+                    content=plain_text(row.get("content")),
+                    engine=engine,
+                    retrieved_at=retrieved_at if isinstance(retrieved_at, str) else None,
+                    cache_status=cache_status if isinstance(cache_status, str) else None,
+                )
             )
-        )
-        if len(results) >= max_results:
-            break
     duckduckgo_failures = []
     if selection_mode == "explicit" and selected_engines == [DUCKDUCKGO_WEB]:
         duckduckgo_failures = [issue for issue in failures if issue[0] == DUCKDUCKGO_WEB]
@@ -849,12 +856,24 @@ async def searxng_search(
         raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG results contained no valid title/HTTP(S) URL pairs.")
     if not results and "unresponsive_engines" not in payload:
         raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG returned an empty result without engine diagnostics.")
+    if "unresponsive_engines" not in payload:
+        warnings.append("Backend response omitted unresponsive_engines diagnostics; upstream failure status is unknown.")
     if issues:
-        warnings.append("Some upstream engines failed; available results are retained.")
-    if len(results) < max_results:
+        failed_summary = "; ".join(f"{name}: {reason}" for name, reason in issues[:5])
+        if len(issues) > 5:
+            failed_summary += f" (+{len(issues) - 5} more)"
+        warnings.append(f"Some upstream engines failed ({failed_summary}); available results are retained.")
+        if engine_error_codes.get(DUCKDUCKGO_WEB) == "MISSING_RESULTS":
+            warnings.append(
+                "DuckDuckGo Web returned a JSON response without a results field; "
+                "retry once after a short wait if DuckDuckGo results are needed."
+            )
+    if not results:
+        warnings.append("No matching results were found; no upstream engine failures were reported.")
+    elif len(results) < max_results:
         warnings.append("Fewer results than requested are available; max_results is an upper bound.")
-        if cache_status == "HIT":
-            warnings.append("This is a saved response; force_refresh=true requests an update without deleting the saved cache.")
+    if len(results) < max_results and cache_status == "HIT":
+        warnings.append("This is a saved response; force_refresh=true requests an update without deleting the saved cache.")
     language_applied = payload.get("language_applied")
     if trace is not None:
         trace.returned_results = len(results)
@@ -863,6 +882,8 @@ async def searxng_search(
         requested_results=max_results, returned_results=len(results), backend_results=backend_count,
         selection_mode=selection_mode, selected_engines=selected_engines, observed_engines=sorted(observed_engines),
         unresponsive_engines=issues, shortfall=len(results)<max_results, warnings=warnings,
+        outcome="partial" if issues else ("success" if results else "empty"),
+        engine_error_codes=engine_error_codes or None,
         request_id=trace.request_id if trace is not None else None,
         language_applied=language_applied if isinstance(language_applied, str) and language_applied else None,
         cache_status=cache_status if isinstance(cache_status,str) else None,

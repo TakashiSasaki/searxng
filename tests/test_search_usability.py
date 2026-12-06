@@ -79,3 +79,57 @@ class SearchUsabilityTests(unittest.IsolatedAsyncioTestCase):
 
         with self.backend(handler):
             await server.searxng_search("test !web", engines=["test-engine"])
+
+    async def test_observed_engines_include_all_valid_backend_rows_and_silent_engines_are_not_failed(self):
+        rows = [
+            {**fixtures.ROW, "engine": "duckduckgo web", "engines": ["duckduckgo web"]},
+            {**fixtures.ROW, "url": "https://example.org/2", "engine": "yahoo", "engines": ["yahoo"]},
+            {**fixtures.ROW, "url": "https://example.org/3", "engine": "bing", "engines": ["bing"]},
+        ]
+        engines = [
+            {"name": name, "categories": ["general"], "enabled": True}
+            for name in ["bing", "duckduckgo web", "yahoo"]
+        ]
+        def handler(request):
+            if request.url.path == "/config":
+                return httpx.Response(200, json={"engines": engines})
+            return httpx.Response(200, json={"results": rows, "unresponsive_engines": []})
+        with self.backend(handler):
+            response = await server.searxng_search("NASA Voyager 1", max_results=2)
+        info = response.search_info
+        self.assertEqual(info.returned_results, 2)
+        self.assertEqual(info.backend_results, 3)
+        self.assertEqual(info.observed_engines, ["bing", "duckduckgo web", "yahoo"])
+        self.assertEqual(info.unresponsive_engines, [])
+        self.assertEqual(info.outcome, "success")
+
+        # An engine absent from results and unresponsive_engines is not treated as failed.
+        with self.backend(handler):
+            partial_rows = await server.searxng_search("NASA Voyager 1", engines=["bing", "yahoo"], max_results=1)
+        self.assertEqual(partial_rows.search_info.unresponsive_engines, [])
+        self.assertEqual(partial_rows.search_info.outcome, "success")
+
+    async def test_distinguish_partial_empty_and_unknown_diagnostics(self):
+        partial_payload = {
+            "results": [fixtures.ROW],
+            "unresponsive_engines": [["duckduckgo web", "missing results field"]],
+            "_engine_error_codes": {"duckduckgo web": "MISSING_RESULTS"},
+        }
+        with self.backend(lambda _r: httpx.Response(200, json=partial_payload)):
+            partial = await server.searxng_search("test", language="en-US", max_results=1)
+        self.assertEqual(partial.search_info.outcome, "partial")
+        self.assertEqual(partial.search_info.engine_error_codes, {"duckduckgo web": "MISSING_RESULTS"})
+        self.assertTrue(any("duckduckgo web: missing results field" in w for w in partial.search_info.warnings))
+
+        empty_payload = {"results": [], "unresponsive_engines": []}
+        with self.backend(lambda _r: httpx.Response(200, json=empty_payload)):
+            empty = await server.searxng_search("test", language="en-US", max_results=5)
+        self.assertEqual(empty.search_info.outcome, "empty")
+        self.assertEqual(empty.search_info.unresponsive_engines, [])
+        self.assertTrue(any("no upstream engine failures were reported" in w for w in empty.search_info.warnings))
+
+        unknown_diag_payload = {"results": [fixtures.ROW]}
+        with self.backend(lambda _r: httpx.Response(200, json=unknown_diag_payload)):
+            unknown = await server.searxng_search("test", language="en-US", max_results=1)
+        self.assertEqual(unknown.search_info.outcome, "success")
+        self.assertTrue(any("upstream failure status is unknown" in w for w in unknown.search_info.warnings))
