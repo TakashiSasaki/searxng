@@ -10,6 +10,9 @@ BASE = "2026.12.4-e734a72f5"
 
 
 def version():
+    installed_version = ROOT / "build-version.txt"
+    if installed_version.is_file():
+        return installed_version.read_text().strip()
     try:
         top = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--show-toplevel"], text=True, stderr=subprocess.DEVNULL).strip()
         if Path(top).resolve() != ROOT:

@@ -1,0 +1,9 @@
+#!/bin/sh
+# The joint rollout owns their shared Caddy configuration and activation order.
+set -eu
+driver=${CRAWL4AI_ROOTFS_DEPLOY:-/data/crawl4ai-mcp/main/deploy/rootfs/deploy.py}
+if [ ! -x "$driver" ]; then
+    printf '%s\n' "Missing joint deployment driver: $driver" >&2
+    exit 1
+fi
+exec "$driver" "$@"
