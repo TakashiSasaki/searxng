@@ -138,7 +138,7 @@ sudo env SEARXNG_PORT=8082 docker compose up -d
 
 DuckDuckGoのWeb検索には `engines: ["duckduckgo web"]` を指定してください。このMCPではCAPTCHAが繰り返し発生したHTMLエンジン `duckduckgo` を一覧とカテゴリ検索から除外します。`engines: ["duckduckgo"]` や検索語の `!ddg`、`!duckduckgo` は送信前に拒否し、`ENGINE_UNSUPPORTED` と `replacement_engine: "duckduckgo web"` を返します。DuckDuckGoの画像・ニュース・動画などはそれぞれの名前で指定できます。
 
-正常な0件は`result: []`です。複数エンジンの検索で障害があっても利用できる結果がある場合は成功とし、`search_info.unresponsive_engines`に障害を記録します。`duckduckgo web`だけを指定してそのエンジンの障害が報告された場合は、補足回答があってもツールエラーです。明示指定ではカテゴリ既定への切替を行いません。検索語内の`!`によるエンジン指定はSearXNG側で優先される場合があります。
+正常な0件は`result: []`です。`search_info.outcome`は`success`（結果あり・障害報告なし）、`partial`（結果あり・一部エンジン障害）、`empty`（0件・障害報告なし）、`unknown`（結果はあるが`unresponsive_engines`診断が欠落し上流障害の有無が不明）を区別します。複数エンジンの検索で障害があっても利用できる結果がある場合は成功とし、`search_info.unresponsive_engines`に報告された障害のみを記録します。`observed_engines`に含まれないことや`unknown`であることからエンジン障害を推定しないでください。`duckduckgo web`だけを指定してそのエンジンの障害が報告された場合は、補足回答があってもツールエラーです。明示指定ではカテゴリ既定への切替を行いません。検索語内の`!`によるエンジン指定はSearXNG側で優先される場合があります。
 
 `duckduckgo web`の入口ページに検索結果のURLがない場合、単独指定では `UPSTREAM_ENGINE_FAILURE` が返ります。SearXNGが解釈した検索語が499文字を超える場合は `QUERY_TOO_LONG` が返るので、検索語を短縮してください。
 

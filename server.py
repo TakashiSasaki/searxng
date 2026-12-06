@@ -124,6 +124,7 @@ class SearchTrace:
     failed_engines: list[str] = field(default_factory=list)
     engine_failure_reasons: dict[str, str] = field(default_factory=dict)
     engine_error_codes: dict[str, str] = field(default_factory=dict)
+    diagnostics_missing: bool = False
 
 
 SEARCH_TRACE: ContextVar[SearchTrace | None] = ContextVar("searxng_search_trace", default=None)
@@ -237,6 +238,8 @@ class SearXNGMCP(FastMCP):
             code = None
             if trace.failed_engines:
                 outcome = "partial"
+            elif trace.diagnostics_missing:
+                outcome = "unknown"
             else:
                 outcome = "success" if trace.returned_results else "empty"
             return response
@@ -317,7 +320,7 @@ class SearchInfo(BaseModel):
     unresponsive_engines: list[list[str]]
     shortfall: bool
     warnings: list[str]
-    outcome: Literal["success", "partial", "empty"] | None = None
+    outcome: Literal["success", "partial", "empty", "unknown"] | None = None
     engine_error_codes: dict[str, str] | None = None
     request_id: str | None = None
     language_applied: str | None = None
@@ -686,6 +689,12 @@ async def searxng_search(
     All rows are returned in ONE JSON text block and structured result array.
     max_results is an upper bound, not a guaranteed count. search_info reports
     counts, engine selection/failures, cache provenance and shortfall warnings.
+    search_info.outcome distinguishes "success" (results with no reported engine
+    failures), "partial" (results with unresponsive_engines), "empty" (0 results
+    with no reported engine failures), and "unknown" (results returned without
+    backend unresponsive_engines diagnostics). unresponsive_engines only lists
+    reported backend failures; do not assume an engine failed merely because it
+    is absent from observed_engines or when outcome is "unknown".
     language_applied is the SearXNG search locale when reported by the backend.
     Failures without results are MCP tool errors.
     """
@@ -856,7 +865,8 @@ async def searxng_search(
         raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG results contained no valid title/HTTP(S) URL pairs.")
     if not results and "unresponsive_engines" not in payload:
         raise SearchBackendError("INVALID_BACKEND_RESPONSE", "SearXNG returned an empty result without engine diagnostics.")
-    if "unresponsive_engines" not in payload:
+    has_diagnostics = "unresponsive_engines" in payload
+    if not has_diagnostics:
         warnings.append("Backend response omitted unresponsive_engines diagnostics; upstream failure status is unknown.")
     if issues:
         failed_summary = "; ".join(f"{name}: {reason}" for name, reason in issues[:5])
@@ -875,14 +885,18 @@ async def searxng_search(
     if len(results) < max_results and cache_status == "HIT":
         warnings.append("This is a saved response; force_refresh=true requests an update without deleting the saved cache.")
     language_applied = payload.get("language_applied")
+    outcome: Literal["success", "partial", "empty", "unknown"] = (
+        "partial" if issues else ("empty" if not results else ("success" if has_diagnostics else "unknown"))
+    )
     if trace is not None:
         trace.returned_results = len(results)
         trace.observed_engines = sorted(name[:160] for name in observed_engines)
+        trace.diagnostics_missing = not has_diagnostics
     return SearchResponse(result=results, search_info=SearchInfo(
         requested_results=max_results, returned_results=len(results), backend_results=backend_count,
         selection_mode=selection_mode, selected_engines=selected_engines, observed_engines=sorted(observed_engines),
         unresponsive_engines=issues, shortfall=len(results)<max_results, warnings=warnings,
-        outcome="partial" if issues else ("success" if results else "empty"),
+        outcome=outcome,
         engine_error_codes=engine_error_codes or None,
         request_id=trace.request_id if trace is not None else None,
         language_applied=language_applied if isinstance(language_applied, str) and language_applied else None,

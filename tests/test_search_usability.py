@@ -109,7 +109,13 @@ class SearchUsabilityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(partial_rows.search_info.unresponsive_engines, [])
         self.assertEqual(partial_rows.search_info.outcome, "success")
 
-    async def test_distinguish_partial_empty_and_unknown_diagnostics(self):
+    async def test_distinguish_success_partial_empty_and_unknown_diagnostics(self):
+        success_payload = {"results": [fixtures.ROW], "unresponsive_engines": []}
+        with self.backend(lambda _r: httpx.Response(200, json=success_payload)):
+            success = await server.searxng_search("test", language="en-US", max_results=1)
+        self.assertEqual(success.search_info.outcome, "success")
+        self.assertEqual(success.search_info.unresponsive_engines, [])
+
         partial_payload = {
             "results": [fixtures.ROW],
             "unresponsive_engines": [["duckduckgo web", "missing results field"]],
@@ -131,5 +137,5 @@ class SearchUsabilityTests(unittest.IsolatedAsyncioTestCase):
         unknown_diag_payload = {"results": [fixtures.ROW]}
         with self.backend(lambda _r: httpx.Response(200, json=unknown_diag_payload)):
             unknown = await server.searxng_search("test", language="en-US", max_results=1)
-        self.assertEqual(unknown.search_info.outcome, "success")
+        self.assertEqual(unknown.search_info.outcome, "unknown")
         self.assertTrue(any("upstream failure status is unknown" in w for w in unknown.search_info.warnings))

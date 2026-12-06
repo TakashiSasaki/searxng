@@ -69,6 +69,8 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                     payload["results"] = []
                 elif query == "contract-private partial":
                     payload["unresponsive_engines"] = [["duckduckgo web", "CAPTCHA"]]
+                elif query == "contract-private unknown-diag":
+                    payload.pop("unresponsive_engines")
                 elif query == "contract-private supplemental":
                     payload = {
                         "results": [], "unresponsive_engines": [], "language_applied": "fr",
@@ -173,13 +175,15 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 invalid = await session.call_tool("searxng_search", {"query": "test", "engines": ["unknown"]})
                 self.assertTrue(invalid.isError)
                 self.assertEqual(invalid.meta[ERROR_META]["code"], "ENGINE_UNAVAILABLE")
-                for label, length in [("empty", 0), ("partial", 5)]:
+                self.assertEqual(success.structuredContent["search_info"]["outcome"], "success")
+                for label, length, expected_outcome in [("empty", 0, "empty"), ("partial", 5, "partial"), ("unknown-diag", 5, "unknown")]:
                     result = await session.call_tool("searxng_search", {"query": f"contract-private {label}", "language": "all"})
                     self.assertFalse(result.isError)
                     self.assertEqual(json.loads(result.content[0].text), result.structuredContent)
                     self.assertEqual(len(result.structuredContent["result"]), length)
                     expected = [["duckduckgo web", "CAPTCHA"]] if label == "partial" else []
                     self.assertEqual(result.structuredContent["search_info"]["unresponsive_engines"], expected)
+                    self.assertEqual(result.structuredContent["search_info"]["outcome"], expected_outcome)
                 args = {"query": "contract-private supplemental", "language": "all"}
                 for organic_only, length in [(False, 2), (True, 0)]:
                     result = await session.call_tool("searxng_search", {**args, "organic_only": organic_only})
@@ -266,7 +270,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 del http_result["search_info"]["request_id"], stdio_result["search_info"]["request_id"]
                 self.assertEqual(http_result, stdio_result)
                 self.assertEqual(http_schemas, stdio_schemas)
-                self.assertEqual(len(raw_calls), 23)
+                self.assertEqual(len(raw_calls), 24)
                 for status, envelope in raw_calls:
                     self.assertEqual(status, 200)
                     result = envelope["result"]
@@ -282,7 +286,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
             stderr.seek(0)
             logs = stderr.read()
             completed = [json.loads(line) for line in logs.splitlines() if line.startswith('{"event": "search_completed"')]
-            self.assertEqual(len(completed), 42)
+            self.assertEqual(len(completed), 44)
             by_id = {event["request_id"]: event for event in completed}
             self.assertEqual(len(by_id), len(completed))
             self.assertLessEqual(request_ids, by_id.keys())
@@ -315,12 +319,12 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(event["observed_engines"], ["fixture"])
                 self.assertEqual(event["backend_http_status"], 200)
                 self.assertGreaterEqual(event["duration_ms"], 0)
-            self.assertEqual({event["outcome"] for event in completed}, {"success", "empty", "partial", "input_error", "upstream_error"})
+            self.assertEqual({event["outcome"] for event in completed}, {"success", "empty", "partial", "unknown", "input_error", "upstream_error"})
             self.assertTrue(all(event["engine_failure_reasons"] == {"duckduckgo web": "UPSTREAM_CAPTCHA"}
                                 for event in completed if event["outcome"] == "partial"))
             self.assertEqual([e["outcome"] for e in completed if e["error_code"] == "QUERY_TOO_LONG"], ["input_error", "input_error"])
             self.assertEqual([e["outcome"] for e in completed if e["error_code"] == "INVALID_ARGUMENTS"], ["input_error", "input_error"])
-            self.assertEqual(sum(e["traffic"] == "unlabeled" for e in completed), 40)
+            self.assertEqual(sum(e["traffic"] == "unlabeled" for e in completed), 42)
             self.assertNotIn("contract-private", logs)
             self.assertNotIn("検索結果", logs)
         finally:
