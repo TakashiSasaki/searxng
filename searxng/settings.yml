@@ -186,7 +186,7 @@ engines:
   - name: "fdroid"
     disabled: false
   - name: "findborg"
-    disabled: false
+    disabled: true
     inactive: false
   - name: "findborg images"
     disabled: true
@@ -245,7 +245,7 @@ engines:
   - name: "gitlab"
     disabled: false
   - name: "gmx"
-    disabled: false
+    disabled: true
   - name: "goodreads"
     disabled: true
   - name: "google"
@@ -311,7 +311,7 @@ engines:
   - name: "kickass"
     disabled: true
   - name: "kozmonavt"
-    disabled: false
+    disabled: true
     inactive: false
   - name: "kukei"
     disabled: false
@@ -401,7 +401,7 @@ engines:
     disabled: false
     inactive: false
   - name: "neosearch"
-    disabled: false
+    disabled: true
     inactive: false
   - name: "niconico"
     disabled: true
@@ -505,7 +505,7 @@ engines:
     disabled: false
     inactive: false
   - name: "reloado"
-    disabled: false
+    disabled: true
   - name: "repology"
     disabled: false
     inactive: false
@@ -562,7 +562,7 @@ engines:
     disabled: true
     inactive: false
   - name: "sogou"
-    disabled: false
+    disabled: true
   - name: "sogou images"
     disabled: true
   - name: "sogou videos"
@@ -605,7 +605,7 @@ engines:
   - name: "superuser"
     disabled: false
   - name: "swisscows"
-    disabled: false
+    disabled: true
     inactive: false
   - name: "swisscows images"
     disabled: true
@@ -713,10 +713,10 @@ engines:
   - name: "wttr.in"
     disabled: true
   - name: "xonaly"
-    disabled: false
+    disabled: true
     inactive: false
   - name: "xprivo"
-    disabled: false
+    disabled: true
     inactive: false
   - name: "xprivo news"
     disabled: false

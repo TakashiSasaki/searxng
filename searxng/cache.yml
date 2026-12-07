@@ -8,8 +8,9 @@ weather_ttl_seconds: null
 empty_ttl_seconds: null
 # Keep expired engine state in SQLite while allowing engines to renew it.
 retain_expired_entries: true
-# Read responses saved before the December 2026 settings update.
+# Read responses saved before the December 2026 settings updates.
 previous_settings_tags:
+  - "53e748e0e6288af4d4e42133724e0498c3afd88ef114ebf5124868484098a08b"
   - "72902fb87f087ea0eca7eafb3ca6029835f9762a8b820b657030752d49fb9a61"
 # Native engines can request their own expiry; this is their default.
 engine_default_ttl_seconds: 604800
