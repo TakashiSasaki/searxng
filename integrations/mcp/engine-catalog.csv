@@ -1,0 +1,353 @@
+﻿name,module,website,categories,registered,default_enabled_before,default_enabled,status,result_count,answer_count,infobox_count,test_query,checked_at,require_api_key_metadata,note
+360search,360search,https://www.so.com/,general,True,False,True,results,4,0,0,Python,2026-10-31T07:47:55.404961+00:00,False,
+360search videos,360search_videos,https://tv.360kan.com/,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:47:55.405619+00:00,False,360search videos / timeout
+500px,500px,https://500px.com,"stock images, other",True,True,True,results,30,0,0,nature,2026-10-31T07:47:55.405997+00:00,False,
+9gag,9gag,https://9gag.com/,social media,True,False,True,results,10,0,0,Python,2026-10-31T07:47:55.406384+00:00,False,
+abcnyheter,xpath,https://abcnyheter.no,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:47:56.453421+00:00,,abcnyheter / timeout
+acfun,acfun,https://www.acfun.cn/,videos,True,False,True,results,43,0,0,nature,2026-10-31T07:47:58.544444+00:00,False,
+astrophysics data system,astrophysics_data_system,https://ui.adsabs.harvard.edu/,"science, scientific publications",False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+alpine linux packages,alpinelinux,https://www.alpinelinux.org,"packages, it",True,False,True,results,50,0,0,python,2026-10-31T07:47:58.780440+00:00,False,
+annas archive,annas_archive,https://annas-archive.gl/,"files, books",True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:48:01.701508+00:00,False,annas archive / SSL error: certificate validation has failed
+ansa,ansa,https://www.ansa.it,news,True,False,True,results,12,0,0,technology,2026-10-31T07:48:01.760611+00:00,False,
+apk mirror,apkmirror,https://www.apkmirror.com,"it, apps",True,False,False,upstream_error,0,0,0,python,2026-10-31T07:48:03.259267+00:00,False,apk mirror / access denied
+apple app store,apple_app_store,https://www.apple.com/app-store/,"it, apps",True,False,True,results,45,0,0,python,2026-10-31T07:48:03.298252+00:00,False,
+ahmia,ahmia,http://juhanurmihxlp77nkq76byazcldy2hlmovfu2epvl5ankdibsot4csyd.onion,onions,False,False,False,not_configured,0,0,0,,,False,Tor proxy is not configured.
+anaconda,xpath,https://anaconda.org/search,it,True,False,False,empty,0,0,0,numpy,2026-10-31T07:53:53.923004+00:00,,
+arch linux wiki,archlinux,https://wiki.archlinux.org/,"it, software wikis",True,True,False,empty,0,0,0,pacman,2026-10-31T07:53:53.923627+00:00,False,
+nixos wiki,mediawiki,https://wiki.nixos.org/,"it, software wikis",True,False,True,results,4,0,0,python,2026-10-31T07:48:04.037060+00:00,False,
+artic,artic,https://www.artic.edu,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:04.458827+00:00,False,artic / access denied
+artstation,artstation,https://www.artstation.com/,images,True,False,True,results,20,0,0,nature,2026-10-31T07:48:04.714691+00:00,False,
+arxiv,arxiv,https://arxiv.org,"science, scientific publications",True,True,True,results,10,0,0,quantum,2026-10-31T07:48:04.742795+00:00,False,
+avalw,json_engine,https://avalw.com,general,True,False,True,results,10,0,0,Python,2026-10-31T07:48:05.204433+00:00,,
+ayo,xpath,https://search.ayo.de,general,True,False,False,empty,0,0,0,France,2026-10-31T07:53:53.924012+00:00,,
+azure,azure,https://www.portal.azure.com,"it, cloud",False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+bandcamp,bandcamp,https://bandcamp.com/,music,True,True,False,empty,0,0,0,lofi,2026-10-31T07:53:53.924424+00:00,False,
+baidu,baidu,https://www.baidu.com,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:05.514370+00:00,False,baidu / CAPTCHA
+baidu images,baidu,https://www.baidu.com,images,True,False,True,results,10,0,0,nature,2026-10-31T07:48:05.713739+00:00,False,
+baidu kaifa,baidu,https://www.baidu.com,it,True,False,True,results,10,0,0,python,2026-10-31T07:48:06.470089+00:00,False,
+wikipedia,wikipedia,https://www.wikipedia.org/,general,True,True,True,results,1,0,0,Python,2026-10-31T07:48:06.518799+00:00,False,
+bilibili,bilibili,https://www.bilibili.com,videos,True,False,True,results,20,0,0,nature,2026-10-31T07:48:06.531304+00:00,False,
+bing,bing,https://www.bing.com,"general, web",True,False,True,results,10,0,0,Python,2026-10-31T07:48:07.039804+00:00,False,
+bing images,bing_images,https://www.bing.com/images,"images, web",True,True,True,results,35,0,0,nature,2026-10-31T07:48:07.167430+00:00,False,
+bing news,bing_news,https://www.bing.com/news,news,True,True,True,results,29,0,0,technology,2026-10-31T07:48:07.570557+00:00,False,
+bing videos,bing_videos,https://www.bing.com/videos,"videos, web",True,True,True,results,50,0,0,nature,2026-10-31T07:48:07.735631+00:00,False,
+bitchute,bitchute,https://bitchute.com,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:07.867730+00:00,False,bitchute / parsing error
+bitbucket,xpath,https://bitbucket.org/,"it, repos",True,False,False,empty,0,0,0,django,2026-10-31T07:53:54.003479+00:00,,
+boardreader,boardreader,https://boardreader.com,"general, social media",True,False,True,results,9,0,0,Python,2026-10-31T07:48:08.486804+00:00,False,
+bpb,bpb,https://www.bpb.de,general,True,False,True,results,10,0,0,Python,2026-10-31T07:48:08.523732+00:00,False,
+btdigg,btdigg,https://btdig.com,files,True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:48:08.684000+00:00,False,btdigg / timeout
+openverse,openverse,https://openverse.org/,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:08.857394+00:00,False,openverse / timeout
+media.ccc.de,ccc_media,https://media.ccc.de,videos,True,False,True,results,25,0,0,nature,2026-10-31T07:48:09.863740+00:00,False,
+cachy os packages,cachy_os,https://cachyos.org,"packages, it",True,False,True,results,15,0,0,python,2026-10-31T07:48:10.177028+00:00,False,
+chefkoch,chefkoch,https://www.chefkoch.de,other,True,True,True,results,1,0,0,Python,2026-10-31T07:48:11.278252+00:00,False,
+chinaso news,chinaso,https://www.chinaso.com/,news,False,False,False,not_configured,0,0,0,,,False,Upstream documentation identifies privacy-violating redirect URLs; left inactive.
+cl0q,json_engine,https://cl0q.com,general,True,False,True,results,20,0,0,Python,2026-10-31T07:48:12.352964+00:00,,
+cloudflareai,cloudflareai,https://ai.cloudflare.com,,False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+core.ac.uk,core,https://core.ac.uk,"science, scientific publications",False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+crossref,crossref,https://www.crossref.org/,"science, scientific publications",True,False,True,results,20,0,0,quantum,2026-10-31T07:48:13.583277+00:00,False,
+crowdview,json_engine,https://crowdview.ai/,general,True,False,True,results,99,0,0,Python,2026-10-31T07:48:13.870386+00:00,,
+yep,yep,https://yep.com/,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:14.238307+00:00,False,yep / HTTP error
+currency,currency_convert,https://duckduckgo.com/,"currency, general",True,True,True,answer,0,1,0,1 USD to EUR,2026-10-31T07:48:14.567358+00:00,False,
+deezer,deezer,https://deezer.com,music,True,False,True,results,25,0,0,jazz,2026-10-31T07:48:14.665412+00:00,False,
+destatis,destatis,https://www.destatis.de,other,True,False,False,empty,0,0,0,Bevölkerung,2026-10-31T07:53:54.159378+00:00,False,
+deviantart,deviantart,https://www.deviantart.com/,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:15.598683+00:00,False,deviantart / access denied
+devicons,devicons,https://devicon.dev/,"images, icons",True,False,True,results,112,0,0,python,2026-10-31T07:53:54.608706+00:00,,
+ddg definitions,duckduckgo_definitions,https://duckduckgo.com/,general,True,False,True,results,1,0,1,Python,2026-10-31T07:48:15.876789+00:00,False,
+docker hub,docker_hub,https://hub.docker.com,"it, packages",True,True,True,results,10,0,0,python,2026-10-31T07:48:16.160342+00:00,False,
+encyclosearch,json_engine,https://encyclosearch.org,general,True,False,True,results,12,0,0,Python,2026-10-31T07:48:16.557807+00:00,,
+europepmc,europepmc,https://europepmc.org/,"science, scientific publications",True,True,True,results,20,0,0,quantum,2026-10-31T07:48:16.689183+00:00,False,
+erowid,xpath,https://www.erowid.org/,other,True,False,True,results,30,0,0,caffeine,2026-10-31T07:53:54.695646+00:00,,
+elasticsearch,elasticsearch,https://www.elastic.co,general,False,False,False,not_configured,0,0,0,,,False,Requires a configured Elasticsearch backend.
+wikidata,wikidata,https://wikidata.org/,general,True,True,True,answer,0,0,1,Python,2026-10-31T07:48:17.847366+00:00,False,
+dogpile,dogpile,https://www.dogpile.com,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:17.864024+00:00,False,dogpile / access denied
+dogpile images,dogpile,https://www.dogpile.com,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:18.015944+00:00,False,dogpile images / access denied
+dogpile videos,dogpile,https://www.dogpile.com,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:18.063404+00:00,False,dogpile videos / access denied
+dogpile news,dogpile,https://www.dogpile.com,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:48:18.083699+00:00,False,dogpile news / access denied
+duckduckgo,duckduckgo,https://lite.duckduckgo.com/lite/,"general, web",True,True,True,results,10,0,0,Python,2026-10-31T07:48:18.107115+00:00,False,
+duckduckgo web,duckduckgo_web,https://duckduckgo.com/,general,True,False,True,results,10,0,0,Python,2026-10-31T07:48:18.907974+00:00,False,
+duckduckgo images,duckduckgo_extra,https://duckduckgo.com/,images,True,True,True,results,95,0,0,nature,2026-10-31T07:48:18.988784+00:00,False,
+duckduckgo videos,duckduckgo_extra,https://duckduckgo.com/,videos,True,True,True,results,60,0,0,nature,2026-10-31T07:48:19.160454+00:00,False,
+duckduckgo news,duckduckgo_extra,https://duckduckgo.com/,news,True,True,True,results,20,0,0,technology,2026-10-31T07:48:20.043839+00:00,False,
+duckduckgo weather,duckduckgo_weather,https://duckduckgo.com/,"weather, other",True,False,False,upstream_error,0,0,0,Tokyo,2026-10-31T07:48:20.674628+00:00,False,duckduckgo weather / unexpected crash
+apple maps,apple_maps,https://www.apple.com/maps/,map,True,False,True,results,1,0,0,Tokyo,2026-10-31T07:48:20.735743+00:00,False,
+emojipedia,emojipedia,https://emojipedia.org,other,True,False,True,results,4,0,0,Python,2026-10-31T07:48:20.826447+00:00,False,
+tineye,tineye,https://tineye.com,general,True,False,False,upstream_error,0,0,0,https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg,2026-10-31T07:53:55.073038+00:00,False,tineye / HTTP error
+etymonline,xpath,https://www.etymonline.com/,"dictionaries, other",True,True,False,empty,0,0,0,computer,2026-10-31T07:53:55.366873+00:00,,
+ebay,ebay,https://www.ebay.com,"shopping, other",True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:21.338122+00:00,False,ebay / access denied
+1x,www1x,https://1x.com/,"stock images, other",True,True,True,results,503,0,0,nature,2026-10-31T07:48:21.600563+00:00,False,
+fastbot,xpath,https://fastbot.de,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:21.748934+00:00,,fastbot / access denied
+fdroid,fdroid,https://f-droid.org/,"it, apps",True,False,True,results,20,0,0,python,2026-10-31T07:48:22.046340+00:00,False,
+findborg,findborg,https://www.findborg.com,general,True,False,True,results,20,0,0,Python,2026-10-31T07:48:22.187326+00:00,False,
+findborg images,findborg,https://www.findborg.com,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:22.455305+00:00,False,findborg images / access denied
+findborg videos,findborg,https://www.findborg.com,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:22.672491+00:00,False,findborg videos / access denied
+findborg news,findborg,https://www.findborg.com,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:48:22.931156+00:00,False,findborg news / access denied
+findfiles,findfiles,https://findfiles.net,files,True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:48:22.993469+00:00,False,findfiles / access denied
+findfiles images,findfiles,https://findfiles.net,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:23.096959+00:00,False,findfiles images / access denied
+findfiles videos,findfiles,https://findfiles.net,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:23.142272+00:00,False,findfiles videos / access denied
+findfiles music,findfiles,https://findfiles.net,music,True,False,False,upstream_error,0,0,0,jazz,2026-10-31T07:48:23.181999+00:00,False,findfiles music / access denied
+findthatmeme,findthatmeme,https://findthatmeme.com,images,True,False,True,results,50,0,0,nature,2026-10-31T07:48:23.222792+00:00,False,
+fireball,fireball,https://fireball.com,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:23.304970+00:00,False,fireball / access denied
+fireball news,fireball,https://fireball.com,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:48:23.461507+00:00,False,fireball news / access denied
+fireball videos,fireball,https://fireball.com,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:23.488586+00:00,False,fireball videos / access denied
+flaticon,flaticon,https://www.flaticon.com,"images, icons",True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:23.495137+00:00,False,flaticon / parsing error
+flickr,flickr_noapi,https://www.flickr.com,images,True,False,True,results,25,0,0,nature,2026-10-31T07:48:23.548745+00:00,False,
+flickr_api,flickr,https://www.flickr.com,images,False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+free software directory,mediawiki,https://directory.fsf.org/,"it, software wikis",True,False,True,results,5,0,0,python,2026-10-31T07:48:23.674221+00:00,False,
+freesound,freesound,https://freesound.org,,False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+frinkiac,frinkiac,https://frinkiac.com,images,True,False,True,results,36,0,0,nature,2026-10-31T07:48:23.889124+00:00,False,
+fynd,xpath,https://fynd.bot,general,True,False,True,results,10,0,0,Python,2026-10-31T07:48:24.508643+00:00,,
+fyyd,fyyd,https://fyyd.de,other,True,False,True,results,9,0,0,Python,2026-10-31T07:48:24.731945+00:00,False,
+gabanza,xpath,https://www.gabanza.com,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:25.304350+00:00,,gabanza / SSL error: certificate validation has failed
+geizhals,geizhals,https://geizhals.de,"shopping, other",True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:25.661439+00:00,False,geizhals / access denied
+genius,genius,https://genius.com/,"music, lyrics",True,True,False,upstream_error,0,0,0,jazz,2026-10-31T07:48:25.811907+00:00,False,genius / access denied
+gentoo,mediawiki,https://wiki.gentoo.org/,"it, software wikis",True,True,True,results,5,0,0,python,2026-10-31T07:48:26.086843+00:00,False,
+giphy,giphy,https://giphy.com,images,True,False,True,results,15,0,0,nature,2026-10-31T07:48:26.412671+00:00,False,
+gitlab,gitlab,https://gitlab.com/,"it, repos",True,False,True,results,11,0,0,python,2026-10-31T07:48:26.524640+00:00,False,gitlab / unexpected crash
+github,github,https://github.com/,"it, repos",True,True,True,results,30,0,0,python,2026-10-31T07:48:27.226027+00:00,False,
+github code,github_code,https://github.com/,"code, other",True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:27.249531+00:00,False,github code / HTTP error; GitHub code search may require a personal access token.
+codeberg,gitea,https://about.gitea.com,"it, repos",True,False,True,results,10,0,0,python,2026-10-31T07:48:27.424855+00:00,False,
+gitea.com,gitea,https://about.gitea.com,"it, repos",True,False,True,results,10,0,0,python,2026-10-31T07:48:27.976012+00:00,False,
+gmx,gmx,https://search.gmx.com,general,True,False,True,results,10,0,0,Python,2026-10-31T07:48:28.241544+00:00,False,
+goodreads,goodreads,https://www.goodreads.com,other,True,False,False,empty,0,0,0,Dune,2026-10-31T07:53:55.420306+00:00,False,
+google,google,https://www.google.com,"general, web",True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:29.248478+00:00,False,google / access denied
+google images,google_images,https://images.google.com,"images, web",True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:29.378721+00:00,False,google images / access denied
+google news,google_news,https://www.google.com,news,True,True,False,upstream_error,0,0,0,technology,2026-10-31T07:48:29.559740+00:00,False,google news / access denied
+google videos,google_videos,https://www.google.com,"videos, web",True,True,False,upstream_error,0,0,0,nature,2026-10-31T07:48:29.906974+00:00,False,google videos / access denied
+google cse,google_cse,https://www.google.com,"general, web",True,True,True,results,20,0,0,Python,2026-10-31T07:48:30.092513+00:00,False,
+google cse images,google_cse,https://www.google.com,"images, web",True,True,True,results,20,0,0,nature,2026-10-31T07:48:30.226951+00:00,False,
+google scholar,google_scholar,https://scholar.google.com,"science, scientific publications",True,True,False,upstream_error,0,0,0,quantum,2026-10-31T07:48:30.567458+00:00,False,google scholar / access denied
+google play apps,google_play,https://play.google.com/,"it, apps",True,False,True,results,30,0,0,python,2026-10-31T07:48:30.695763+00:00,False,
+google play movies,google_play,https://play.google.com/,videos,True,False,True,results,22,0,0,nature,2026-10-31T07:48:30.954268+00:00,False,
+grokipedia,grokipedia,https://grokipedia.com,general,True,False,True,results,10,0,0,Python,2026-10-31T07:48:31.045188+00:00,False,
+material icons,material_icons,https://fonts.google.com/icons,"images, icons",True,False,True,results,88,0,0,nature,2026-10-31T07:48:31.283982+00:00,False,
+habrahabr,xpath,https://habr.com/,it,True,False,False,empty,0,0,0,linux,2026-10-31T07:53:55.781143+00:00,,
+hackernews,hackernews,https://news.ycombinator.com/,it,True,False,True,results,30,0,0,python,2026-10-31T07:48:31.541585+00:00,False,
+hex,hex,https://hex.pm/,"it, packages",True,False,True,results,10,0,0,python,2026-10-31T07:48:31.857208+00:00,False,
+crates.io,crates,https://crates.io/,"it, packages, cargo",True,False,True,results,10,0,0,python,2026-10-31T07:48:32.157089+00:00,False,
+hoogle,xpath,https://hoogle.haskell.org/,"it, packages",True,True,True,results,25,0,0,python,2026-10-31T07:48:32.170244+00:00,,
+iconify,iconify,https://iconify.design,"images, icons",True,False,True,results,32,0,0,nature,2026-10-31T07:48:32.330264+00:00,,
+iseek,iseek,https://www.iseek.com,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:32.580641+00:00,False,iseek / timeout
+il post,il_post,https://www.ilpost.it,news,True,False,True,results,10,0,0,technology,2026-10-31T07:48:32.924821+00:00,False,
+huggingface,huggingface,https://huggingface.co/,"it, repos",True,False,True,results,1000,0,0,python,2026-10-31T07:48:32.965648+00:00,False,
+huggingface datasets,huggingface,https://huggingface.co/,"it, repos",True,False,True,results,1000,0,0,python,2026-10-31T07:48:33.341394+00:00,False,
+huggingface spaces,huggingface,https://huggingface.co/,"it, repos",True,False,True,results,1000,0,0,python,2026-10-31T07:48:33.741573+00:00,False,
+imdb,imdb,https://imdb.com/,"movies, other",True,False,True,results,7,0,0,matrix,2026-10-31T07:48:33.743246+00:00,False,
+imgur,imgur,https://imgur.com/,images,True,False,True,results,49,0,0,nature,2026-10-31T07:48:34.221991+00:00,False,
+ina,ina,https://www.ina.fr/,videos,True,False,True,results,12,0,0,nature,2026-10-31T07:48:34.389541+00:00,False,
+ipernity,ipernity,https://www.ipernity.com,images,True,False,True,results,10,0,0,nature,2026-10-31T07:48:34.485494+00:00,False,
+iqiyi,iqiyi,https://www.iqiyi.com/,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:35.071434+00:00,False,iqiyi / unexpected crash
+jina,jina,https://jina.ai,general,False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+kavunka demo,xpath,https://kavunka.net,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:35.874507+00:00,,kavunka demo / HTTP connection error
+keenable,keenable,https://keenable.ai,general,True,False,True,results,10,0,0,Python,2026-10-31T07:48:35.895270+00:00,False,
+kozmonavt,xpath,https://kozmonavt.su,general,True,False,True,results,10,0,0,Python,2026-10-31T07:48:35.993136+00:00,,
+jisho,jisho,https://jisho.org,"dictionaries, other",True,False,True,results,10,0,1,日本語,2026-10-31T07:48:36.319749+00:00,False,
+kickass,kickass,https://kickasstorrents.to,files,True,True,False,upstream_error,0,0,0,linux,2026-10-31T07:48:36.672162+00:00,False,kickass / access denied
+kukei,xpath,https://kukei.eu,"general, blogs",True,False,True,results,5,0,0,Python,2026-10-31T07:48:37.069476+00:00,,
+lemmy communities,lemmy,https://lemmy.ml/,social media,True,True,True,results,10,0,0,Python,2026-10-31T07:48:37.581843+00:00,False,
+lemmy users,lemmy,https://lemmy.ml/,social media,True,True,True,results,10,0,0,Python,2026-10-31T07:48:39.008680+00:00,False,
+lemmy posts,lemmy,https://lemmy.ml/,social media,True,True,True,results,10,0,0,Python,2026-10-31T07:48:39.285668+00:00,False,
+lemmy comments,lemmy,https://lemmy.ml/,social media,True,True,True,results,10,0,0,Python,2026-10-31T07:48:40.039598+00:00,False,
+library genesis,xpath,https://libgen.fun/,files,True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:48:40.385357+00:00,,library genesis / timeout
+z-library,zlibrary,https://zlibrary-global.se,"files, books",True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:48:40.585726+00:00,False,z-library / timeout
+libretranslate,libretranslate,https://libretranslate.com,"general, translate",True,False,False,empty,0,0,0,en-ja hello,2026-10-31T07:53:55.867982+00:00,False,Default libretranslate.com endpoint requires an API key; a keyless compatible instance can be configured.
+littlelayer,json_engine,https://littlelayer.com,"general, blogs",True,False,True,results,6,0,0,Python,2026-10-31T07:48:40.883247+00:00,,
+lingva,lingva,https://github.com/thedaviddelta/lingva-translate,"general, translate",True,True,False,upstream_error,0,0,0,en-ja hello,2026-10-31T07:53:55.872410+00:00,False,lingva / access denied
+lobste.rs,xpath,https://lobste.rs/,it,True,False,False,empty,0,0,0,rust,2026-10-31T07:53:56.038007+00:00,,
+lucide,lucide,https://lucide.dev/,"images, icons",True,False,True,results,18,0,0,nature,2026-10-31T07:48:42.679107+00:00,,
+luxxle,luxxle,https://luxxle.com,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:42.701982+00:00,False,luxxle / access denied
+luxxle images,luxxle,https://luxxle.com,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:42.767419+00:00,False,luxxle images / access denied
+luxxle videos,luxxle,https://luxxle.com,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:48:42.833681+00:00,False,luxxle videos / access denied
+luxxle news,luxxle,https://luxxle.com,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:48:42.867392+00:00,False,luxxle news / access denied
+magnific,magnific,https://www.magnific.com,"stock images, other",True,False,True,results,50,0,0,nature,2026-10-31T07:48:42.903242+00:00,False,
+marginalia,marginalia,https://marginalia.nu,"general, blogs",False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+mastodon users,mastodon,https://joinmastodon.org/,social media,True,True,True,results,40,0,0,Python,2026-10-31T07:48:43.251179+00:00,False,
+mastodon hashtags,mastodon,https://joinmastodon.org/,social media,True,True,True,results,40,0,0,Python,2026-10-31T07:48:43.579194+00:00,False,
+mdn,json_engine,https://developer.mozilla.org,it,True,True,True,results,10,0,0,python,2026-10-31T07:48:44.206289+00:00,,
+metacpan,metacpan,https://metacpan.org/,"it, packages",True,False,False,upstream_error,0,0,0,python,2026-10-31T07:48:44.312349+00:00,False,metacpan / HTTP error
+microsoft learn,microsoft_learn,https://learn.microsoft.com,it,True,False,True,results,10,0,0,python,2026-10-31T07:48:44.566311+00:00,False,
+mixcloud,mixcloud,https://www.mixcloud.com/,music,True,True,True,results,10,0,0,jazz,2026-10-31T07:48:44.759787+00:00,False,
+mozhi,mozhi,https://codeberg.org/aryak/mozhi,"general, translate",True,False,False,upstream_error,0,0,0,en-ja hello,2026-10-31T07:53:56.101412+00:00,False,mozhi / HTTP connection error
+mwmbl,mwmbl,https://github.com/mwmbl/mwmbl,general,True,False,True,results,109,0,0,Python,2026-10-31T07:48:45.366419+00:00,False,
+neocities,neocities,https://neocities.org/,"general, blogs",True,False,True,results,89,0,0,Python,2026-10-31T07:48:46.003345+00:00,False,
+niconico,niconico,https://www.nicovideo.jp/,videos,True,False,False,empty,0,0,0,猫,2026-10-31T07:53:56.182615+00:00,False,
+npm,npm,https://npms.io/,"it, packages",True,False,True,results,25,0,0,python,2026-10-31T07:48:46.705861+00:00,False,
+nyaa,nyaa,https://nyaa.si/,files,True,False,True,results,38,0,0,linux,2026-10-31T07:48:47.381199+00:00,False,
+mankier,json_engine,https://www.mankier.com/,it,True,True,True,results,16,0,0,python,2026-10-31T07:48:47.838003+00:00,,
+odysee,odysee,https://odysee.com/,videos,True,False,True,results,20,0,0,nature,2026-10-31T07:48:47.989375+00:00,False,
+ollama,ollama,https://ollama.com,"it, repos",True,False,False,empty,0,0,0,llama,2026-10-31T07:53:56.361923+00:00,False,
+openairedatasets,json_engine,https://www.openaire.eu/,science,True,True,True,results,10,0,0,quantum,2026-10-31T07:48:48.590965+00:00,,
+openairepublications,json_engine,https://www.openaire.eu/,science,True,True,True,results,10,0,0,quantum,2026-10-31T07:48:48.770669+00:00,,
+openalex,openalex,https://openalex.org/,"science, scientific publications",True,False,True,results,10,0,0,quantum,2026-10-31T07:48:49.273555+00:00,False,
+openclipart,openclipart,https://openclipart.org/,images,True,False,True,results,32,0,0,nature,2026-10-31T07:48:49.801368+00:00,False,
+openlibrary,openlibrary,https://openlibrary.org,"general, books",True,False,True,results,10,0,0,linux,2026-10-31T07:48:50.429734+00:00,False,
+openmeteo,open_meteo,https://open-meteo.com,"weather, other",True,False,True,answer,0,1,0,Tokyo,2026-10-31T07:48:51.205214+00:00,False,
+openstreetmap,openstreetmap,https://www.openstreetmap.org/,map,True,True,True,results,1,0,0,Tokyo,2026-10-31T07:48:51.799463+00:00,False,
+openrepos,xpath,https://openrepos.net/,files,True,False,True,results,10,0,0,linux,2026-10-31T07:48:52.865297+00:00,,
+packagist,json_engine,https://packagist.org,"it, packages",True,False,True,results,15,0,0,python,2026-10-31T07:48:53.282830+00:00,,
+pdbe,pdbe,https://www.ebi.ac.uk/pdbe,science,True,True,True,results,6,0,0,quantum,2026-10-31T07:48:53.881156+00:00,False,
+pexels,pexels,https://www.pexels.com,"stock images, other",True,True,True,results,20,0,0,nature,2026-10-31T07:48:54.266833+00:00,False,
+photon,photon,https://photon.komoot.io,map,True,True,True,results,9,0,0,Tokyo,2026-10-31T07:48:55.844536+00:00,False,
+picjumbo,picjumbo,https://picjumbo.com,"stock images, other",True,True,False,upstream_error,0,0,0,nature,2026-10-31T07:48:56.727111+00:00,False,picjumbo / access denied
+pinterest,pinterest,https://www.pinterest.com/,images,True,True,True,results,18,0,0,nature,2026-10-31T07:48:56.907250+00:00,False,
+piped,piped,https://github.com/TeamPiped/Piped/,videos,True,False,True,results,20,0,0,nature,2026-10-31T07:48:57.080961+00:00,False,
+piped.music,piped,https://github.com/TeamPiped/Piped/,music,True,False,True,results,20,0,0,jazz,2026-10-31T07:53:56.467971+00:00,False,
+piratebay,piratebay,https://thepiratebay.org,files,True,True,True,results,100,0,0,linux,2026-10-31T07:48:57.126370+00:00,False,
+pixabay images,pixabay,https://pixabay.com,"stock images, other",True,False,True,results,100,0,0,nature,2026-10-31T07:48:57.445650+00:00,False,
+pixabay videos,pixabay,https://pixabay.com,videos,True,False,True,results,100,0,0,nature,2026-10-31T07:48:57.595752+00:00,False,
+pixiv,pixiv,https://www.pixiv.net/,images,True,False,True,results,60,0,0,nature,2026-10-31T07:48:58.047544+00:00,False,
+podchaser,podchaser,https://www.podchaser.com,other,True,False,True,results,17,0,0,Python,2026-10-31T07:48:58.081583+00:00,False,podchaser / unexpected crash
+pub.dev,xpath,https://pub.dev/,"packages, it",True,False,True,results,10,0,0,python,2026-10-31T07:48:58.125902+00:00,,
+public domain image archive,public_domain_image_archive,https://pdimagearchive.org,images,True,False,True,results,20,0,0,nature,2026-10-31T07:48:58.278363+00:00,False,
+pubmed,pubmed,https://www.ncbi.nlm.nih.gov/pubmed/,"science, scientific publications",True,True,True,results,20,0,0,quantum,2026-10-31T07:48:58.546173+00:00,False,
+pypi,pypi,https://pypi.org,"it, packages",True,True,False,empty,0,0,0,requests,2026-10-31T07:53:56.592299+00:00,False,
+quark,quark,https://quark.sm.cn/,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:48:59.429107+00:00,False,quark / unexpected crash
+quark images,quark,https://quark.sm.cn/,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:00.668726+00:00,False,quark images / timeout
+qwant,qwant,https://www.qwant.com/,"general, web",True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:00.955582+00:00,False,qwant / access denied
+qwant news,qwant,https://www.qwant.com/,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:49:01.160663+00:00,False,qwant news / access denied
+qwant images,qwant,https://www.qwant.com/,"images, web",True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:01.581158+00:00,False,qwant images / access denied
+qwant videos,qwant,https://www.qwant.com/,"videos, web",True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:02.035102+00:00,False,qwant videos / Suspended: access denied
+radio browser,radio_browser,https://www.radio-browser.info/,"music, radio",True,True,True,results,9,0,0,jazz,2026-10-31T07:49:02.038842+00:00,False,
+rawweb,json_engine,https://rawweb.org,"general, blogs",True,False,True,results,10,0,0,Python,2026-10-31T07:49:02.193491+00:00,,
+reuters,reuters,https://www.reuters.com,news,True,True,False,upstream_error,0,0,0,technology,2026-10-31T07:49:02.317738+00:00,False,reuters / HTTP error
+rottentomatoes,rottentomatoes,https://www.rottentomatoes.com/,"movies, other",True,False,True,results,12,0,0,matrix,2026-10-31T07:49:02.515494+00:00,False,
+searchmysite,xpath,https://searchmysite.net,"general, blogs",True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:03.041193+00:00,,searchmysite / access denied
+searchrockit,searchrockit,https://searchrockit.com,general,True,False,False,empty,0,0,0,linux,2026-10-31T07:53:56.761909+00:00,False,
+searchrockit images,searchrockit,https://searchrockit.com,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:03.195377+00:00,False,searchrockit images / timeout
+searchrockit news,searchrockit,https://searchrockit.com,news,True,False,True,results,10,0,0,technology,2026-10-31T07:49:04.895206+00:00,False,
+selfhst icons,selfhst,https://selfh.st/icons/,"images, icons",True,False,True,results,1,0,0,nature,2026-10-31T07:49:06.079763+00:00,False,
+sepiasearch,sepiasearch,https://sepiasearch.org,videos,True,True,True,results,10,0,0,nature,2026-10-31T07:49:06.358456+00:00,False,
+shopify stock,shopify_stock,https://www.shopify.com/stock-photos,"stock images, other",True,True,True,results,30,0,0,nature,2026-10-31T07:49:08.673787+00:00,False,
+sogou,sogou,https://www.sogou.com/,general,True,False,True,results,9,0,0,Python,2026-10-31T07:49:09.156623+00:00,False,
+sogou images,sogou_images,https://pic.sogou.com/,images,True,False,False,empty,0,0,0,风景,2026-10-31T07:53:56.795253+00:00,False,
+sogou videos,sogou_videos,https://v.sogou.com/,videos,True,False,True,results,2,0,0,nature,2026-10-31T07:49:09.839420+00:00,False,
+sogou wechat,sogou_wechat,https://weixin.sogou.com/,news,True,False,True,results,9,0,0,technology,2026-10-31T07:49:10.926109+00:00,False,
+soundcloud,soundcloud,https://soundcloud.com,music,True,True,True,results,10,0,0,jazz,2026-10-31T07:49:11.080812+00:00,False,
+stackoverflow,stackexchange,https://stackexchange.com,"it, q&a",True,True,True,results,10,0,0,python,2026-10-31T07:49:11.200080+00:00,False,
+stocksnap,stocksnap,https://stocksnap.io,"stock images, other",True,True,True,results,40,0,0,nature,2026-10-31T07:49:11.404022+00:00,False,
+askubuntu,stackexchange,https://stackexchange.com,"it, q&a",True,True,True,results,10,0,0,python,2026-10-31T07:49:11.573285+00:00,False,
+superuser,stackexchange,https://stackexchange.com,"it, q&a",True,True,True,results,10,0,0,python,2026-10-31T07:49:12.060480+00:00,False,
+discuss.python,discourse,https://discourse.org/,"it, q&a",True,False,True,results,50,0,0,python,2026-10-31T07:49:12.111103+00:00,False,
+caddy.community,discourse,https://discourse.org/,"it, q&a",True,False,True,results,50,0,0,python,2026-10-31T07:49:12.233137+00:00,False,
+pi-hole.community,discourse,https://discourse.org/,"it, q&a",True,False,True,results,50,0,0,python,2026-10-31T07:49:12.270316+00:00,False,
+privacywall,privacywall,https://privacywall.org,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:13.088284+00:00,False,privacywall / access denied
+privacywall images,privacywall,https://privacywall.org,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:13.230661+00:00,False,privacywall images / access denied
+privacywall videos,privacywall,https://privacywall.org,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:13.264108+00:00,False,privacywall videos / access denied
+seekninja,seekninja,https://seek.ninja,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:13.292099+00:00,False,seekninja / timeout
+semantic scholar,semantic_scholar,https://www.semanticscholar.org/,"science, scientific publications",True,True,True,results,10,0,0,quantum,2026-10-31T07:49:13.348202+00:00,False,
+springer nature,springer,https://www.springernature.com/,"science, scientific publications",False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+startpage,startpage,https://startpage.com,"general, web",True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:13.363991+00:00,False,startpage / CAPTCHA
+startpage news,startpage,https://startpage.com,"news, web",True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:49:13.418115+00:00,False,startpage news / CAPTCHA
+startpage images,startpage,https://startpage.com,"images, web",True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:13.791627+00:00,False,startpage images / CAPTCHA
+steam,steam,https://store.steampowered.com/,other,True,False,True,results,8,0,0,Python,2026-10-31T07:49:13.900861+00:00,False,
+tokyotoshokan,tokyotoshokan,https://www.tokyotosho.info/,files,True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:49:14.106294+00:00,False,tokyotoshokan / access denied
+solidtorrents,solidtorrents,https://www.solidtorrents.to/,files,True,True,False,upstream_error,0,0,0,linux,2026-10-31T07:49:14.174726+00:00,False,solidtorrents / parsing error
+tagesschau,tagesschau,https://tagesschau.de,news,True,False,True,results,5,0,0,technology,2026-10-31T07:49:14.263775+00:00,False,
+tiger,tiger,https://tiger.ch,general,True,False,False,empty,0,0,0,linux,2026-10-31T07:53:57.260551+00:00,False,
+tiger news,tiger,https://tiger.ch,news,True,False,True,results,15,0,0,technology,2026-10-31T07:49:15.309901+00:00,False,
+tmdb,xpath,https://www.themoviedb.org/,"movies, other",True,False,False,upstream_error,0,0,0,matrix,2026-10-31T07:49:17.062878+00:00,,tmdb / unexpected crash
+tonline,tonline,,general,True,False,False,empty,0,0,0,Berlin,2026-10-31T07:53:57.474428+00:00,,
+tonline images,tonline,,images,True,False,True,results,21,0,0,nature,2026-10-31T07:49:17.456881+00:00,,
+tonline videos,tonline,,videos,True,False,False,empty,0,0,0,Berlin,2026-10-31T07:53:57.672248+00:00,,
+tonline news,tonline,,news,True,False,False,empty,0,0,0,Berlin,2026-10-31T07:53:58.511178+00:00,,
+torch,xpath,http://xmh57jrknzkhv6y3ls3ubitzfqnkrwxhopf5aygthi7d6rplyvk3noyd.onion/,onions,False,False,False,not_configured,0,0,0,,,,Tor proxy is not configured.
+Torznab EZTV,torznab,,files,False,False,False,not_configured,0,0,0,,,False,Requires a configured Torznab indexer and API key.
+tusksearch,tusksearch,https://tusksearch.com,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:18.574265+00:00,False,tusksearch / access denied
+tusksearch images,tusksearch,https://tusksearch.com,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:18.789875+00:00,False,tusksearch images / access denied
+tusksearch videos,tusksearch,https://tusksearch.com,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:19.186699+00:00,False,tusksearch videos / access denied
+tusksearch news,tusksearch,https://tusksearch.com,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:49:19.220957+00:00,False,tusksearch news / access denied
+unsplash,unsplash,https://unsplash.com,"stock images, other",True,True,False,upstream_error,0,0,0,nature,2026-10-31T07:49:19.323377+00:00,False,unsplash / parsing error
+unobtanium,xpath,https://unobtanium.rocks,"general, blogs",True,False,False,empty,0,0,0,linux,2026-10-31T07:53:58.597981+00:00,,
+yandex,yandex,https://yandex.com/,general,True,False,True,results,10,0,0,Python,2026-10-31T07:49:19.575669+00:00,False,
+yandex images,yandex,https://yandex.com/,images,True,False,True,results,30,0,0,nature,2026-10-31T07:49:19.674842+00:00,False,
+yandex api,yandex_api,https://yandex.cloud/en/services/search-api,"general, web",False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+yandex music,yandex_music,https://music.yandex.ru,music,True,False,False,upstream_error,0,0,0,jazz,2026-10-31T07:49:20.936335+00:00,False,yandex music / parsing error
+yahoo,yahoo,https://search.yahoo.com/,"general, web",True,False,True,results,7,0,0,Python,2026-10-31T07:49:21.236250+00:00,False,
+yahoo news,yahoo_news,https://news.yahoo.com,news,True,False,True,results,10,0,0,technology,2026-10-31T07:49:21.297128+00:00,False,
+youtube,youtube_noapi,https://www.youtube.com/,"videos, music",True,True,True,results,19,0,0,jazz,2026-10-31T07:49:21.861339+00:00,False,
+youtube_api,youtube_api,https://www.youtube.com/,"videos, music",False,False,False,not_configured,0,0,0,,,False,Requires a YouTube Data API key; the keyless youtube engine is available.
+dailymotion,dailymotion,https://www.dailymotion.com,videos,True,True,True,results,10,0,0,nature,2026-10-31T07:49:22.258160+00:00,False,
+vimeo,vimeo,https://vimeo.com/,videos,True,True,False,upstream_error,0,0,0,nature,2026-10-31T07:49:22.556918+00:00,False,vimeo / timeout
+wiby,json_engine,https://wiby.me/,"general, blogs",True,False,True,results,12,0,0,Python,2026-10-31T07:49:22.752334+00:00,,
+wikibooks,mediawiki,https://www.wikibooks.org/,"general, wikimedia",True,False,True,results,5,0,0,Python,2026-10-31T07:49:23.030913+00:00,False,
+wikinews,mediawiki,https://www.wikinews.org/,"news, wikimedia",True,True,True,results,5,0,0,technology,2026-10-31T07:49:23.520211+00:00,False,
+wikiquote,mediawiki,https://www.wikiquote.org/,"general, wikimedia",True,False,True,results,5,0,0,Python,2026-10-31T07:49:23.583565+00:00,False,
+wikisource,mediawiki,https://www.wikisource.org/,"general, wikimedia",True,False,True,results,5,0,0,Python,2026-10-31T07:49:23.825802+00:00,False,
+wikispecies,mediawiki,https://species.wikimedia.org/,"general, science, wikimedia",True,False,True,results,5,0,0,quantum,2026-10-31T07:49:24.241765+00:00,False,
+wiktionary,mediawiki,https://www.wiktionary.org/,"dictionaries, wikimedia, other",True,True,True,results,5,0,0,hello,2026-10-31T07:49:24.425190+00:00,False,
+wikiversity,mediawiki,https://www.wikiversity.org/,"general, wikimedia",True,False,True,results,5,0,0,Python,2026-10-31T07:49:24.677480+00:00,False,
+wikivoyage,mediawiki,https://www.wikivoyage.org/,"general, wikimedia",True,False,True,results,5,0,0,Python,2026-10-31T07:49:24.928841+00:00,False,
+wikicommons.images,wikicommons,https://commons.wikimedia.org/,images,True,True,True,results,10,0,0,nature,2026-10-31T07:49:25.051888+00:00,False,
+wikicommons.videos,wikicommons,https://commons.wikimedia.org/,videos,True,True,True,results,10,0,0,nature,2026-10-31T07:49:25.443085+00:00,False,
+wikicommons.audio,wikicommons,https://commons.wikimedia.org/,music,True,True,True,results,10,0,0,jazz,2026-10-31T07:49:25.725752+00:00,False,
+wikicommons.files,wikicommons,https://commons.wikimedia.org/,files,True,True,True,results,10,0,0,linux,2026-10-31T07:49:26.497782+00:00,False,
+wolframalpha,wolframalpha_noapi,https://www.wolframalpha.com/,general,True,False,False,upstream_error,0,0,0,2+2,2026-10-31T07:49:26.515092+00:00,False,wolframalpha / timeout
+wolframalpha_api,wolframalpha_api,https://www.wolframalpha.com,general,False,False,False,not_configured,0,0,0,,,False,Requires an API app ID.
+dictzone,dictzone,https://dictzone.com/,"general, translate",True,True,False,upstream_error,0,0,0,en-de hello,2026-10-31T07:53:58.789480+00:00,False,dictzone / access denied
+mymemory translated,translated,https://mymemory.translated.net/,"general, translate",True,True,True,answer,0,1,0,en-ja hello,2026-10-31T07:53:58.946722+00:00,False,
+1337x,1337x,https://1337x.to/,files,True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:49:26.738953+00:00,False,1337x / access denied
+duden,duden,https://www.duden.de,"dictionaries, other",True,False,True,results,12,0,0,Haus,2026-10-31T07:53:59.341529+00:00,False,
+seznam,seznam,https://www.seznam.cz/,"general, web",True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:27.700370+00:00,False,seznam / timeout
+deepl,deepl,https://deepl.com,"general, translate",False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+mojeek,mojeek,https://mojeek.com,"general, web",False,False,False,not_configured,0,0,0,,,False,Built-in implementation solves an expensive proof-of-work CAPTCHA; left inactive.
+mojeek images,mojeek,https://mojeek.com,"images, web",False,False,False,not_configured,0,0,0,,,False,Built-in implementation solves an expensive proof-of-work CAPTCHA; left inactive.
+mojeek news,mojeek,https://mojeek.com,"news, web",False,False,False,not_configured,0,0,0,,,False,Built-in implementation solves an expensive proof-of-work CAPTCHA; left inactive.
+moviepilot,moviepilot,https://www.moviepilot.de,"movies, other",True,False,True,results,5,0,0,matrix,2026-10-31T07:49:28.526521+00:00,False,
+national vulnerability database,nvd,https://nvd.nist.gov,it,True,False,True,results,3,0,0,CVE-2024-3094,2026-10-31T07:49:28.933182+00:00,False,
+naver,naver,https://search.naver.com,"general, web",True,False,True,results,6,0,0,Python,2026-10-31T07:49:29.491687+00:00,False,
+naver images,naver,https://search.naver.com,images,True,False,True,results,35,0,0,nature,2026-10-31T07:49:29.984524+00:00,False,
+naver news,naver,https://search.naver.com,news,True,False,True,results,10,0,0,technology,2026-10-31T07:49:30.562754+00:00,False,
+naver videos,naver,https://search.naver.com,videos,True,False,False,empty,0,0,0,자연,2026-10-31T07:53:59.528037+00:00,False,
+neosearch,neosearch,https://neosearch.org,general,True,False,True,results,15,0,0,Python,2026-10-31T07:49:30.699995+00:00,False,
+rubygems,xpath,https://rubygems.org/,"it, packages",True,False,False,empty,0,0,0,rails,2026-10-31T07:54:00.672973+00:00,,
+peertube,peertube,https://joinpeertube.org,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:31.004827+00:00,False,peertube / HTTP error
+mediathekviewweb,mediathekviewweb,https://mediathekviewweb.de/,videos,True,False,True,results,10,0,0,nature,2026-10-31T07:49:31.343840+00:00,False,
+yacy,yacy,https://yacy.net/,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:31.542749+00:00,False,yacy / timeout
+yacy images,yacy,https://yacy.net/,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:31.558668+00:00,False,yacy images / timeout
+rumble,rumble,https://rumble.com/,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:32.609095+00:00,False,rumble / access denied
+reloado,xpath,https://reloado.com,general,True,False,True,results,57,0,0,Python,2026-10-31T07:49:32.730650+00:00,,
+repology,repology,https://repology.org,"packages, it",True,False,True,results,21,0,0,python,2026-10-31T07:49:33.557243+00:00,False,repology / unexpected crash
+resulthunter,resulthunter,https://resulthunter.com,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:35.754657+00:00,False,resulthunter / unexpected crash
+resulthunter images,resulthunter,https://resulthunter.com,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:36.544145+00:00,False,resulthunter images / unexpected crash
+searchch,xpath,https://search.ch/web,general,True,False,True,results,10,0,0,Python,2026-10-31T07:49:36.634000+00:00,,
+searchzee,searchzee,https://searchzee.com,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:36.766422+00:00,False,searchzee / too many requests
+searchzee news,searchzee,https://searchzee.com,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:49:37.205199+00:00,False,searchzee news / too many requests
+startpagina,startpagina,https://startpagina.nl,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:37.236467+00:00,False,startpagina / parsing error
+startpagina images,startpagina,https://startpagina.nl,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:37.554820+00:00,False,startpagina images / parsing error
+startpagina videos,startpagina,https://startpagina.nl,videos,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:39.547677+00:00,False,startpagina videos / parsing error
+startpagina news,startpagina,https://startpagina.nl,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:49:39.562799+00:00,False,startpagina news / parsing error
+swisscows,swisscows,https://swisscows.com,general,True,False,True,results,16,0,0,Python,2026-10-31T07:49:41.504875+00:00,False,
+swisscows images,swisscows,https://swisscows.com,images,True,False,False,upstream_error,0,0,0,nature,2026-10-31T07:49:41.840140+00:00,False,swisscows images / HTTP error
+swisscows videos,swisscows,https://swisscows.com,videos,True,False,True,results,10,0,0,nature,2026-10-31T07:49:43.034244+00:00,False,
+swisscows news,swisscows_news,https://swisscows.com,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:49:43.425414+00:00,False,swisscows news / HTTP error
+wordnik,wordnik,https://www.wordnik.com,"dictionaries, define, other",True,True,True,answer,0,5,0,hello,2026-10-31T07:49:43.664176+00:00,False,
+woxikon.de synonyme,xpath,https://www.woxikon.de/,"dictionaries, other",True,False,False,empty,0,0,0,Haus,2026-10-31T07:54:00.783412+00:00,,
+tootfinder,tootfinder,https://www.tootfinder.ch,social media,True,True,True,results,23,0,0,Python,2026-10-31T07:49:44.383020+00:00,False,
+uxwing,uxwing,https://uxwing.com,"images, icons",True,False,True,results,66,0,0,nature,2026-10-31T07:49:44.544866+00:00,False,
+voidlinux,voidlinux,https://voidlinux.org/packages/,"packages, it",True,False,True,results,1437,0,0,python,2026-10-31T07:49:44.982940+00:00,False,
+vuhuv,vuhuv,https://vuhuv.com,general,True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:54:00.918219+00:00,False,vuhuv / timeout
+vuhuv images,vuhuv,https://vuhuv.com,images,True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:54:01.595751+00:00,False,vuhuv images / timeout
+vuhuv videos,vuhuv,https://vuhuv.com,videos,True,False,False,upstream_error,0,0,0,linux,2026-10-31T07:54:01.602098+00:00,False,vuhuv videos / timeout
+wallhaven,wallhaven,https://wallhaven.cc/,images,True,False,True,results,24,0,0,nature,2026-10-31T07:49:46.724363+00:00,False,
+wikimini,xpath,https://wikimini.org/,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:47.188237+00:00,,wikimini / too many requests
+wttr.in,wttr,https://wttr.in,"weather, other",True,True,False,upstream_error,0,0,0,Tokyo,2026-10-31T07:49:47.325768+00:00,False,wttr.in / parsing error
+xonaly,xpath,https://xonaly.com,general,True,False,True,results,8,0,0,Python,2026-10-31T07:49:47.327430+00:00,,
+xprivo,xprivo,https://www.xprivo.com,general,True,False,True,results,10,0,0,Python,2026-10-31T07:49:47.664763+00:00,False,
+xprivo news,xprivo,https://www.xprivo.com,news,True,False,True,results,20,0,0,technology,2026-10-31T07:49:47.979822+00:00,False,
+xprivo videos,xprivo,https://www.xprivo.com,videos,True,False,True,results,10,0,0,nature,2026-10-31T07:49:49.046230+00:00,False,
+zapmeta,xpath,https://www.zapmeta.com/,general,True,False,False,upstream_error,0,0,0,Python,2026-10-31T07:49:50.423982+00:00,,zapmeta / access denied
+braveapi,braveapi,https://api.search.brave.com/,"general, web",False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+brave,brave,https://search.brave.com/,"general, web",True,True,True,results,26,0,0,Python,2026-10-31T07:49:50.564600+00:00,False,
+brave.images,brave,https://search.brave.com/,"images, web",True,True,True,results,200,0,0,nature,2026-10-31T07:49:50.763498+00:00,False,
+brave.videos,brave,https://search.brave.com/,"videos, web",True,True,True,results,50,0,0,nature,2026-10-31T07:49:51.067035+00:00,False,
+brave.news,brave,https://search.brave.com/,news,True,True,True,results,29,0,0,technology,2026-10-31T07:49:51.134631+00:00,False,
+exaapi,exaapi,https://exa.ai,"general, web",False,False,False,not_configured,0,0,0,,,True,Requires API credentials.
+lib.rs,lib_rs,https://lib.rs,"it, packages",True,False,False,upstream_error,0,0,0,python,2026-10-31T07:49:52.054621+00:00,False,lib.rs / access denied
+sourcehut,sourcehut,https://sourcehut.org,"it, repos",True,False,True,results,15,0,0,python,2026-10-31T07:49:52.079460+00:00,False,
+bt4g,bt4g,https://bt4gprx.com,files,True,True,True,results,15,0,0,linux,2026-10-31T07:49:52.312871+00:00,False,
+pkg.go.dev,pkg_go_dev,https://pkg.go.dev/,"packages, it",True,False,True,results,50,0,0,python,2026-10-31T07:49:52.458231+00:00,False,
+senscritique,senscritique,https://www.senscritique.com/,"movies, other",True,False,True,results,16,0,0,matrix,2026-10-31T07:49:52.492621+00:00,False,
+minecraft wiki,mediawiki,https://minecraft.wiki/,"software wikis, other",True,False,True,results,5,0,0,python,2026-10-31T07:49:52.757109+00:00,False,
+sina,json_engine,https://search.sina.com.cn,news,True,False,False,upstream_error,0,0,0,technology,2026-10-31T07:49:53.120814+00:00,,sina / unexpected crash
+metacrawler,s1search,https://s1search.co,general,True,False,False,empty,0,0,0,linux,2026-10-31T07:54:03.204166+00:00,False,
+zoo search,s1search,https://s1search.co,general,True,False,False,empty,0,0,0,linux,2026-10-31T07:54:03.637105+00:00,False,
+s1search,s1search_rampjs,https://s1search.co,general,True,False,True,results,4,0,0,Python,2026-10-31T07:49:54.219848+00:00,False,

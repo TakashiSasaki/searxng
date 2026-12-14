@@ -1,0 +1,6898 @@
+{
+  "summary": {
+    "generated_at": "2026-10-31T07:58:08.245953+00:00",
+    "searxng_version": "2026.10.30+ffa88e3ba",
+    "definition_count": 352,
+    "registered_before": 261,
+    "registered_after": 329,
+    "default_enabled_before": 81,
+    "default_enabled_after": 198,
+    "confirmed_results_or_answers": 198,
+    "latest_status_counts": {
+      "results": 193,
+      "upstream_error": 105,
+      "not_configured": 23,
+      "empty": 26,
+      "answer": 5
+    },
+    "category_counts_confirmed": {
+      "general": 47,
+      "stock images": 7,
+      "other": 23,
+      "social media": 9,
+      "videos": 19,
+      "packages": 12,
+      "it": 38,
+      "news": 13,
+      "apps": 3,
+      "software wikis": 4,
+      "images": 27,
+      "science": 10,
+      "scientific publications": 6,
+      "web": 11,
+      "currency": 1,
+      "music": 7,
+      "icons": 6,
+      "map": 3,
+      "repos": 8,
+      "cargo": 1,
+      "movies": 4,
+      "dictionaries": 4,
+      "blogs": 5,
+      "files": 5,
+      "books": 1,
+      "weather": 1,
+      "radio": 1,
+      "q&a": 6,
+      "wikimedia": 8,
+      "translate": 1,
+      "define": 1
+    },
+    "method": "Engine modes (web, images, news, etc.) are counted separately. One general probe plus one targeted query for initially empty engines; latest per-engine observation retained. A registered engine can still be blocked or unavailable upstream. Availability is point-in-time, not guaranteed.",
+    "sources": [
+      "https://docs.searxng.org/admin/settings/settings_engines.html",
+      "https://docs.searxng.org/admin/settings/settings.html",
+      "https://docs.searxng.org/dev/engines/online/chinaso.html"
+    ],
+    "mcp_tests_passed": 24,
+    "mcp_services_verified": [
+      "github",
+      "mymemory translated",
+      "wikidata",
+      "openmeteo"
+    ],
+    "native_cache_tests_passed": 16
+  },
+  "engines": [
+    {
+      "name": "360search",
+      "module": "360search",
+      "website": "https://www.so.com/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 4,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:47:55.404961+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "360search videos",
+      "module": "360search_videos",
+      "website": "https://tv.360kan.com/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:47:55.405619+00:00",
+      "require_api_key_metadata": false,
+      "note": "360search videos / timeout"
+    },
+    {
+      "name": "500px",
+      "module": "500px",
+      "website": "https://500px.com",
+      "categories": [
+        "stock images",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 30,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:47:55.405997+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "9gag",
+      "module": "9gag",
+      "website": "https://9gag.com/",
+      "categories": [
+        "social media"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:47:55.406384+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "abcnyheter",
+      "module": "xpath",
+      "website": "https://abcnyheter.no",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:47:56.453421+00:00",
+      "require_api_key_metadata": null,
+      "note": "abcnyheter / timeout"
+    },
+    {
+      "name": "acfun",
+      "module": "acfun",
+      "website": "https://www.acfun.cn/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 43,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:47:58.544444+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "astrophysics data system",
+      "module": "astrophysics_data_system",
+      "website": "https://ui.adsabs.harvard.edu/",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "alpine linux packages",
+      "module": "alpinelinux",
+      "website": "https://www.alpinelinux.org",
+      "categories": [
+        "packages",
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 50,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:47:58.780440+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "annas archive",
+      "module": "annas_archive",
+      "website": "https://annas-archive.gl/",
+      "categories": [
+        "files",
+        "books"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:01.701508+00:00",
+      "require_api_key_metadata": false,
+      "note": "annas archive / SSL error: certificate validation has failed"
+    },
+    {
+      "name": "ansa",
+      "module": "ansa",
+      "website": "https://www.ansa.it",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 12,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:48:01.760611+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "apk mirror",
+      "module": "apkmirror",
+      "website": "https://www.apkmirror.com",
+      "categories": [
+        "it",
+        "apps"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:03.259267+00:00",
+      "require_api_key_metadata": false,
+      "note": "apk mirror / access denied"
+    },
+    {
+      "name": "apple app store",
+      "module": "apple_app_store",
+      "website": "https://www.apple.com/app-store/",
+      "categories": [
+        "it",
+        "apps"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 45,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:03.298252+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "ahmia",
+      "module": "ahmia",
+      "website": "http://juhanurmihxlp77nkq76byazcldy2hlmovfu2epvl5ankdibsot4csyd.onion",
+      "categories": [
+        "onions"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": false,
+      "note": "Tor proxy is not configured."
+    },
+    {
+      "name": "anaconda",
+      "module": "xpath",
+      "website": "https://anaconda.org/search",
+      "categories": [
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "numpy",
+      "checked_at": "2026-10-31T07:53:53.923004+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "arch linux wiki",
+      "module": "archlinux",
+      "website": "https://wiki.archlinux.org/",
+      "categories": [
+        "it",
+        "software wikis"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "pacman",
+      "checked_at": "2026-10-31T07:53:53.923627+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "nixos wiki",
+      "module": "mediawiki",
+      "website": "https://wiki.nixos.org/",
+      "categories": [
+        "it",
+        "software wikis"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 4,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:04.037060+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "artic",
+      "module": "artic",
+      "website": "https://www.artic.edu",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:04.458827+00:00",
+      "require_api_key_metadata": false,
+      "note": "artic / access denied"
+    },
+    {
+      "name": "artstation",
+      "module": "artstation",
+      "website": "https://www.artstation.com/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:04.714691+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "arxiv",
+      "module": "arxiv",
+      "website": "https://arxiv.org",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:48:04.742795+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "avalw",
+      "module": "json_engine",
+      "website": "https://avalw.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:05.204433+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "ayo",
+      "module": "xpath",
+      "website": "https://search.ayo.de",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "France",
+      "checked_at": "2026-10-31T07:53:53.924012+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "azure",
+      "module": "azure",
+      "website": "https://www.portal.azure.com",
+      "categories": [
+        "it",
+        "cloud"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "bandcamp",
+      "module": "bandcamp",
+      "website": "https://bandcamp.com/",
+      "categories": [
+        "music"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "lofi",
+      "checked_at": "2026-10-31T07:53:53.924424+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "baidu",
+      "module": "baidu",
+      "website": "https://www.baidu.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:05.514370+00:00",
+      "require_api_key_metadata": false,
+      "note": "baidu / CAPTCHA"
+    },
+    {
+      "name": "baidu images",
+      "module": "baidu",
+      "website": "https://www.baidu.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:05.713739+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "baidu kaifa",
+      "module": "baidu",
+      "website": "https://www.baidu.com",
+      "categories": [
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:06.470089+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikipedia",
+      "module": "wikipedia",
+      "website": "https://www.wikipedia.org/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:06.518799+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "bilibili",
+      "module": "bilibili",
+      "website": "https://www.bilibili.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:06.531304+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "bing",
+      "module": "bing",
+      "website": "https://www.bing.com",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:07.039804+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "bing images",
+      "module": "bing_images",
+      "website": "https://www.bing.com/images",
+      "categories": [
+        "images",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 35,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:07.167430+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "bing news",
+      "module": "bing_news",
+      "website": "https://www.bing.com/news",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 29,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:48:07.570557+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "bing videos",
+      "module": "bing_videos",
+      "website": "https://www.bing.com/videos",
+      "categories": [
+        "videos",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 50,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:07.735631+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "bitchute",
+      "module": "bitchute",
+      "website": "https://bitchute.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:07.867730+00:00",
+      "require_api_key_metadata": false,
+      "note": "bitchute / parsing error"
+    },
+    {
+      "name": "bitbucket",
+      "module": "xpath",
+      "website": "https://bitbucket.org/",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "django",
+      "checked_at": "2026-10-31T07:53:54.003479+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "boardreader",
+      "module": "boardreader",
+      "website": "https://boardreader.com",
+      "categories": [
+        "general",
+        "social media"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 9,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:08.486804+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "bpb",
+      "module": "bpb",
+      "website": "https://www.bpb.de",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:08.523732+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "btdigg",
+      "module": "btdigg",
+      "website": "https://btdig.com",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:08.684000+00:00",
+      "require_api_key_metadata": false,
+      "note": "btdigg / timeout"
+    },
+    {
+      "name": "openverse",
+      "module": "openverse",
+      "website": "https://openverse.org/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:08.857394+00:00",
+      "require_api_key_metadata": false,
+      "note": "openverse / timeout"
+    },
+    {
+      "name": "media.ccc.de",
+      "module": "ccc_media",
+      "website": "https://media.ccc.de",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 25,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:09.863740+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "cachy os packages",
+      "module": "cachy_os",
+      "website": "https://cachyos.org",
+      "categories": [
+        "packages",
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 15,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:10.177028+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "chefkoch",
+      "module": "chefkoch",
+      "website": "https://www.chefkoch.de",
+      "categories": [
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:11.278252+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "chinaso news",
+      "module": "chinaso",
+      "website": "https://www.chinaso.com/",
+      "categories": [
+        "news"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": false,
+      "note": "Upstream documentation identifies privacy-violating redirect URLs; left inactive."
+    },
+    {
+      "name": "cl0q",
+      "module": "json_engine",
+      "website": "https://cl0q.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:12.352964+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "cloudflareai",
+      "module": "cloudflareai",
+      "website": "https://ai.cloudflare.com",
+      "categories": [],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "core.ac.uk",
+      "module": "core",
+      "website": "https://core.ac.uk",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "crossref",
+      "module": "crossref",
+      "website": "https://www.crossref.org/",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:48:13.583277+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "crowdview",
+      "module": "json_engine",
+      "website": "https://crowdview.ai/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 99,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:13.870386+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "yep",
+      "module": "yep",
+      "website": "https://yep.com/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:14.238307+00:00",
+      "require_api_key_metadata": false,
+      "note": "yep / HTTP error"
+    },
+    {
+      "name": "currency",
+      "module": "currency_convert",
+      "website": "https://duckduckgo.com/",
+      "categories": [
+        "currency",
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "answer",
+      "result_count": 0,
+      "answer_count": 1,
+      "infobox_count": 0,
+      "test_query": "1 USD to EUR",
+      "checked_at": "2026-10-31T07:48:14.567358+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "deezer",
+      "module": "deezer",
+      "website": "https://deezer.com",
+      "categories": [
+        "music"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 25,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:48:14.665412+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "destatis",
+      "module": "destatis",
+      "website": "https://www.destatis.de",
+      "categories": [
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Bevölkerung",
+      "checked_at": "2026-10-31T07:53:54.159378+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "deviantart",
+      "module": "deviantart",
+      "website": "https://www.deviantart.com/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:15.598683+00:00",
+      "require_api_key_metadata": false,
+      "note": "deviantart / access denied"
+    },
+    {
+      "name": "devicons",
+      "module": "devicons",
+      "website": "https://devicon.dev/",
+      "categories": [
+        "images",
+        "icons"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 112,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:53:54.608706+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "ddg definitions",
+      "module": "duckduckgo_definitions",
+      "website": "https://duckduckgo.com/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1,
+      "answer_count": 0,
+      "infobox_count": 1,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:15.876789+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "docker hub",
+      "module": "docker_hub",
+      "website": "https://hub.docker.com",
+      "categories": [
+        "it",
+        "packages"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:16.160342+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "encyclosearch",
+      "module": "json_engine",
+      "website": "https://encyclosearch.org",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 12,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:16.557807+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "europepmc",
+      "module": "europepmc",
+      "website": "https://europepmc.org/",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:48:16.689183+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "erowid",
+      "module": "xpath",
+      "website": "https://www.erowid.org/",
+      "categories": [
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 30,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "caffeine",
+      "checked_at": "2026-10-31T07:53:54.695646+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "elasticsearch",
+      "module": "elasticsearch",
+      "website": "https://www.elastic.co",
+      "categories": [
+        "general"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": false,
+      "note": "Requires a configured Elasticsearch backend."
+    },
+    {
+      "name": "wikidata",
+      "module": "wikidata",
+      "website": "https://wikidata.org/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "answer",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 1,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:17.847366+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "dogpile",
+      "module": "dogpile",
+      "website": "https://www.dogpile.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:17.864024+00:00",
+      "require_api_key_metadata": false,
+      "note": "dogpile / access denied"
+    },
+    {
+      "name": "dogpile images",
+      "module": "dogpile",
+      "website": "https://www.dogpile.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:18.015944+00:00",
+      "require_api_key_metadata": false,
+      "note": "dogpile images / access denied"
+    },
+    {
+      "name": "dogpile videos",
+      "module": "dogpile",
+      "website": "https://www.dogpile.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:18.063404+00:00",
+      "require_api_key_metadata": false,
+      "note": "dogpile videos / access denied"
+    },
+    {
+      "name": "dogpile news",
+      "module": "dogpile",
+      "website": "https://www.dogpile.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:48:18.083699+00:00",
+      "require_api_key_metadata": false,
+      "note": "dogpile news / access denied"
+    },
+    {
+      "name": "duckduckgo",
+      "module": "duckduckgo",
+      "website": "https://lite.duckduckgo.com/lite/",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:18.107115+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "duckduckgo web",
+      "module": "duckduckgo_web",
+      "website": "https://duckduckgo.com/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:18.907974+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "duckduckgo images",
+      "module": "duckduckgo_extra",
+      "website": "https://duckduckgo.com/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 95,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:18.988784+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "duckduckgo videos",
+      "module": "duckduckgo_extra",
+      "website": "https://duckduckgo.com/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 60,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:19.160454+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "duckduckgo news",
+      "module": "duckduckgo_extra",
+      "website": "https://duckduckgo.com/",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:48:20.043839+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "duckduckgo weather",
+      "module": "duckduckgo_weather",
+      "website": "https://duckduckgo.com/",
+      "categories": [
+        "weather",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Tokyo",
+      "checked_at": "2026-10-31T07:48:20.674628+00:00",
+      "require_api_key_metadata": false,
+      "note": "duckduckgo weather / unexpected crash"
+    },
+    {
+      "name": "apple maps",
+      "module": "apple_maps",
+      "website": "https://www.apple.com/maps/",
+      "categories": [
+        "map"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Tokyo",
+      "checked_at": "2026-10-31T07:48:20.735743+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "emojipedia",
+      "module": "emojipedia",
+      "website": "https://emojipedia.org",
+      "categories": [
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 4,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:20.826447+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "tineye",
+      "module": "tineye",
+      "website": "https://tineye.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg",
+      "checked_at": "2026-10-31T07:53:55.073038+00:00",
+      "require_api_key_metadata": false,
+      "note": "tineye / HTTP error"
+    },
+    {
+      "name": "etymonline",
+      "module": "xpath",
+      "website": "https://www.etymonline.com/",
+      "categories": [
+        "dictionaries",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "computer",
+      "checked_at": "2026-10-31T07:53:55.366873+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "ebay",
+      "module": "ebay",
+      "website": "https://www.ebay.com",
+      "categories": [
+        "shopping",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:21.338122+00:00",
+      "require_api_key_metadata": false,
+      "note": "ebay / access denied"
+    },
+    {
+      "name": "1x",
+      "module": "www1x",
+      "website": "https://1x.com/",
+      "categories": [
+        "stock images",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 503,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:21.600563+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "fastbot",
+      "module": "xpath",
+      "website": "https://fastbot.de",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:21.748934+00:00",
+      "require_api_key_metadata": null,
+      "note": "fastbot / access denied"
+    },
+    {
+      "name": "fdroid",
+      "module": "fdroid",
+      "website": "https://f-droid.org/",
+      "categories": [
+        "it",
+        "apps"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:22.046340+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "findborg",
+      "module": "findborg",
+      "website": "https://www.findborg.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:22.187326+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "findborg images",
+      "module": "findborg",
+      "website": "https://www.findborg.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:22.455305+00:00",
+      "require_api_key_metadata": false,
+      "note": "findborg images / access denied"
+    },
+    {
+      "name": "findborg videos",
+      "module": "findborg",
+      "website": "https://www.findborg.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:22.672491+00:00",
+      "require_api_key_metadata": false,
+      "note": "findborg videos / access denied"
+    },
+    {
+      "name": "findborg news",
+      "module": "findborg",
+      "website": "https://www.findborg.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:48:22.931156+00:00",
+      "require_api_key_metadata": false,
+      "note": "findborg news / access denied"
+    },
+    {
+      "name": "findfiles",
+      "module": "findfiles",
+      "website": "https://findfiles.net",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:22.993469+00:00",
+      "require_api_key_metadata": false,
+      "note": "findfiles / access denied"
+    },
+    {
+      "name": "findfiles images",
+      "module": "findfiles",
+      "website": "https://findfiles.net",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:23.096959+00:00",
+      "require_api_key_metadata": false,
+      "note": "findfiles images / access denied"
+    },
+    {
+      "name": "findfiles videos",
+      "module": "findfiles",
+      "website": "https://findfiles.net",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:23.142272+00:00",
+      "require_api_key_metadata": false,
+      "note": "findfiles videos / access denied"
+    },
+    {
+      "name": "findfiles music",
+      "module": "findfiles",
+      "website": "https://findfiles.net",
+      "categories": [
+        "music"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:48:23.181999+00:00",
+      "require_api_key_metadata": false,
+      "note": "findfiles music / access denied"
+    },
+    {
+      "name": "findthatmeme",
+      "module": "findthatmeme",
+      "website": "https://findthatmeme.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 50,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:23.222792+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "fireball",
+      "module": "fireball",
+      "website": "https://fireball.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:23.304970+00:00",
+      "require_api_key_metadata": false,
+      "note": "fireball / access denied"
+    },
+    {
+      "name": "fireball news",
+      "module": "fireball",
+      "website": "https://fireball.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:48:23.461507+00:00",
+      "require_api_key_metadata": false,
+      "note": "fireball news / access denied"
+    },
+    {
+      "name": "fireball videos",
+      "module": "fireball",
+      "website": "https://fireball.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:23.488586+00:00",
+      "require_api_key_metadata": false,
+      "note": "fireball videos / access denied"
+    },
+    {
+      "name": "flaticon",
+      "module": "flaticon",
+      "website": "https://www.flaticon.com",
+      "categories": [
+        "images",
+        "icons"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:23.495137+00:00",
+      "require_api_key_metadata": false,
+      "note": "flaticon / parsing error"
+    },
+    {
+      "name": "flickr",
+      "module": "flickr_noapi",
+      "website": "https://www.flickr.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 25,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:23.548745+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "flickr_api",
+      "module": "flickr",
+      "website": "https://www.flickr.com",
+      "categories": [
+        "images"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "free software directory",
+      "module": "mediawiki",
+      "website": "https://directory.fsf.org/",
+      "categories": [
+        "it",
+        "software wikis"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:23.674221+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "freesound",
+      "module": "freesound",
+      "website": "https://freesound.org",
+      "categories": [],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "frinkiac",
+      "module": "frinkiac",
+      "website": "https://frinkiac.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 36,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:23.889124+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "fynd",
+      "module": "xpath",
+      "website": "https://fynd.bot",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:24.508643+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "fyyd",
+      "module": "fyyd",
+      "website": "https://fyyd.de",
+      "categories": [
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 9,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:24.731945+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "gabanza",
+      "module": "xpath",
+      "website": "https://www.gabanza.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:25.304350+00:00",
+      "require_api_key_metadata": null,
+      "note": "gabanza / SSL error: certificate validation has failed"
+    },
+    {
+      "name": "geizhals",
+      "module": "geizhals",
+      "website": "https://geizhals.de",
+      "categories": [
+        "shopping",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:25.661439+00:00",
+      "require_api_key_metadata": false,
+      "note": "geizhals / access denied"
+    },
+    {
+      "name": "genius",
+      "module": "genius",
+      "website": "https://genius.com/",
+      "categories": [
+        "music",
+        "lyrics"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:48:25.811907+00:00",
+      "require_api_key_metadata": false,
+      "note": "genius / access denied"
+    },
+    {
+      "name": "gentoo",
+      "module": "mediawiki",
+      "website": "https://wiki.gentoo.org/",
+      "categories": [
+        "it",
+        "software wikis"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:26.086843+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "giphy",
+      "module": "giphy",
+      "website": "https://giphy.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 15,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:26.412671+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "gitlab",
+      "module": "gitlab",
+      "website": "https://gitlab.com/",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 11,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:26.524640+00:00",
+      "require_api_key_metadata": false,
+      "note": "gitlab / unexpected crash"
+    },
+    {
+      "name": "github",
+      "module": "github",
+      "website": "https://github.com/",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 30,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:27.226027+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "github code",
+      "module": "github_code",
+      "website": "https://github.com/",
+      "categories": [
+        "code",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:27.249531+00:00",
+      "require_api_key_metadata": false,
+      "note": "github code / HTTP error; GitHub code search may require a personal access token."
+    },
+    {
+      "name": "codeberg",
+      "module": "gitea",
+      "website": "https://about.gitea.com",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:27.424855+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "gitea.com",
+      "module": "gitea",
+      "website": "https://about.gitea.com",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:27.976012+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "gmx",
+      "module": "gmx",
+      "website": "https://search.gmx.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:28.241544+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "goodreads",
+      "module": "goodreads",
+      "website": "https://www.goodreads.com",
+      "categories": [
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Dune",
+      "checked_at": "2026-10-31T07:53:55.420306+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "google",
+      "module": "google",
+      "website": "https://www.google.com",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:29.248478+00:00",
+      "require_api_key_metadata": false,
+      "note": "google / access denied"
+    },
+    {
+      "name": "google images",
+      "module": "google_images",
+      "website": "https://images.google.com",
+      "categories": [
+        "images",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:29.378721+00:00",
+      "require_api_key_metadata": false,
+      "note": "google images / access denied"
+    },
+    {
+      "name": "google news",
+      "module": "google_news",
+      "website": "https://www.google.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:48:29.559740+00:00",
+      "require_api_key_metadata": false,
+      "note": "google news / access denied"
+    },
+    {
+      "name": "google videos",
+      "module": "google_videos",
+      "website": "https://www.google.com",
+      "categories": [
+        "videos",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:29.906974+00:00",
+      "require_api_key_metadata": false,
+      "note": "google videos / access denied"
+    },
+    {
+      "name": "google cse",
+      "module": "google_cse",
+      "website": "https://www.google.com",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:30.092513+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "google cse images",
+      "module": "google_cse",
+      "website": "https://www.google.com",
+      "categories": [
+        "images",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:30.226951+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "google scholar",
+      "module": "google_scholar",
+      "website": "https://scholar.google.com",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:48:30.567458+00:00",
+      "require_api_key_metadata": false,
+      "note": "google scholar / access denied"
+    },
+    {
+      "name": "google play apps",
+      "module": "google_play",
+      "website": "https://play.google.com/",
+      "categories": [
+        "it",
+        "apps"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 30,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:30.695763+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "google play movies",
+      "module": "google_play",
+      "website": "https://play.google.com/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 22,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:30.954268+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "grokipedia",
+      "module": "grokipedia",
+      "website": "https://grokipedia.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:31.045188+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "material icons",
+      "module": "material_icons",
+      "website": "https://fonts.google.com/icons",
+      "categories": [
+        "images",
+        "icons"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 88,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:31.283982+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "habrahabr",
+      "module": "xpath",
+      "website": "https://habr.com/",
+      "categories": [
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:53:55.781143+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "hackernews",
+      "module": "hackernews",
+      "website": "https://news.ycombinator.com/",
+      "categories": [
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 30,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:31.541585+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "hex",
+      "module": "hex",
+      "website": "https://hex.pm/",
+      "categories": [
+        "it",
+        "packages"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:31.857208+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "crates.io",
+      "module": "crates",
+      "website": "https://crates.io/",
+      "categories": [
+        "it",
+        "packages",
+        "cargo"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:32.157089+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "hoogle",
+      "module": "xpath",
+      "website": "https://hoogle.haskell.org/",
+      "categories": [
+        "it",
+        "packages"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 25,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:32.170244+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "iconify",
+      "module": "iconify",
+      "website": "https://iconify.design",
+      "categories": [
+        "images",
+        "icons"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 32,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:32.330264+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "iseek",
+      "module": "iseek",
+      "website": "https://www.iseek.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:32.580641+00:00",
+      "require_api_key_metadata": false,
+      "note": "iseek / timeout"
+    },
+    {
+      "name": "il post",
+      "module": "il_post",
+      "website": "https://www.ilpost.it",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:48:32.924821+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "huggingface",
+      "module": "huggingface",
+      "website": "https://huggingface.co/",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1000,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:32.965648+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "huggingface datasets",
+      "module": "huggingface",
+      "website": "https://huggingface.co/",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1000,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:33.341394+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "huggingface spaces",
+      "module": "huggingface",
+      "website": "https://huggingface.co/",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1000,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:33.741573+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "imdb",
+      "module": "imdb",
+      "website": "https://imdb.com/",
+      "categories": [
+        "movies",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 7,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "matrix",
+      "checked_at": "2026-10-31T07:48:33.743246+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "imgur",
+      "module": "imgur",
+      "website": "https://imgur.com/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 49,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:34.221991+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "ina",
+      "module": "ina",
+      "website": "https://www.ina.fr/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 12,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:34.389541+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "ipernity",
+      "module": "ipernity",
+      "website": "https://www.ipernity.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:34.485494+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "iqiyi",
+      "module": "iqiyi",
+      "website": "https://www.iqiyi.com/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:35.071434+00:00",
+      "require_api_key_metadata": false,
+      "note": "iqiyi / unexpected crash"
+    },
+    {
+      "name": "jina",
+      "module": "jina",
+      "website": "https://jina.ai",
+      "categories": [
+        "general"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "kavunka demo",
+      "module": "xpath",
+      "website": "https://kavunka.net",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:35.874507+00:00",
+      "require_api_key_metadata": null,
+      "note": "kavunka demo / HTTP connection error"
+    },
+    {
+      "name": "keenable",
+      "module": "keenable",
+      "website": "https://keenable.ai",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:35.895270+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "kozmonavt",
+      "module": "xpath",
+      "website": "https://kozmonavt.su",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:35.993136+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "jisho",
+      "module": "jisho",
+      "website": "https://jisho.org",
+      "categories": [
+        "dictionaries",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 1,
+      "test_query": "日本語",
+      "checked_at": "2026-10-31T07:48:36.319749+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "kickass",
+      "module": "kickass",
+      "website": "https://kickasstorrents.to",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:36.672162+00:00",
+      "require_api_key_metadata": false,
+      "note": "kickass / access denied"
+    },
+    {
+      "name": "kukei",
+      "module": "xpath",
+      "website": "https://kukei.eu",
+      "categories": [
+        "general",
+        "blogs"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:37.069476+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "lemmy communities",
+      "module": "lemmy",
+      "website": "https://lemmy.ml/",
+      "categories": [
+        "social media"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:37.581843+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "lemmy users",
+      "module": "lemmy",
+      "website": "https://lemmy.ml/",
+      "categories": [
+        "social media"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:39.008680+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "lemmy posts",
+      "module": "lemmy",
+      "website": "https://lemmy.ml/",
+      "categories": [
+        "social media"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:39.285668+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "lemmy comments",
+      "module": "lemmy",
+      "website": "https://lemmy.ml/",
+      "categories": [
+        "social media"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:40.039598+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "library genesis",
+      "module": "xpath",
+      "website": "https://libgen.fun/",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:40.385357+00:00",
+      "require_api_key_metadata": null,
+      "note": "library genesis / timeout"
+    },
+    {
+      "name": "z-library",
+      "module": "zlibrary",
+      "website": "https://zlibrary-global.se",
+      "categories": [
+        "files",
+        "books"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:40.585726+00:00",
+      "require_api_key_metadata": false,
+      "note": "z-library / timeout"
+    },
+    {
+      "name": "libretranslate",
+      "module": "libretranslate",
+      "website": "https://libretranslate.com",
+      "categories": [
+        "general",
+        "translate"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "en-ja hello",
+      "checked_at": "2026-10-31T07:53:55.867982+00:00",
+      "require_api_key_metadata": false,
+      "note": "Default libretranslate.com endpoint requires an API key; a keyless compatible instance can be configured."
+    },
+    {
+      "name": "littlelayer",
+      "module": "json_engine",
+      "website": "https://littlelayer.com",
+      "categories": [
+        "general",
+        "blogs"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 6,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:40.883247+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "lingva",
+      "module": "lingva",
+      "website": "https://github.com/thedaviddelta/lingva-translate",
+      "categories": [
+        "general",
+        "translate"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "en-ja hello",
+      "checked_at": "2026-10-31T07:53:55.872410+00:00",
+      "require_api_key_metadata": false,
+      "note": "lingva / access denied"
+    },
+    {
+      "name": "lobste.rs",
+      "module": "xpath",
+      "website": "https://lobste.rs/",
+      "categories": [
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "rust",
+      "checked_at": "2026-10-31T07:53:56.038007+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "lucide",
+      "module": "lucide",
+      "website": "https://lucide.dev/",
+      "categories": [
+        "images",
+        "icons"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 18,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:42.679107+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "luxxle",
+      "module": "luxxle",
+      "website": "https://luxxle.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:42.701982+00:00",
+      "require_api_key_metadata": false,
+      "note": "luxxle / access denied"
+    },
+    {
+      "name": "luxxle images",
+      "module": "luxxle",
+      "website": "https://luxxle.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:42.767419+00:00",
+      "require_api_key_metadata": false,
+      "note": "luxxle images / access denied"
+    },
+    {
+      "name": "luxxle videos",
+      "module": "luxxle",
+      "website": "https://luxxle.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:42.833681+00:00",
+      "require_api_key_metadata": false,
+      "note": "luxxle videos / access denied"
+    },
+    {
+      "name": "luxxle news",
+      "module": "luxxle",
+      "website": "https://luxxle.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:48:42.867392+00:00",
+      "require_api_key_metadata": false,
+      "note": "luxxle news / access denied"
+    },
+    {
+      "name": "magnific",
+      "module": "magnific",
+      "website": "https://www.magnific.com",
+      "categories": [
+        "stock images",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 50,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:42.903242+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "marginalia",
+      "module": "marginalia",
+      "website": "https://marginalia.nu",
+      "categories": [
+        "general",
+        "blogs"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "mastodon users",
+      "module": "mastodon",
+      "website": "https://joinmastodon.org/",
+      "categories": [
+        "social media"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 40,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:43.251179+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "mastodon hashtags",
+      "module": "mastodon",
+      "website": "https://joinmastodon.org/",
+      "categories": [
+        "social media"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 40,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:43.579194+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "mdn",
+      "module": "json_engine",
+      "website": "https://developer.mozilla.org",
+      "categories": [
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:44.206289+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "metacpan",
+      "module": "metacpan",
+      "website": "https://metacpan.org/",
+      "categories": [
+        "it",
+        "packages"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:44.312349+00:00",
+      "require_api_key_metadata": false,
+      "note": "metacpan / HTTP error"
+    },
+    {
+      "name": "microsoft learn",
+      "module": "microsoft_learn",
+      "website": "https://learn.microsoft.com",
+      "categories": [
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:44.566311+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "mixcloud",
+      "module": "mixcloud",
+      "website": "https://www.mixcloud.com/",
+      "categories": [
+        "music"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:48:44.759787+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "mozhi",
+      "module": "mozhi",
+      "website": "https://codeberg.org/aryak/mozhi",
+      "categories": [
+        "general",
+        "translate"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "en-ja hello",
+      "checked_at": "2026-10-31T07:53:56.101412+00:00",
+      "require_api_key_metadata": false,
+      "note": "mozhi / HTTP connection error"
+    },
+    {
+      "name": "mwmbl",
+      "module": "mwmbl",
+      "website": "https://github.com/mwmbl/mwmbl",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 109,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:45.366419+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "neocities",
+      "module": "neocities",
+      "website": "https://neocities.org/",
+      "categories": [
+        "general",
+        "blogs"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 89,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:46.003345+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "niconico",
+      "module": "niconico",
+      "website": "https://www.nicovideo.jp/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "猫",
+      "checked_at": "2026-10-31T07:53:56.182615+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "npm",
+      "module": "npm",
+      "website": "https://npms.io/",
+      "categories": [
+        "it",
+        "packages"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 25,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:46.705861+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "nyaa",
+      "module": "nyaa",
+      "website": "https://nyaa.si/",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 38,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:47.381199+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "mankier",
+      "module": "json_engine",
+      "website": "https://www.mankier.com/",
+      "categories": [
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 16,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:47.838003+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "odysee",
+      "module": "odysee",
+      "website": "https://odysee.com/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:47.989375+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "ollama",
+      "module": "ollama",
+      "website": "https://ollama.com",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "llama",
+      "checked_at": "2026-10-31T07:53:56.361923+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "openairedatasets",
+      "module": "json_engine",
+      "website": "https://www.openaire.eu/",
+      "categories": [
+        "science"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:48:48.590965+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "openairepublications",
+      "module": "json_engine",
+      "website": "https://www.openaire.eu/",
+      "categories": [
+        "science"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:48:48.770669+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "openalex",
+      "module": "openalex",
+      "website": "https://openalex.org/",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:48:49.273555+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "openclipart",
+      "module": "openclipart",
+      "website": "https://openclipart.org/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 32,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:49.801368+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "openlibrary",
+      "module": "openlibrary",
+      "website": "https://openlibrary.org",
+      "categories": [
+        "general",
+        "books"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:50.429734+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "openmeteo",
+      "module": "open_meteo",
+      "website": "https://open-meteo.com",
+      "categories": [
+        "weather",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "answer",
+      "result_count": 0,
+      "answer_count": 1,
+      "infobox_count": 0,
+      "test_query": "Tokyo",
+      "checked_at": "2026-10-31T07:48:51.205214+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "openstreetmap",
+      "module": "openstreetmap",
+      "website": "https://www.openstreetmap.org/",
+      "categories": [
+        "map"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Tokyo",
+      "checked_at": "2026-10-31T07:48:51.799463+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "openrepos",
+      "module": "xpath",
+      "website": "https://openrepos.net/",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:52.865297+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "packagist",
+      "module": "json_engine",
+      "website": "https://packagist.org",
+      "categories": [
+        "it",
+        "packages"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 15,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:53.282830+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "pdbe",
+      "module": "pdbe",
+      "website": "https://www.ebi.ac.uk/pdbe",
+      "categories": [
+        "science"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 6,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:48:53.881156+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "pexels",
+      "module": "pexels",
+      "website": "https://www.pexels.com",
+      "categories": [
+        "stock images",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:54.266833+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "photon",
+      "module": "photon",
+      "website": "https://photon.komoot.io",
+      "categories": [
+        "map"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 9,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Tokyo",
+      "checked_at": "2026-10-31T07:48:55.844536+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "picjumbo",
+      "module": "picjumbo",
+      "website": "https://picjumbo.com",
+      "categories": [
+        "stock images",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:56.727111+00:00",
+      "require_api_key_metadata": false,
+      "note": "picjumbo / access denied"
+    },
+    {
+      "name": "pinterest",
+      "module": "pinterest",
+      "website": "https://www.pinterest.com/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 18,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:56.907250+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "piped",
+      "module": "piped",
+      "website": "https://github.com/TeamPiped/Piped/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:57.080961+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "piped.music",
+      "module": "piped",
+      "website": "https://github.com/TeamPiped/Piped/",
+      "categories": [
+        "music"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:53:56.467971+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "piratebay",
+      "module": "piratebay",
+      "website": "https://thepiratebay.org",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 100,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:48:57.126370+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "pixabay images",
+      "module": "pixabay",
+      "website": "https://pixabay.com",
+      "categories": [
+        "stock images",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 100,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:57.445650+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "pixabay videos",
+      "module": "pixabay",
+      "website": "https://pixabay.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 100,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:57.595752+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "pixiv",
+      "module": "pixiv",
+      "website": "https://www.pixiv.net/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 60,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:58.047544+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "podchaser",
+      "module": "podchaser",
+      "website": "https://www.podchaser.com",
+      "categories": [
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 17,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:58.081583+00:00",
+      "require_api_key_metadata": false,
+      "note": "podchaser / unexpected crash"
+    },
+    {
+      "name": "pub.dev",
+      "module": "xpath",
+      "website": "https://pub.dev/",
+      "categories": [
+        "packages",
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:48:58.125902+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "public domain image archive",
+      "module": "public_domain_image_archive",
+      "website": "https://pdimagearchive.org",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:48:58.278363+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "pubmed",
+      "module": "pubmed",
+      "website": "https://www.ncbi.nlm.nih.gov/pubmed/",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:48:58.546173+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "pypi",
+      "module": "pypi",
+      "website": "https://pypi.org",
+      "categories": [
+        "it",
+        "packages"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "requests",
+      "checked_at": "2026-10-31T07:53:56.592299+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "quark",
+      "module": "quark",
+      "website": "https://quark.sm.cn/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:48:59.429107+00:00",
+      "require_api_key_metadata": false,
+      "note": "quark / unexpected crash"
+    },
+    {
+      "name": "quark images",
+      "module": "quark",
+      "website": "https://quark.sm.cn/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:00.668726+00:00",
+      "require_api_key_metadata": false,
+      "note": "quark images / timeout"
+    },
+    {
+      "name": "qwant",
+      "module": "qwant",
+      "website": "https://www.qwant.com/",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:00.955582+00:00",
+      "require_api_key_metadata": false,
+      "note": "qwant / access denied"
+    },
+    {
+      "name": "qwant news",
+      "module": "qwant",
+      "website": "https://www.qwant.com/",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:01.160663+00:00",
+      "require_api_key_metadata": false,
+      "note": "qwant news / access denied"
+    },
+    {
+      "name": "qwant images",
+      "module": "qwant",
+      "website": "https://www.qwant.com/",
+      "categories": [
+        "images",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:01.581158+00:00",
+      "require_api_key_metadata": false,
+      "note": "qwant images / access denied"
+    },
+    {
+      "name": "qwant videos",
+      "module": "qwant",
+      "website": "https://www.qwant.com/",
+      "categories": [
+        "videos",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:02.035102+00:00",
+      "require_api_key_metadata": false,
+      "note": "qwant videos / Suspended: access denied"
+    },
+    {
+      "name": "radio browser",
+      "module": "radio_browser",
+      "website": "https://www.radio-browser.info/",
+      "categories": [
+        "music",
+        "radio"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 9,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:49:02.038842+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "rawweb",
+      "module": "json_engine",
+      "website": "https://rawweb.org",
+      "categories": [
+        "general",
+        "blogs"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:02.193491+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "reuters",
+      "module": "reuters",
+      "website": "https://www.reuters.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:02.317738+00:00",
+      "require_api_key_metadata": false,
+      "note": "reuters / HTTP error"
+    },
+    {
+      "name": "rottentomatoes",
+      "module": "rottentomatoes",
+      "website": "https://www.rottentomatoes.com/",
+      "categories": [
+        "movies",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 12,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "matrix",
+      "checked_at": "2026-10-31T07:49:02.515494+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "searchmysite",
+      "module": "xpath",
+      "website": "https://searchmysite.net",
+      "categories": [
+        "general",
+        "blogs"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:03.041193+00:00",
+      "require_api_key_metadata": null,
+      "note": "searchmysite / access denied"
+    },
+    {
+      "name": "searchrockit",
+      "module": "searchrockit",
+      "website": "https://searchrockit.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:53:56.761909+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "searchrockit images",
+      "module": "searchrockit",
+      "website": "https://searchrockit.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:03.195377+00:00",
+      "require_api_key_metadata": false,
+      "note": "searchrockit images / timeout"
+    },
+    {
+      "name": "searchrockit news",
+      "module": "searchrockit",
+      "website": "https://searchrockit.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:04.895206+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "selfhst icons",
+      "module": "selfhst",
+      "website": "https://selfh.st/icons/",
+      "categories": [
+        "images",
+        "icons"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:06.079763+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "sepiasearch",
+      "module": "sepiasearch",
+      "website": "https://sepiasearch.org",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:06.358456+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "shopify stock",
+      "module": "shopify_stock",
+      "website": "https://www.shopify.com/stock-photos",
+      "categories": [
+        "stock images",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 30,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:08.673787+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "sogou",
+      "module": "sogou",
+      "website": "https://www.sogou.com/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 9,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:09.156623+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "sogou images",
+      "module": "sogou_images",
+      "website": "https://pic.sogou.com/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "风景",
+      "checked_at": "2026-10-31T07:53:56.795253+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "sogou videos",
+      "module": "sogou_videos",
+      "website": "https://v.sogou.com/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 2,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:09.839420+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "sogou wechat",
+      "module": "sogou_wechat",
+      "website": "https://weixin.sogou.com/",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 9,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:10.926109+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "soundcloud",
+      "module": "soundcloud",
+      "website": "https://soundcloud.com",
+      "categories": [
+        "music"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:49:11.080812+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "stackoverflow",
+      "module": "stackexchange",
+      "website": "https://stackexchange.com",
+      "categories": [
+        "it",
+        "q&a"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:11.200080+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "stocksnap",
+      "module": "stocksnap",
+      "website": "https://stocksnap.io",
+      "categories": [
+        "stock images",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 40,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:11.404022+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "askubuntu",
+      "module": "stackexchange",
+      "website": "https://stackexchange.com",
+      "categories": [
+        "it",
+        "q&a"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:11.573285+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "superuser",
+      "module": "stackexchange",
+      "website": "https://stackexchange.com",
+      "categories": [
+        "it",
+        "q&a"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:12.060480+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "discuss.python",
+      "module": "discourse",
+      "website": "https://discourse.org/",
+      "categories": [
+        "it",
+        "q&a"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 50,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:12.111103+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "caddy.community",
+      "module": "discourse",
+      "website": "https://discourse.org/",
+      "categories": [
+        "it",
+        "q&a"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 50,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:12.233137+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "pi-hole.community",
+      "module": "discourse",
+      "website": "https://discourse.org/",
+      "categories": [
+        "it",
+        "q&a"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 50,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:12.270316+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "privacywall",
+      "module": "privacywall",
+      "website": "https://privacywall.org",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:13.088284+00:00",
+      "require_api_key_metadata": false,
+      "note": "privacywall / access denied"
+    },
+    {
+      "name": "privacywall images",
+      "module": "privacywall",
+      "website": "https://privacywall.org",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:13.230661+00:00",
+      "require_api_key_metadata": false,
+      "note": "privacywall images / access denied"
+    },
+    {
+      "name": "privacywall videos",
+      "module": "privacywall",
+      "website": "https://privacywall.org",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:13.264108+00:00",
+      "require_api_key_metadata": false,
+      "note": "privacywall videos / access denied"
+    },
+    {
+      "name": "seekninja",
+      "module": "seekninja",
+      "website": "https://seek.ninja",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:13.292099+00:00",
+      "require_api_key_metadata": false,
+      "note": "seekninja / timeout"
+    },
+    {
+      "name": "semantic scholar",
+      "module": "semantic_scholar",
+      "website": "https://www.semanticscholar.org/",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:49:13.348202+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "springer nature",
+      "module": "springer",
+      "website": "https://www.springernature.com/",
+      "categories": [
+        "science",
+        "scientific publications"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "startpage",
+      "module": "startpage",
+      "website": "https://startpage.com",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:13.363991+00:00",
+      "require_api_key_metadata": false,
+      "note": "startpage / CAPTCHA"
+    },
+    {
+      "name": "startpage news",
+      "module": "startpage",
+      "website": "https://startpage.com",
+      "categories": [
+        "news",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:13.418115+00:00",
+      "require_api_key_metadata": false,
+      "note": "startpage news / CAPTCHA"
+    },
+    {
+      "name": "startpage images",
+      "module": "startpage",
+      "website": "https://startpage.com",
+      "categories": [
+        "images",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:13.791627+00:00",
+      "require_api_key_metadata": false,
+      "note": "startpage images / CAPTCHA"
+    },
+    {
+      "name": "steam",
+      "module": "steam",
+      "website": "https://store.steampowered.com/",
+      "categories": [
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 8,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:13.900861+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "tokyotoshokan",
+      "module": "tokyotoshokan",
+      "website": "https://www.tokyotosho.info/",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:49:14.106294+00:00",
+      "require_api_key_metadata": false,
+      "note": "tokyotoshokan / access denied"
+    },
+    {
+      "name": "solidtorrents",
+      "module": "solidtorrents",
+      "website": "https://www.solidtorrents.to/",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:49:14.174726+00:00",
+      "require_api_key_metadata": false,
+      "note": "solidtorrents / parsing error"
+    },
+    {
+      "name": "tagesschau",
+      "module": "tagesschau",
+      "website": "https://tagesschau.de",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:14.263775+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "tiger",
+      "module": "tiger",
+      "website": "https://tiger.ch",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:53:57.260551+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "tiger news",
+      "module": "tiger",
+      "website": "https://tiger.ch",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 15,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:15.309901+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "tmdb",
+      "module": "xpath",
+      "website": "https://www.themoviedb.org/",
+      "categories": [
+        "movies",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "matrix",
+      "checked_at": "2026-10-31T07:49:17.062878+00:00",
+      "require_api_key_metadata": null,
+      "note": "tmdb / unexpected crash"
+    },
+    {
+      "name": "tonline",
+      "module": "tonline",
+      "website": "",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Berlin",
+      "checked_at": "2026-10-31T07:53:57.474428+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "tonline images",
+      "module": "tonline",
+      "website": "",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 21,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:17.456881+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "tonline videos",
+      "module": "tonline",
+      "website": "",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Berlin",
+      "checked_at": "2026-10-31T07:53:57.672248+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "tonline news",
+      "module": "tonline",
+      "website": "",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Berlin",
+      "checked_at": "2026-10-31T07:53:58.511178+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "torch",
+      "module": "xpath",
+      "website": "http://xmh57jrknzkhv6y3ls3ubitzfqnkrwxhopf5aygthi7d6rplyvk3noyd.onion/",
+      "categories": [
+        "onions"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": null,
+      "note": "Tor proxy is not configured."
+    },
+    {
+      "name": "Torznab EZTV",
+      "module": "torznab",
+      "website": "",
+      "categories": [
+        "files"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": false,
+      "note": "Requires a configured Torznab indexer and API key."
+    },
+    {
+      "name": "tusksearch",
+      "module": "tusksearch",
+      "website": "https://tusksearch.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:18.574265+00:00",
+      "require_api_key_metadata": false,
+      "note": "tusksearch / access denied"
+    },
+    {
+      "name": "tusksearch images",
+      "module": "tusksearch",
+      "website": "https://tusksearch.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:18.789875+00:00",
+      "require_api_key_metadata": false,
+      "note": "tusksearch images / access denied"
+    },
+    {
+      "name": "tusksearch videos",
+      "module": "tusksearch",
+      "website": "https://tusksearch.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:19.186699+00:00",
+      "require_api_key_metadata": false,
+      "note": "tusksearch videos / access denied"
+    },
+    {
+      "name": "tusksearch news",
+      "module": "tusksearch",
+      "website": "https://tusksearch.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:19.220957+00:00",
+      "require_api_key_metadata": false,
+      "note": "tusksearch news / access denied"
+    },
+    {
+      "name": "unsplash",
+      "module": "unsplash",
+      "website": "https://unsplash.com",
+      "categories": [
+        "stock images",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:19.323377+00:00",
+      "require_api_key_metadata": false,
+      "note": "unsplash / parsing error"
+    },
+    {
+      "name": "unobtanium",
+      "module": "xpath",
+      "website": "https://unobtanium.rocks",
+      "categories": [
+        "general",
+        "blogs"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:53:58.597981+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "yandex",
+      "module": "yandex",
+      "website": "https://yandex.com/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:19.575669+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "yandex images",
+      "module": "yandex",
+      "website": "https://yandex.com/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 30,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:19.674842+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "yandex api",
+      "module": "yandex_api",
+      "website": "https://yandex.cloud/en/services/search-api",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "yandex music",
+      "module": "yandex_music",
+      "website": "https://music.yandex.ru",
+      "categories": [
+        "music"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:49:20.936335+00:00",
+      "require_api_key_metadata": false,
+      "note": "yandex music / parsing error"
+    },
+    {
+      "name": "yahoo",
+      "module": "yahoo",
+      "website": "https://search.yahoo.com/",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 7,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:21.236250+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "yahoo news",
+      "module": "yahoo_news",
+      "website": "https://news.yahoo.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:21.297128+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "youtube",
+      "module": "youtube_noapi",
+      "website": "https://www.youtube.com/",
+      "categories": [
+        "videos",
+        "music"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 19,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:49:21.861339+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "youtube_api",
+      "module": "youtube_api",
+      "website": "https://www.youtube.com/",
+      "categories": [
+        "videos",
+        "music"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": false,
+      "note": "Requires a YouTube Data API key; the keyless youtube engine is available."
+    },
+    {
+      "name": "dailymotion",
+      "module": "dailymotion",
+      "website": "https://www.dailymotion.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:22.258160+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "vimeo",
+      "module": "vimeo",
+      "website": "https://vimeo.com/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:22.556918+00:00",
+      "require_api_key_metadata": false,
+      "note": "vimeo / timeout"
+    },
+    {
+      "name": "wiby",
+      "module": "json_engine",
+      "website": "https://wiby.me/",
+      "categories": [
+        "general",
+        "blogs"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 12,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:22.752334+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "wikibooks",
+      "module": "mediawiki",
+      "website": "https://www.wikibooks.org/",
+      "categories": [
+        "general",
+        "wikimedia"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:23.030913+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikinews",
+      "module": "mediawiki",
+      "website": "https://www.wikinews.org/",
+      "categories": [
+        "news",
+        "wikimedia"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:23.520211+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikiquote",
+      "module": "mediawiki",
+      "website": "https://www.wikiquote.org/",
+      "categories": [
+        "general",
+        "wikimedia"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:23.583565+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikisource",
+      "module": "mediawiki",
+      "website": "https://www.wikisource.org/",
+      "categories": [
+        "general",
+        "wikimedia"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:23.825802+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikispecies",
+      "module": "mediawiki",
+      "website": "https://species.wikimedia.org/",
+      "categories": [
+        "general",
+        "science",
+        "wikimedia"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "quantum",
+      "checked_at": "2026-10-31T07:49:24.241765+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wiktionary",
+      "module": "mediawiki",
+      "website": "https://www.wiktionary.org/",
+      "categories": [
+        "dictionaries",
+        "wikimedia",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "hello",
+      "checked_at": "2026-10-31T07:49:24.425190+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikiversity",
+      "module": "mediawiki",
+      "website": "https://www.wikiversity.org/",
+      "categories": [
+        "general",
+        "wikimedia"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:24.677480+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikivoyage",
+      "module": "mediawiki",
+      "website": "https://www.wikivoyage.org/",
+      "categories": [
+        "general",
+        "wikimedia"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:24.928841+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikicommons.images",
+      "module": "wikicommons",
+      "website": "https://commons.wikimedia.org/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:25.051888+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikicommons.videos",
+      "module": "wikicommons",
+      "website": "https://commons.wikimedia.org/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:25.443085+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikicommons.audio",
+      "module": "wikicommons",
+      "website": "https://commons.wikimedia.org/",
+      "categories": [
+        "music"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "jazz",
+      "checked_at": "2026-10-31T07:49:25.725752+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikicommons.files",
+      "module": "wikicommons",
+      "website": "https://commons.wikimedia.org/",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:49:26.497782+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wolframalpha",
+      "module": "wolframalpha_noapi",
+      "website": "https://www.wolframalpha.com/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "2+2",
+      "checked_at": "2026-10-31T07:49:26.515092+00:00",
+      "require_api_key_metadata": false,
+      "note": "wolframalpha / timeout"
+    },
+    {
+      "name": "wolframalpha_api",
+      "module": "wolframalpha_api",
+      "website": "https://www.wolframalpha.com",
+      "categories": [
+        "general"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": false,
+      "note": "Requires an API app ID."
+    },
+    {
+      "name": "dictzone",
+      "module": "dictzone",
+      "website": "https://dictzone.com/",
+      "categories": [
+        "general",
+        "translate"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "en-de hello",
+      "checked_at": "2026-10-31T07:53:58.789480+00:00",
+      "require_api_key_metadata": false,
+      "note": "dictzone / access denied"
+    },
+    {
+      "name": "mymemory translated",
+      "module": "translated",
+      "website": "https://mymemory.translated.net/",
+      "categories": [
+        "general",
+        "translate"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "answer",
+      "result_count": 0,
+      "answer_count": 1,
+      "infobox_count": 0,
+      "test_query": "en-ja hello",
+      "checked_at": "2026-10-31T07:53:58.946722+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "1337x",
+      "module": "1337x",
+      "website": "https://1337x.to/",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:49:26.738953+00:00",
+      "require_api_key_metadata": false,
+      "note": "1337x / access denied"
+    },
+    {
+      "name": "duden",
+      "module": "duden",
+      "website": "https://www.duden.de",
+      "categories": [
+        "dictionaries",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 12,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Haus",
+      "checked_at": "2026-10-31T07:53:59.341529+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "seznam",
+      "module": "seznam",
+      "website": "https://www.seznam.cz/",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:27.700370+00:00",
+      "require_api_key_metadata": false,
+      "note": "seznam / timeout"
+    },
+    {
+      "name": "deepl",
+      "module": "deepl",
+      "website": "https://deepl.com",
+      "categories": [
+        "general",
+        "translate"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "mojeek",
+      "module": "mojeek",
+      "website": "https://mojeek.com",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": false,
+      "note": "Built-in implementation solves an expensive proof-of-work CAPTCHA; left inactive."
+    },
+    {
+      "name": "mojeek images",
+      "module": "mojeek",
+      "website": "https://mojeek.com",
+      "categories": [
+        "images",
+        "web"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": false,
+      "note": "Built-in implementation solves an expensive proof-of-work CAPTCHA; left inactive."
+    },
+    {
+      "name": "mojeek news",
+      "module": "mojeek",
+      "website": "https://mojeek.com",
+      "categories": [
+        "news",
+        "web"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": false,
+      "note": "Built-in implementation solves an expensive proof-of-work CAPTCHA; left inactive."
+    },
+    {
+      "name": "moviepilot",
+      "module": "moviepilot",
+      "website": "https://www.moviepilot.de",
+      "categories": [
+        "movies",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "matrix",
+      "checked_at": "2026-10-31T07:49:28.526521+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "national vulnerability database",
+      "module": "nvd",
+      "website": "https://nvd.nist.gov",
+      "categories": [
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 3,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "CVE-2024-3094",
+      "checked_at": "2026-10-31T07:49:28.933182+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "naver",
+      "module": "naver",
+      "website": "https://search.naver.com",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 6,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:29.491687+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "naver images",
+      "module": "naver",
+      "website": "https://search.naver.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 35,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:29.984524+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "naver news",
+      "module": "naver",
+      "website": "https://search.naver.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:30.562754+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "naver videos",
+      "module": "naver",
+      "website": "https://search.naver.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "자연",
+      "checked_at": "2026-10-31T07:53:59.528037+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "neosearch",
+      "module": "neosearch",
+      "website": "https://neosearch.org",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 15,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:30.699995+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "rubygems",
+      "module": "xpath",
+      "website": "https://rubygems.org/",
+      "categories": [
+        "it",
+        "packages"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "rails",
+      "checked_at": "2026-10-31T07:54:00.672973+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "peertube",
+      "module": "peertube",
+      "website": "https://joinpeertube.org",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:31.004827+00:00",
+      "require_api_key_metadata": false,
+      "note": "peertube / HTTP error"
+    },
+    {
+      "name": "mediathekviewweb",
+      "module": "mediathekviewweb",
+      "website": "https://mediathekviewweb.de/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:31.343840+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "yacy",
+      "module": "yacy",
+      "website": "https://yacy.net/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:31.542749+00:00",
+      "require_api_key_metadata": false,
+      "note": "yacy / timeout"
+    },
+    {
+      "name": "yacy images",
+      "module": "yacy",
+      "website": "https://yacy.net/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:31.558668+00:00",
+      "require_api_key_metadata": false,
+      "note": "yacy images / timeout"
+    },
+    {
+      "name": "rumble",
+      "module": "rumble",
+      "website": "https://rumble.com/",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:32.609095+00:00",
+      "require_api_key_metadata": false,
+      "note": "rumble / access denied"
+    },
+    {
+      "name": "reloado",
+      "module": "xpath",
+      "website": "https://reloado.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 57,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:32.730650+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "repology",
+      "module": "repology",
+      "website": "https://repology.org",
+      "categories": [
+        "packages",
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 21,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:33.557243+00:00",
+      "require_api_key_metadata": false,
+      "note": "repology / unexpected crash"
+    },
+    {
+      "name": "resulthunter",
+      "module": "resulthunter",
+      "website": "https://resulthunter.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:35.754657+00:00",
+      "require_api_key_metadata": false,
+      "note": "resulthunter / unexpected crash"
+    },
+    {
+      "name": "resulthunter images",
+      "module": "resulthunter",
+      "website": "https://resulthunter.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:36.544145+00:00",
+      "require_api_key_metadata": false,
+      "note": "resulthunter images / unexpected crash"
+    },
+    {
+      "name": "searchch",
+      "module": "xpath",
+      "website": "https://search.ch/web",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:36.634000+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "searchzee",
+      "module": "searchzee",
+      "website": "https://searchzee.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:36.766422+00:00",
+      "require_api_key_metadata": false,
+      "note": "searchzee / too many requests"
+    },
+    {
+      "name": "searchzee news",
+      "module": "searchzee",
+      "website": "https://searchzee.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:37.205199+00:00",
+      "require_api_key_metadata": false,
+      "note": "searchzee news / too many requests"
+    },
+    {
+      "name": "startpagina",
+      "module": "startpagina",
+      "website": "https://startpagina.nl",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:37.236467+00:00",
+      "require_api_key_metadata": false,
+      "note": "startpagina / parsing error"
+    },
+    {
+      "name": "startpagina images",
+      "module": "startpagina",
+      "website": "https://startpagina.nl",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:37.554820+00:00",
+      "require_api_key_metadata": false,
+      "note": "startpagina images / parsing error"
+    },
+    {
+      "name": "startpagina videos",
+      "module": "startpagina",
+      "website": "https://startpagina.nl",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:39.547677+00:00",
+      "require_api_key_metadata": false,
+      "note": "startpagina videos / parsing error"
+    },
+    {
+      "name": "startpagina news",
+      "module": "startpagina",
+      "website": "https://startpagina.nl",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:39.562799+00:00",
+      "require_api_key_metadata": false,
+      "note": "startpagina news / parsing error"
+    },
+    {
+      "name": "swisscows",
+      "module": "swisscows",
+      "website": "https://swisscows.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 16,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:41.504875+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "swisscows images",
+      "module": "swisscows",
+      "website": "https://swisscows.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:41.840140+00:00",
+      "require_api_key_metadata": false,
+      "note": "swisscows images / HTTP error"
+    },
+    {
+      "name": "swisscows videos",
+      "module": "swisscows",
+      "website": "https://swisscows.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:43.034244+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "swisscows news",
+      "module": "swisscows_news",
+      "website": "https://swisscows.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:43.425414+00:00",
+      "require_api_key_metadata": false,
+      "note": "swisscows news / HTTP error"
+    },
+    {
+      "name": "wordnik",
+      "module": "wordnik",
+      "website": "https://www.wordnik.com",
+      "categories": [
+        "dictionaries",
+        "define",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "answer",
+      "result_count": 0,
+      "answer_count": 5,
+      "infobox_count": 0,
+      "test_query": "hello",
+      "checked_at": "2026-10-31T07:49:43.664176+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "woxikon.de synonyme",
+      "module": "xpath",
+      "website": "https://www.woxikon.de/",
+      "categories": [
+        "dictionaries",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Haus",
+      "checked_at": "2026-10-31T07:54:00.783412+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "tootfinder",
+      "module": "tootfinder",
+      "website": "https://www.tootfinder.ch",
+      "categories": [
+        "social media"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 23,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:44.383020+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "uxwing",
+      "module": "uxwing",
+      "website": "https://uxwing.com",
+      "categories": [
+        "images",
+        "icons"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 66,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:44.544866+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "voidlinux",
+      "module": "voidlinux",
+      "website": "https://voidlinux.org/packages/",
+      "categories": [
+        "packages",
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 1437,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:44.982940+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "vuhuv",
+      "module": "vuhuv",
+      "website": "https://vuhuv.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:54:00.918219+00:00",
+      "require_api_key_metadata": false,
+      "note": "vuhuv / timeout"
+    },
+    {
+      "name": "vuhuv images",
+      "module": "vuhuv",
+      "website": "https://vuhuv.com",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:54:01.595751+00:00",
+      "require_api_key_metadata": false,
+      "note": "vuhuv images / timeout"
+    },
+    {
+      "name": "vuhuv videos",
+      "module": "vuhuv",
+      "website": "https://vuhuv.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:54:01.602098+00:00",
+      "require_api_key_metadata": false,
+      "note": "vuhuv videos / timeout"
+    },
+    {
+      "name": "wallhaven",
+      "module": "wallhaven",
+      "website": "https://wallhaven.cc/",
+      "categories": [
+        "images"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 24,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:46.724363+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "wikimini",
+      "module": "xpath",
+      "website": "https://wikimini.org/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:47.188237+00:00",
+      "require_api_key_metadata": null,
+      "note": "wikimini / too many requests"
+    },
+    {
+      "name": "wttr.in",
+      "module": "wttr",
+      "website": "https://wttr.in",
+      "categories": [
+        "weather",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Tokyo",
+      "checked_at": "2026-10-31T07:49:47.325768+00:00",
+      "require_api_key_metadata": false,
+      "note": "wttr.in / parsing error"
+    },
+    {
+      "name": "xonaly",
+      "module": "xpath",
+      "website": "https://xonaly.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 8,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:47.327430+00:00",
+      "require_api_key_metadata": null,
+      "note": ""
+    },
+    {
+      "name": "xprivo",
+      "module": "xprivo",
+      "website": "https://www.xprivo.com",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:47.664763+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "xprivo news",
+      "module": "xprivo",
+      "website": "https://www.xprivo.com",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 20,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:47.979822+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "xprivo videos",
+      "module": "xprivo",
+      "website": "https://www.xprivo.com",
+      "categories": [
+        "videos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 10,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:49.046230+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "zapmeta",
+      "module": "xpath",
+      "website": "https://www.zapmeta.com/",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:50.423982+00:00",
+      "require_api_key_metadata": null,
+      "note": "zapmeta / access denied"
+    },
+    {
+      "name": "braveapi",
+      "module": "braveapi",
+      "website": "https://api.search.brave.com/",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "brave",
+      "module": "brave",
+      "website": "https://search.brave.com/",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 26,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:50.564600+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "brave.images",
+      "module": "brave",
+      "website": "https://search.brave.com/",
+      "categories": [
+        "images",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 200,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:50.763498+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "brave.videos",
+      "module": "brave",
+      "website": "https://search.brave.com/",
+      "categories": [
+        "videos",
+        "web"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 50,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "nature",
+      "checked_at": "2026-10-31T07:49:51.067035+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "brave.news",
+      "module": "brave",
+      "website": "https://search.brave.com/",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 29,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:51.134631+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "exaapi",
+      "module": "exaapi",
+      "website": "https://exa.ai",
+      "categories": [
+        "general",
+        "web"
+      ],
+      "registered": false,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "not_configured",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "",
+      "checked_at": "",
+      "require_api_key_metadata": true,
+      "note": "Requires API credentials."
+    },
+    {
+      "name": "lib.rs",
+      "module": "lib_rs",
+      "website": "https://lib.rs",
+      "categories": [
+        "it",
+        "packages"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:52.054621+00:00",
+      "require_api_key_metadata": false,
+      "note": "lib.rs / access denied"
+    },
+    {
+      "name": "sourcehut",
+      "module": "sourcehut",
+      "website": "https://sourcehut.org",
+      "categories": [
+        "it",
+        "repos"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 15,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:52.079460+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "bt4g",
+      "module": "bt4g",
+      "website": "https://bt4gprx.com",
+      "categories": [
+        "files"
+      ],
+      "registered": true,
+      "default_enabled_before": true,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 15,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:49:52.312871+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "pkg.go.dev",
+      "module": "pkg_go_dev",
+      "website": "https://pkg.go.dev/",
+      "categories": [
+        "packages",
+        "it"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 50,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:52.458231+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "senscritique",
+      "module": "senscritique",
+      "website": "https://www.senscritique.com/",
+      "categories": [
+        "movies",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 16,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "matrix",
+      "checked_at": "2026-10-31T07:49:52.492621+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "minecraft wiki",
+      "module": "mediawiki",
+      "website": "https://minecraft.wiki/",
+      "categories": [
+        "software wikis",
+        "other"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 5,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "python",
+      "checked_at": "2026-10-31T07:49:52.757109+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "sina",
+      "module": "json_engine",
+      "website": "https://search.sina.com.cn",
+      "categories": [
+        "news"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "upstream_error",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "technology",
+      "checked_at": "2026-10-31T07:49:53.120814+00:00",
+      "require_api_key_metadata": null,
+      "note": "sina / unexpected crash"
+    },
+    {
+      "name": "metacrawler",
+      "module": "s1search",
+      "website": "https://s1search.co",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:54:03.204166+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "zoo search",
+      "module": "s1search",
+      "website": "https://s1search.co",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": false,
+      "status": "empty",
+      "result_count": 0,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "linux",
+      "checked_at": "2026-10-31T07:54:03.637105+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    },
+    {
+      "name": "s1search",
+      "module": "s1search_rampjs",
+      "website": "https://s1search.co",
+      "categories": [
+        "general"
+      ],
+      "registered": true,
+      "default_enabled_before": false,
+      "default_enabled": true,
+      "status": "results",
+      "result_count": 4,
+      "answer_count": 0,
+      "infobox_count": 0,
+      "test_query": "Python",
+      "checked_at": "2026-10-31T07:49:54.219848+00:00",
+      "require_api_key_metadata": false,
+      "note": ""
+    }
+  ]
+}

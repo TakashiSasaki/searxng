@@ -1,0 +1,4 @@
+**
+!Dockerfile
+!native_cache/
+!native_cache/**

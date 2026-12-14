@@ -1,0 +1,16 @@
+[
+  {
+    "src": "https://searxng.moukaeritai.work/icons/icon-512.png?v=aeaecb3378cf",
+    "mimeType": "image/png",
+    "sizes": [
+      "512x512"
+    ]
+  },
+  {
+    "src": "https://searxng.moukaeritai.work/favicon.svg?v=aeaecb3378cf",
+    "mimeType": "image/svg+xml",
+    "sizes": [
+      "any"
+    ]
+  }
+]

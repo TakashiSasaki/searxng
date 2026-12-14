@@ -1,0 +1,15 @@
+[Unit]
+Description=SearXNG MCP Streamable HTTP server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/data/searxng-mcp/main
+Environment=SEARXNG_URL=http://127.0.0.1:8081
+ExecStart=/data/searxng-mcp/main/run.sh --transport streamable-http --host 127.0.0.1 --port 8781
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
