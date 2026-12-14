@@ -21,7 +21,11 @@ from urllib.parse import quote_plus, urljoin
 from searx.utils import html_to_text, extract_text, eval_xpath
 from searx.result_types import EngineResults
 from searx.enginelib import EngineCache
-from searx.exceptions import SearxEngineAPIException
+from searx.exceptions import (
+    SearxEngineAPIException,
+    SearxEngineAccessDeniedException,
+    SearxEngineTooManyRequestsException,
+)
 from searx.network import get
 
 if t.TYPE_CHECKING:
@@ -86,6 +90,12 @@ def _fetch_first_page_link(
         default_headers=False,
     )
 
+    if resp.status_code in (202, 429):
+        logger.warning("vqd: got HTTP %s from duckduckgo.com", resp.status_code)
+        raise SearxEngineTooManyRequestsException(f"DuckDuckGo Web returned HTTP {resp.status_code}")
+    if resp.status_code == 403:
+        logger.warning("vqd: got HTTP 403 from duckduckgo.com")
+        raise SearxEngineAccessDeniedException("DuckDuckGo Web returned HTTP 403")
     if resp.status_code != 200:
         logger.error("vqd: got HTTP %s from duckduckgo.com", resp.status_code)
 
@@ -175,12 +185,29 @@ def request(query: str, params: "OnlineParams") -> None:
 def response(resp: "SXNG_Response"):
     res = EngineResults()
 
+    if resp.status_code in (202, 429):
+        raise SearxEngineTooManyRequestsException(f"DuckDuckGo Web returned HTTP {resp.status_code}")
+    if resp.status_code == 403:
+        raise SearxEngineAccessDeniedException("DuckDuckGo Web returned HTTP 403")
+
+    body = (resp.text or "").strip()
+    if not body:
+        return res
+
     # check if ddg returns a challenge
     # e.g. 'site:github.com searxng'
-    if "let jsa =" in (resp.text or ""):
+    if "let jsa =" in body:
         resp = _solve_jsa(resp)
+        body = (resp.text or "").strip()
+        if not body:
+            return res
 
-    payload = resp.json()
+    try:
+        payload = resp.json()
+    except ValueError as exc:
+        if "<html" in body.lower() or "anomaly" in body.lower():
+            raise SearxEngineAccessDeniedException("DuckDuckGo Web returned non-JSON HTML response") from exc
+        raise SearxEngineAPIException("DuckDuckGo Web returned invalid JSON") from exc
     if isinstance(payload, dict) and "results" not in payload:
         raise DuckDuckGoMissingResults("DuckDuckGo Web JSON response lacked the results field")
     results = payload["results"]
