@@ -297,8 +297,6 @@ class SearchResult(BaseModel):
     url: str
     content: str
     engine: str
-    retrieved_at: str | None = None
-    cache_status: str | None = None
 
 
 class SearchEngine(BaseModel):
@@ -773,21 +771,20 @@ async def searxng_search(
     backend_codes = payload.get("_engine_error_codes")
     ddg_code = backend_codes.get(DUCKDUCKGO_WEB) if isinstance(backend_codes, dict) else None
     failed_engine_names = sorted({name for name, _ in issues})
-    engine_error_codes = (
-        {DUCKDUCKGO_WEB: ddg_code}
-        if DUCKDUCKGO_WEB in failed_engine_names and ddg_code in ("QUERY_TOO_LONG", "MISSING_RESULTS")
-        else {}
-    )
+    diagnostic_codes = {
+        "access denied": "UPSTREAM_ACCESS_DENIED",
+        "query not supported": "UPSTREAM_QUERY_UNSUPPORTED",
+        "server api error": "UPSTREAM_API_ERROR",
+    }
+    engine_error_codes: dict[str, str] = {}
+    for name, reason in issues:
+        normalized = reason.strip().casefold().removeprefix("suspended: ")
+        engine_error_codes[name] = diagnostic_codes.get(normalized) or engine_failure_code([[name, reason]])
+    if DUCKDUCKGO_WEB in failed_engine_names and ddg_code in ("QUERY_TOO_LONG", "MISSING_RESULTS"):
+        engine_error_codes[DUCKDUCKGO_WEB] = ddg_code
     if trace is not None:
         trace.failed_engines = failed_engine_names
-        diagnostic_codes = {
-            "access denied": "UPSTREAM_ACCESS_DENIED",
-            "query not supported": "UPSTREAM_QUERY_UNSUPPORTED",
-            "server api error": "UPSTREAM_API_ERROR",
-        }
-        for name, reason in issues:
-            normalized = reason.strip().casefold().removeprefix("suspended: ")
-            trace.engine_failure_reasons[name] = diagnostic_codes.get(normalized) or engine_failure_code([[name, reason]])
+        trace.engine_failure_reasons = dict(engine_error_codes)
         if engine_error_codes:
             trace.engine_error_codes = engine_error_codes
     if not organic_only:
@@ -830,8 +827,6 @@ async def searxng_search(
                     url=result_url,
                     content=plain_text(row.get("content")),
                     engine=engine,
-                    retrieved_at=retrieved_at if isinstance(retrieved_at, str) else None,
-                    cache_status=cache_status if isinstance(cache_status, str) else None,
                 )
             )
     duckduckgo_failures = []

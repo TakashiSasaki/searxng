@@ -50,7 +50,8 @@ class SearchUsabilityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(info.returned_results,1)
         self.assertTrue(info.shortfall)
         self.assertEqual(info.unresponsive_engines,[["bing","timeout"]])
-        self.assertEqual(response.result[0].retrieved_at,info.retrieved_at)
+        self.assertEqual(info.engine_error_codes, {"bing": "UPSTREAM_TIMEOUT"})
+        self.assertFalse(hasattr(response.result[0], "retrieved_at"))
         self.assertTrue(any("force_refresh" in warning for warning in info.warnings))
 
     async def test_category_translation_shortcuts_and_catalog_failure_preserve_fallback(self):

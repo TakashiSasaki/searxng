@@ -118,10 +118,11 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
                 "_cache": {"status": "REFRESH", "fetched_at": "2026-10-31T09:00:00+00:00"},
             })
         with self.backend(handler):
-            results = (await server.searxng_search("MCP", force_refresh=True)).result
+            resp = await server.searxng_search("MCP", force_refresh=True)
         self.assertEqual(seen[-1].headers["cache-control"], "no-cache")
-        self.assertEqual(results[0].cache_status, "REFRESH")
-        self.assertEqual(results[0].retrieved_at, "2026-10-31T09:00:00+00:00")
+        self.assertEqual(resp.search_info.cache_status, "REFRESH")
+        self.assertEqual(resp.search_info.retrieved_at, "2026-10-31T09:00:00+00:00")
+        self.assertFalse(hasattr(resp.result[0], "cache_status"))
 
     async def test_custom_parameters_and_base_path(self):
         seen = []
