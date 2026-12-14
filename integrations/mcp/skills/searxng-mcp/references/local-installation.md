@@ -5,10 +5,10 @@ Recheck live state before relying on these observations.
 
 | Item | Location / observed value |
 | --- | --- |
-| Development | `/data/searxng-mcp/main`, branch `main` |
-| Shared Git | `/data/searxng-mcp/.bare` |
-| Placement rules | `/data/AGENTS.md`, `/data/searxng-mcp/AGENTS.md` |
-| Launcher | `/data/searxng-mcp/main/run.sh` |
+| Development | `/data/searxng/codex/local-enhancements/integrations/mcp`, branch `codex/local-enhancements` |
+| Shared Git | `/data/searxng/.bare` |
+| Placement rules | `/data/AGENTS.md`, `/data/searxng/AGENTS.md` |
+| Launcher | `/data/searxng/codex/local-enhancements/integrations/mcp/run.sh` |
 | Dependencies | `requirements.txt`, local `.venv/` |
 | Backend | `http://127.0.0.1:8081` |
 | Optional HTTP MCP | `http://127.0.0.1:8781/mcp` |
@@ -24,10 +24,11 @@ needed, without printing credentials. Other `agy`, `hermes` and `opencode`
 profiles serve different services. The old Documents path is a compatibility
 symlink. All future work belongs in the canonical `/data` worktree.
 
-The private GitHub repository is `https://github.com/TakashiSasaki/searxng-mcp`,
-using remote `github` and fetch scope `refs/heads/main`. Keep repository
-visibility private unless the user requests a change. The versioned skill is
-`skills/searxng-mcp/` in that repository; synchronize it with the installed copy.
+The public fork repository is `https://github.com/TakashiSasaki/searxng`
+(superseding the archived `TakashiSasaki/searxng-mcp` repository),
+using remote `github` and fetch scope `refs/heads/master` and `refs/heads/codex/*`.
+The versioned skill is `integrations/mcp/skills/searxng-mcp/` in that repository;
+synchronize it with the installed copy.
 Ordinary local maintenance does not itself authorize a push. Preserve ignored
 secrets/logs and use placeholders in examples.
 
@@ -139,7 +140,7 @@ enable maintenance merely to simplify this verification.
 Added and verified on 2026-11-03:
 
 - Homepage: `https://searxng.moukaeritai.work/`, sourced from
-  `/data/searxng-mcp/main/web/index.html`.
+  `integrations/mcp/web/index.html` (deployed under `~/.local/share/mcp-deploy/releases/`).
 - `GET /api/cache-stats` is registered on the existing **SearXNG Flask backend**
   by `native_cache/cached_app.py`; aggregation lives in
   `native_cache/cache_stats.py`. Caddy proxies this public path to

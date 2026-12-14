@@ -6,7 +6,7 @@ description: Inspect SearXNG cache usage and homepage statistics, or maintain th
 # SearXNG MCP
 
 The versioned copy of this skill is in
-`/data/searxng-mcp/main/skills/searxng-mcp/`. Keep it synchronized with the
+`/data/searxng/codex/local-enhancements/integrations/mcp/skills/searxng-mcp/`. Keep it synchronized with the
 installed copy when editing this deployment's skill.
 
 Read [local-installation.md](references/local-installation.md) for source/runtime
