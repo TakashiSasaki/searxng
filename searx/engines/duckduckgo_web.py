@@ -21,11 +21,20 @@ from urllib.parse import quote_plus, urljoin
 from searx.utils import html_to_text, extract_text, eval_xpath
 from searx.result_types import EngineResults
 from searx.enginelib import EngineCache
+from searx.exceptions import SearxEngineAPIException
 from searx.network import get
 
 if t.TYPE_CHECKING:
     from searx.extended_types import SXNG_Response
     from searx.search.processors import OnlineParams
+
+class DuckDuckGoQueryTooLong(SearxEngineAPIException):
+    """DuckDuckGo rejected the length of the parsed search query."""
+
+
+class DuckDuckGoMissingResults(SearxEngineAPIException):
+    """The upstream JSON object lacked the results field."""
+
 
 about = {
     "website": "https://duckduckgo.com/",
@@ -74,6 +83,7 @@ def _fetch_first_page_link(
         url=f"{base_url}/?q={quote_plus(query)}&t=h_&ia=web",
         headers=headers,
         impersonate=impersonate,
+        default_headers=False,
     )
 
     if resp.status_code != 200:
@@ -83,8 +93,7 @@ def _fetch_first_page_link(
     first_page_link = extract_text(eval_xpath(dom, "//link[@id='deep_preload_link']/@href"))
 
     if not first_page_link:
-        logger.error("vqd: failed to load first page JS url from ddg response (return empty string)")
-        return ""
+        raise SearxEngineAPIException("DuckDuckGo search page lacked the results URL")
 
     logger.debug("got link to first page from duckduckgo.com request: '%s'", first_page_link)
     CACHE.set(cache_key, first_page_link, expire=7200)
@@ -136,8 +145,7 @@ def request(query: str, params: "OnlineParams") -> None:
 
     if len(query) >= 500:
         # DDG does not accept queries with more than 499 chars
-        params["url"] = None
-        return
+        raise DuckDuckGoQueryTooLong("DuckDuckGo Web accepts at most 499 query characters")
 
     params["impersonate"] = impersonate
 
@@ -172,7 +180,10 @@ def response(resp: "SXNG_Response"):
     if "let jsa =" in (resp.text or ""):
         resp = _solve_jsa(resp)
 
-    results = resp.json()["results"]
+    payload = resp.json()
+    if isinstance(payload, dict) and "results" not in payload:
+        raise DuckDuckGoMissingResults("DuckDuckGo Web JSON response lacked the results field")
+    results = payload["results"]
     for result in results:
         if "u" not in result:
             continue
