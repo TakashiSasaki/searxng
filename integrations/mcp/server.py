@@ -335,6 +335,37 @@ JAPANESE_WEB_ENGINES = ("bing", "brave", DUCKDUCKGO_WEB, "yahoo")
 DUCKDUCKGO_HTML_BANG = re.compile(r"(?:^|\s)!(?:ddg|duckduckgo)(?=\s|$)", re.IGNORECASE)
 CATEGORY_BANG = re.compile(r"(?:^|\s)!(?:general|web)(?=\s|$)", re.IGNORECASE)
 
+_COOLDOWN_BASE_SECONDS = 60.0
+_COOLDOWN_MAX_SECONDS = 300.0
+_COOLDOWN_CODES = frozenset({"UPSTREAM_RATE_LIMITED", "UPSTREAM_CAPTCHA"})
+_ENGINE_COOLDOWNS: dict[str, tuple[float, int]] = {}
+
+
+def _record_engine_cooldown(engine_name: str, now: float | None = None) -> float:
+    ts = monotonic() if now is None else now
+    prev_until, prev_count = _ENGINE_COOLDOWNS.get(engine_name, (0.0, 0))
+    count = (prev_count + 1) if prev_until > 0 else 1
+    duration = min(_COOLDOWN_MAX_SECONDS, _COOLDOWN_BASE_SECONDS * (2 ** (count - 1)))
+    until = ts + duration
+    _ENGINE_COOLDOWNS[engine_name] = (until, count)
+    return duration
+
+
+def _clear_engine_cooldown(engine_name: str) -> None:
+    _ENGINE_COOLDOWNS.pop(engine_name, None)
+
+
+def _active_cooldown_engines(now: float | None = None) -> set[str]:
+    ts = monotonic() if now is None else now
+    expired = [name for name, (until, _) in _ENGINE_COOLDOWNS.items() if until <= ts]
+    for name in expired:
+        _ENGINE_COOLDOWNS.pop(name, None)
+    return set(_ENGINE_COOLDOWNS.keys())
+
+
+def _reset_engine_cooldowns() -> None:
+    _ENGINE_COOLDOWNS.clear()
+
 
 def unsupported_duckduckgo_engine() -> SearchBackendError:
     return SearchBackendError(
@@ -737,12 +768,48 @@ async def searxng_search(
             except (ToolError, TimeoutError):
                 warnings.append("Engine discovery unavailable; using category defaults.")
             if selected_engines:
+                cooling = _active_cooldown_engines()
+                healthy = [name for name in selected_engines if name not in cooling]
+                if healthy and len(healthy) < len(selected_engines):
+                    skipped = [name for name in selected_engines if name in cooling]
+                    selected_engines = healthy
+                    warnings.append(
+                        "Skipped rate-limited/captcha engines on cooldown: " + ", ".join(skipped) + "."
+                    )
                 params["engines"] = ",".join(selected_engines)
                 selection_mode = "japanese_web_profile"
             else:
                 warnings.append("Japanese web profile unavailable; using category defaults.")
         if not selected_engines:
-            params["categories"] = ",".join(selected_categories)
+            cooling = _active_cooldown_engines()
+            if cooling and not re.search(r"(?:^|\s)!\S+", query):
+                ec = getattr(mcp, "engine_catalog", None)
+                catalog = (
+                    ec.engines
+                    if ec is not None and ec.engines and monotonic() < ec.expires_at
+                    else []
+                )
+                if catalog:
+                    cat_set = set(selected_categories)
+                    healthy_cat = [
+                        engine.name
+                        for engine in catalog
+                        if engine.enabled_by_default
+                        and engine.name != DUCKDUCKGO_HTML
+                        and engine.name not in cooling
+                        and cat_set.intersection(engine.categories)
+                    ]
+                    if healthy_cat:
+                        selected_engines = healthy_cat
+                        params["engines"] = ",".join(selected_engines)
+                        selection_mode = "healthy_fallback"
+                        warnings.append(
+                            "Prioritized healthy engines; cooling down: "
+                            + ", ".join(sorted(cooling))
+                            + "."
+                        )
+            if not selected_engines:
+                params["categories"] = ",".join(selected_categories)
     # SearXNG category shortcuts can override an explicit engine selection.
     if not selected_engines or CATEGORY_BANG.search(query):
         params["mcp_exclude_duckduckgo_html"] = "1"
@@ -782,6 +849,9 @@ async def searxng_search(
         engine_error_codes[name] = diagnostic_codes.get(normalized) or engine_failure_code([[name, reason]])
     if DUCKDUCKGO_WEB in failed_engine_names and ddg_code in ("QUERY_TOO_LONG", "MISSING_RESULTS"):
         engine_error_codes[DUCKDUCKGO_WEB] = ddg_code
+    for name, code in engine_error_codes.items():
+        if code in _COOLDOWN_CODES:
+            _record_engine_cooldown(name)
     if trace is not None:
         trace.failed_engines = failed_engine_names
         trace.engine_failure_reasons = dict(engine_error_codes)
@@ -829,6 +899,9 @@ async def searxng_search(
                     engine=engine,
                 )
             )
+    for name in observed_engines:
+        if name not in engine_error_codes:
+            _clear_engine_cooldown(name)
     duckduckgo_failures = []
     if selection_mode == "explicit" and selected_engines == [DUCKDUCKGO_WEB]:
         duckduckgo_failures = [issue for issue in failures if issue[0] == DUCKDUCKGO_WEB]
