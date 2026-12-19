@@ -17,7 +17,7 @@
     "PYTHONUNBUFFERED=1"
   ],
   "stdio_profile": "searxng",
-  "stdio_pattern": "(?m)^      command: \"[^\"]*/searxng/run\\.sh\"$",
+  "stdio_pattern": "(?m)^      command: \"[^\"]*/run\\.sh\"$",
   "stdio_entry": "      command: \"@APP@/integrations/mcp/run.sh\"",
   "health": "http://127.0.0.1:8781/healthz",
   "required_state": []

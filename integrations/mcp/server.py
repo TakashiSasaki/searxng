@@ -124,6 +124,9 @@ class SearchTrace:
     failed_engines: list[str] = field(default_factory=list)
     engine_failure_reasons: dict[str, str] = field(default_factory=dict)
     engine_error_codes: dict[str, str] = field(default_factory=dict)
+    cooldown_skipped_engines: list[str] = field(default_factory=list)
+    cooldown_probe_engines: list[str] = field(default_factory=list)
+    cooldown_applied_seconds: dict[str, float] = field(default_factory=dict)
     diagnostics_missing: bool = False
 
 
@@ -262,6 +265,9 @@ class SearXNGMCP(FastMCP):
                 "failed_engines": trace.failed_engines[:30],
                 "engine_failure_reasons": trace.engine_failure_reasons,
                 "engine_error_codes": trace.engine_error_codes,
+                "cooldown_skipped_engines": trace.cooldown_skipped_engines,
+                "cooldown_probe_engines": trace.cooldown_probe_engines,
+                "cooldown_applied_seconds": trace.cooldown_applied_seconds,
             }))
 
 
@@ -336,18 +342,36 @@ DUCKDUCKGO_HTML_BANG = re.compile(r"(?:^|\s)!(?:ddg|duckduckgo)(?=\s|$)", re.IGN
 CATEGORY_BANG = re.compile(r"(?:^|\s)!(?:general|web)(?=\s|$)", re.IGNORECASE)
 
 _COOLDOWN_BASE_SECONDS = 60.0
-_COOLDOWN_MAX_SECONDS = 300.0
+_COOLDOWN_MAX_SECONDS = 900.0
+_COOLDOWN_STREAK_RESET_SECONDS = 6 * 60 * 60.0
 _COOLDOWN_CODES = frozenset({"UPSTREAM_RATE_LIMITED", "UPSTREAM_CAPTCHA"})
-_ENGINE_COOLDOWNS: dict[str, tuple[float, int]] = {}
+
+
+@dataclass
+class EngineCooldownState:
+    until: float
+    failures: int
+    last_failure: float
+
+
+_ENGINE_COOLDOWNS: dict[str, EngineCooldownState] = {}
+_ENGINE_RECOVERY_PROBES: set[str] = set()
 
 
 def _record_engine_cooldown(engine_name: str, now: float | None = None) -> float:
     ts = monotonic() if now is None else now
-    prev_until, prev_count = _ENGINE_COOLDOWNS.get(engine_name, (0.0, 0))
-    count = (prev_count + 1) if prev_until > 0 else 1
-    duration = min(_COOLDOWN_MAX_SECONDS, _COOLDOWN_BASE_SECONDS * (2 ** (count - 1)))
-    until = ts + duration
-    _ENGINE_COOLDOWNS[engine_name] = (until, count)
+    previous = _ENGINE_COOLDOWNS.get(engine_name)
+    if previous is not None:
+        age = ts - previous.last_failure
+        failures = previous.failures + 1 if 0 <= age <= _COOLDOWN_STREAK_RESET_SECONDS else 1
+    else:
+        failures = 1
+    duration = min(_COOLDOWN_MAX_SECONDS, _COOLDOWN_BASE_SECONDS * (2 ** (failures - 1)))
+    _ENGINE_COOLDOWNS[engine_name] = EngineCooldownState(
+        until=ts + duration,
+        failures=failures,
+        last_failure=ts,
+    )
     return duration
 
 
@@ -357,14 +381,49 @@ def _clear_engine_cooldown(engine_name: str) -> None:
 
 def _active_cooldown_engines(now: float | None = None) -> set[str]:
     ts = monotonic() if now is None else now
-    expired = [name for name, (until, _) in _ENGINE_COOLDOWNS.items() if until <= ts]
-    for name in expired:
+    expired_streaks = [
+        name for name, state in _ENGINE_COOLDOWNS.items()
+        if state.until <= ts and ts - state.last_failure > _COOLDOWN_STREAK_RESET_SECONDS
+    ]
+    for name in expired_streaks:
         _ENGINE_COOLDOWNS.pop(name, None)
-    return set(_ENGINE_COOLDOWNS.keys())
+    return {name for name, state in _ENGINE_COOLDOWNS.items() if state.until > ts}
+
+
+def _claim_engine_recovery_probes(
+    engine_names: list[str], now: float | None = None,
+) -> tuple[list[str], list[str], list[str]]:
+    ts = monotonic() if now is None else now
+    allowed: list[str] = []
+    claimed: list[str] = []
+    skipped: list[str] = []
+    for name in engine_names:
+        if name in _ENGINE_RECOVERY_PROBES:
+            skipped.append(name)
+            continue
+        state = _ENGINE_COOLDOWNS.get(name)
+        if state is not None:
+            age = ts - state.last_failure
+            if state.until > ts:
+                skipped.append(name)
+                continue
+            if age < 0 or age > _COOLDOWN_STREAK_RESET_SECONDS:
+                _ENGINE_COOLDOWNS.pop(name, None)
+            else:
+                _ENGINE_RECOVERY_PROBES.add(name)
+                claimed.append(name)
+        allowed.append(name)
+    return allowed, claimed, skipped
+
+
+def _release_engine_recovery_probes(engine_names: list[str]) -> None:
+    for name in engine_names:
+        _ENGINE_RECOVERY_PROBES.discard(name)
 
 
 def _reset_engine_cooldowns() -> None:
     _ENGINE_COOLDOWNS.clear()
+    _ENGINE_RECOVERY_PROBES.clear()
 
 
 def unsupported_duckduckgo_engine() -> SearchBackendError:
@@ -742,6 +801,9 @@ async def searxng_search(
     selected_engines = []
     selection_mode = "category_defaults"
     warnings = []
+    recovery_probe_claims: list[str] = []
+    cooldown_skipped_engines: list[str] = []
+    cooldown_probe_engines: list[str] = []
     if engines is not None:
         selection_mode = "explicit"
         selected_engines = list(dict.fromkeys(engine.strip() for engine in engines))
@@ -768,16 +830,38 @@ async def searxng_search(
             except (ToolError, TimeoutError):
                 warnings.append("Engine discovery unavailable; using category defaults.")
             if selected_engines:
+                profile_engines = selected_engines
                 cooling = _active_cooldown_engines()
-                healthy = [name for name in selected_engines if name not in cooling]
-                if healthy and len(healthy) < len(selected_engines):
-                    skipped = [name for name in selected_engines if name in cooling]
-                    selected_engines = healthy
-                    warnings.append(
-                        "Skipped rate-limited/captcha engines on cooldown: " + ", ".join(skipped) + "."
-                    )
-                params["engines"] = ",".join(selected_engines)
-                selection_mode = "japanese_web_profile"
+                cooling_skipped = [name for name in profile_engines if name in cooling]
+                cooldown_skipped_engines.extend(cooling_skipped)
+                healthy = [name for name in profile_engines if name not in cooling]
+                if healthy:
+                    healthy, claims, probe_skipped = _claim_engine_recovery_probes(healthy)
+                    recovery_probe_claims.extend(claims)
+                    cooldown_probe_engines.extend(claims)
+                    cooldown_skipped_engines.extend(probe_skipped)
+                    if cooling_skipped:
+                        warnings.append(
+                            "Skipped rate-limited/captcha engines on cooldown: "
+                            + ", ".join(cooling_skipped) + "."
+                        )
+                    if probe_skipped:
+                        warnings.append(
+                            "Skipped engines with recovery probes already in flight: "
+                            + ", ".join(probe_skipped) + "."
+                        )
+                    if healthy:
+                        selected_engines = healthy
+                        params["engines"] = ",".join(selected_engines)
+                        selection_mode = "japanese_web_profile"
+                    else:
+                        selected_engines = []
+                        warnings.append(
+                            "All Japanese web-profile engines are cooling down or being recovery-probed."
+                        )
+                else:
+                    selected_engines = []
+                    warnings.append("Japanese web-profile engines are cooling down; using category fallback.")
             else:
                 warnings.append("Japanese web profile unavailable; using category defaults.")
         if not selected_engines:
@@ -791,23 +875,35 @@ async def searxng_search(
                 )
                 if catalog:
                     cat_set = set(selected_categories)
-                    healthy_cat = [
+                    category_engines = [
                         engine.name
                         for engine in catalog
                         if engine.enabled_by_default
                         and engine.name != DUCKDUCKGO_HTML
-                        and engine.name not in cooling
                         and cat_set.intersection(engine.categories)
                     ]
+                    category_cooling = [name for name in category_engines if name in cooling]
+                    cooldown_skipped_engines.extend(category_cooling)
+                    healthy_cat = [name for name in category_engines if name not in cooling]
                     if healthy_cat:
-                        selected_engines = healthy_cat
-                        params["engines"] = ",".join(selected_engines)
-                        selection_mode = "healthy_fallback"
-                        warnings.append(
-                            "Prioritized healthy engines; cooling down: "
-                            + ", ".join(sorted(cooling))
-                            + "."
-                        )
+                        healthy_cat, claims, probe_skipped = _claim_engine_recovery_probes(healthy_cat)
+                        recovery_probe_claims.extend(claims)
+                        cooldown_probe_engines.extend(claims)
+                        cooldown_skipped_engines.extend(probe_skipped)
+                        if healthy_cat:
+                            selected_engines = healthy_cat
+                            params["engines"] = ",".join(selected_engines)
+                            selection_mode = "healthy_fallback"
+                            warnings.append(
+                                "Prioritized healthy engines; cooling down: "
+                                + ", ".join(sorted(category_cooling))
+                                + "."
+                            )
+                        if probe_skipped:
+                            warnings.append(
+                                "Skipped engines with recovery probes already in flight: "
+                                + ", ".join(probe_skipped) + "."
+                            )
             if not selected_engines:
                 params["categories"] = ",".join(selected_categories)
     # SearXNG category shortcuts can override an explicit engine selection.
@@ -818,7 +914,12 @@ async def searxng_search(
     trace = SEARCH_TRACE.get()
     if trace is not None:
         trace.selected_engines = selected_engines
-    payload = await request_json("/search", params, force_refresh=force_refresh)
+        trace.cooldown_skipped_engines = sorted(set(cooldown_skipped_engines))
+        trace.cooldown_probe_engines = sorted(set(cooldown_probe_engines))
+    try:
+        payload = await request_json("/search", params, force_refresh=force_refresh)
+    finally:
+        _release_engine_recovery_probes(recovery_probe_claims)
     cache_metadata = payload.get("_cache")
     cache_metadata = cache_metadata if isinstance(cache_metadata, dict) else {}
     retrieved_at = cache_metadata.get("fetched_at")
@@ -851,7 +952,9 @@ async def searxng_search(
         engine_error_codes[DUCKDUCKGO_WEB] = ddg_code
     for name, code in engine_error_codes.items():
         if code in _COOLDOWN_CODES:
-            _record_engine_cooldown(name)
+            duration = _record_engine_cooldown(name)
+            if trace is not None:
+                trace.cooldown_applied_seconds[name] = duration
     if trace is not None:
         trace.failed_engines = failed_engine_names
         trace.engine_failure_reasons = dict(engine_error_codes)

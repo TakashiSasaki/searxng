@@ -25,8 +25,10 @@ class NativeMCPDeployRecipeTests(unittest.TestCase):
         ])
 
         pattern = re.compile(recipe["stdio_pattern"])
-        current_entry = '      command: "/home/ubuntu/.local/share/mcp-deploy/releases/old/searxng/run.sh"'
-        self.assertRegex(current_entry, pattern)
+        legacy_entry = '      command: "/home/ubuntu/.local/share/mcp-deploy/releases/old/searxng/run.sh"'
+        active_entry = '      command: "/home/ubuntu/.local/share/service-rootfs/releases/searxng-mcp-http/current/app/integrations/mcp/run.sh"'
+        self.assertRegex(legacy_entry, pattern)
+        self.assertRegex(active_entry, pattern)
         self.assertEqual(recipe["stdio_entry"], '      command: "@APP@/integrations/mcp/run.sh"')
         self.assertTrue((REPO_ROOT / recipe["build"]).is_file())
 
