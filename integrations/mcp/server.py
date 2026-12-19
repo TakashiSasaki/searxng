@@ -38,6 +38,8 @@ DEFAULT_TIMEOUT = 30.0
 ENGINE_CATALOG_TTL = 10.0
 SEARCH_ERROR_META = "searxng.moukaeritai.work/error"
 SEARCH_PROBE_META = "searxng.moukaeritai.work/probe"
+WEBMUX_CORRELATION_META = "webmux.moukaeritai.work/correlation_id"
+CORRELATION_ID_PATTERN = re.compile(r"^[0-9a-f]{32}$")
 LOG = logging.getLogger(__name__)
 ACCESS_LOG = logging.getLogger("searxng_mcp.search_access")
 DUCKDUCKGO_HTML = "duckduckgo"
@@ -48,6 +50,17 @@ DUCKDUCKGO_GUIDANCE = (
 )
 INPUT_ERROR_CODES = {"ENGINE_UNAVAILABLE", "ENGINE_UNSUPPORTED", "INVALID_ARGUMENTS", "QUERY_TOO_LONG"}
 LOGGED_MCP_METHODS = {"initialize", "tools/list", "tools/call"}
+
+
+def safe_webmux_correlation_id(meta: object) -> str | None:
+    if isinstance(meta, dict):
+        values = meta
+    else:
+        values = getattr(meta, "model_extra", None)
+    if not isinstance(values, dict):
+        return None
+    value = values.get(WEBMUX_CORRELATION_META)
+    return value if isinstance(value, str) and CORRELATION_ID_PATTERN.fullmatch(value) else None
 
 
 @dataclass(frozen=True)
@@ -103,10 +116,15 @@ class MCPRequestLog(ObjectReceiveStream[SessionMessage | Exception]):
                 trace = mcp_request_trace(message.metadata.request_context)
                 if message.metadata.request_context is None:
                     message.metadata.request_context = trace
-                ACCESS_LOG.info(json.dumps({
+                entry = {
                     "event": "mcp_request", "request_id": trace.request_id,
                     "ingress": trace.ingress, "method": method,
-                }))
+                }
+                params = getattr(message.message.root, "params", None)
+                correlation_id = safe_webmux_correlation_id(getattr(params, "meta", None))
+                if correlation_id is not None:
+                    entry["correlation_id"] = correlation_id
+                ACCESS_LOG.info(json.dumps(entry))
         return message
 
     async def aclose(self):
@@ -116,6 +134,7 @@ class MCPRequestLog(ObjectReceiveStream[SessionMessage | Exception]):
 @dataclass
 class SearchTrace:
     request_id: str = field(default_factory=lambda: uuid4().hex)
+    correlation_id: str | None = None
     backend_status: int | None = None
     cache_status: str | None = None
     returned_results: int = 0
@@ -198,8 +217,9 @@ class SearXNGMCP(FastMCP):
         probe = context is not None and context.meta is not None and (
             (context.meta.model_extra or {}).get(SEARCH_PROBE_META) is True
         )
+        correlation_id = safe_webmux_correlation_id(context.meta if context is not None else None)
         protocol = mcp_request_trace(context.request if context is not None else None)
-        trace = SearchTrace(request_id=protocol.request_id)
+        trace = SearchTrace(request_id=protocol.request_id, correlation_id=correlation_id)
         token = SEARCH_TRACE.set(trace)
         started = monotonic()
         outcome = "internal_error"
@@ -253,7 +273,8 @@ class SearXNGMCP(FastMCP):
                 "request_id": trace.request_id,
                 "transport": "stdio" if protocol.ingress == "stdio" else "http",
                 "ingress": protocol.ingress,
-                "traffic": "probe" if probe else "unlabeled",
+                "traffic": "probe" if probe else "correlated" if trace.correlation_id else "unlabeled",
+                "correlation_id": trace.correlation_id,
                 "outcome": outcome,
                 "error_code": code,
                 "duration_ms": round((monotonic() - started) * 1_000, 1),

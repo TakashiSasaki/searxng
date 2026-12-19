@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from uuid import uuid4
 from datetime import timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,6 +28,7 @@ ENGINES = [
 ROWS = [{"title": f"Fixture {i}", "url": f"https://example.org/{i}", "content": "検索結果", "engine": "fixture"} for i in range(10)]
 ERROR_META = "searxng.moukaeritai.work/error"
 PROBE_META = "searxng.moukaeritai.work/probe"
+WEBMUX_CORRELATION_META = "webmux.moukaeritai.work/correlation_id"
 ENGINE_ERRORS = {
     "timeout": "UPSTREAM_TIMEOUT",
     "Suspended: too many requests": "UPSTREAM_RATE_LIMITED",
@@ -45,6 +47,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         protocol_headers = {}
         raw_calls = []
         request_ids = set()
+        correlation_requests = {}
 
         class Handler(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
@@ -231,8 +234,13 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(invalid.isError)
                 self.assertEqual(invalid.meta[ERROR_META]["code"], "INVALID_ARGUMENTS")
                 request_ids.add(invalid.meta[ERROR_META]["request_id"])
-                recovery = await session.call_tool("searxng_search", {"query": "after-error"})
+                correlation_id = uuid4().hex
+                recovery = await session.call_tool(
+                    "searxng_search", {"query": "after-error"},
+                    meta={WEBMUX_CORRELATION_META: correlation_id},
+                )
                 self.assertFalse(recovery.isError)
+                correlation_requests[recovery.structuredContent["search_info"]["request_id"]] = correlation_id
                 return success_id, success.structuredContent, {t.name: (t.inputSchema, t.outputSchema) for t in tools.tools}
 
             params = StdioServerParameters(command=sys.executable, args=[str(SERVER), "--transport", "stdio"], env=env)
@@ -324,7 +332,11 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
                                 for event in completed if event["outcome"] == "partial"))
             self.assertEqual([e["outcome"] for e in completed if e["error_code"] == "QUERY_TOO_LONG"], ["input_error", "input_error"])
             self.assertEqual([e["outcome"] for e in completed if e["error_code"] == "INVALID_ARGUMENTS"], ["input_error", "input_error"])
-            self.assertEqual(sum(e["traffic"] == "unlabeled" for e in completed), 42)
+            self.assertEqual(sum(e["traffic"] == "unlabeled" for e in completed), 40)
+            self.assertEqual(sum(e["traffic"] == "correlated" for e in completed), 2)
+            for request_id, correlation_id in correlation_requests.items():
+                self.assertEqual(by_id[request_id].get("correlation_id"), correlation_id)
+                self.assertEqual(by_id[request_id]["traffic"], "correlated")
             self.assertNotIn("contract-private", logs)
             self.assertNotIn("検索結果", logs)
         finally:
