@@ -1,0 +1,24 @@
+{
+  "name": "searxng-mcp-http",
+  "unit": "searxng-mcp-http.service",
+  "build": "integrations/mcp/deploy/native-mcp/build.sh",
+  "working_directory": "@APP@/integrations/mcp",
+  "command": [
+    "@APP@/integrations/mcp/run.sh",
+    "--transport",
+    "streamable-http",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8781"
+  ],
+  "environment": [
+    "SEARXNG_URL=http://127.0.0.1:8081",
+    "PYTHONUNBUFFERED=1"
+  ],
+  "stdio_profile": "searxng",
+  "stdio_pattern": "(?m)^      command: \"[^\"]*/searxng/run\\.sh\"$",
+  "stdio_entry": "      command: \"@APP@/integrations/mcp/run.sh\"",
+  "health": "http://127.0.0.1:8781/healthz",
+  "required_state": []
+}
