@@ -62,6 +62,52 @@ class SearchMetadataTests(unittest.TestCase):
                             self.assertEqual(default["_cache"]["status"], "MISS")
 
                     self.verify_duckduckgo_missing_first_page_link(client)
+                    self.verify_loopback_proxy_headers(client)
+                    self.verify_duckduckgo_rate_limit_suspension(client)
+
+    def verify_loopback_proxy_headers(self, client):
+        with self.assertNoLogs("searx.botdetection", level="ERROR"):
+            cfg_resp = client.get("/config", environ_base={"REMOTE_ADDR": "127.0.0.1"})
+        self.assertEqual(cfg_resp.status_code, 200)
+
+    def verify_duckduckgo_rate_limit_suspension(self, client):
+        import searx.network
+        from searx.engines import engines
+        from searx.extended_types import SXNG_Response
+        from searx.search.processors import PROCESSORS
+
+        def status_response(url, status_code, html=b""):
+            reply = SXNG_Response()
+            reply.url = url
+            reply.status_code = status_code
+            reply.content = html
+            return reply
+
+        params = {"q": "rate limit check", "engines": "duckduckgo web", "format": "json", "language": "all"}
+        engine = engines["duckduckgo web"]
+        processor = PROCESSORS["duckduckgo web"]
+        html = b'<link id="deep_preload_link" href="https://links.duckduckgo.com/d.js?q=fixture">'
+        try:
+            processor.suspended_status.resume()
+            with (
+                patch.object(engine, "get", side_effect=lambda url, **_: status_response(url, 202)),
+                patch.object(searx.network, "get") as followup,
+            ):
+                rate_limited = client.get("/search", query_string=params).get_json()
+                self.assertEqual(rate_limited["unresponsive_engines"], [["duckduckgo web", "too many requests"]])
+                self.assertTrue(processor.suspended_status.is_suspended)
+                followup.assert_not_called()
+
+            processor.suspended_status.resume()
+            with (
+                patch.object(engine, "get", side_effect=lambda url, **_: status_response(url, 200, html)),
+                patch.object(searx.network, "get", side_effect=lambda url, **_: status_response(url, 429)),
+            ):
+                rate_limited_api = client.get("/search", query_string=params).get_json()
+                self.assertEqual(rate_limited_api["unresponsive_engines"], [["duckduckgo web", "too many requests"]])
+                self.assertTrue(processor.suspended_status.is_suspended)
+        finally:
+            processor.suspended_status.resume()
 
     def verify_duckduckgo_missing_first_page_link(self, client):
         import searx.network

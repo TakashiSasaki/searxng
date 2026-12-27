@@ -23,6 +23,25 @@ from searx import webapp  # noqa: E402
 from searx.engines import engines  # noqa: E402
 
 app = webapp.app
+_LOOPBACK_ADDRS = frozenset({"127.0.0.1", "::1", "::ffff:127.0.0.1"})
+
+
+def _ensure_loopback_proxy_headers(wsgi_app):
+    def wrapper(environ, start_response):
+        if (
+            not environ.get("HTTP_X_FORWARDED_FOR")
+            and not environ.get("HTTP_X_REAL_IP")
+            and environ.get("REMOTE_ADDR") in _LOOPBACK_ADDRS
+        ):
+            addr = environ["REMOTE_ADDR"]
+            environ = dict(environ)
+            environ["HTTP_X_REAL_IP"] = "127.0.0.1" if addr == "::ffff:127.0.0.1" else addr
+        return wsgi_app(environ, start_response)
+
+    return wrapper
+
+
+app.wsgi_app = _ensure_loopback_proxy_headers(app.wsgi_app)
 _get_json_response = webutils.get_json_response
 _get_search_query_from_webapp = webapp.get_search_query_from_webapp
 # The SearXNG engine loader uses the source filename as the module name.

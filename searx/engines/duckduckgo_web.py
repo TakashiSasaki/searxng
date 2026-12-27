@@ -92,7 +92,7 @@ def _fetch_first_page_link(
 
     if resp.status_code in (202, 429):
         logger.warning("vqd: got HTTP %s from duckduckgo.com", resp.status_code)
-        raise SearxEngineTooManyRequestsException(f"DuckDuckGo Web returned HTTP {resp.status_code}")
+        raise SearxEngineTooManyRequestsException(message=f"DuckDuckGo Web returned HTTP {resp.status_code}")
     if resp.status_code == 403:
         logger.warning("vqd: got HTTP 403 from duckduckgo.com")
         raise SearxEngineAccessDeniedException("DuckDuckGo Web returned HTTP 403")
@@ -186,7 +186,7 @@ def response(resp: "SXNG_Response"):
     res = EngineResults()
 
     if resp.status_code in (202, 429):
-        raise SearxEngineTooManyRequestsException(f"DuckDuckGo Web returned HTTP {resp.status_code}")
+        raise SearxEngineTooManyRequestsException(message=f"DuckDuckGo Web returned HTTP {resp.status_code}")
     if resp.status_code == 403:
         raise SearxEngineAccessDeniedException("DuckDuckGo Web returned HTTP 403")
 
