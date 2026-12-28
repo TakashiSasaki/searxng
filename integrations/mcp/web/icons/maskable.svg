@@ -1,16 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="searxng-mcp-title searxng-mcp-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256" role="img" aria-labelledby="searxng-title searxng-desc">
 <!-- Copyright (c) 2026 佐々木隆志 (Takashi Sasaki) <takashi316@gmail.com> (https://x.com/TakashiSasaki) -->
-<title id="searxng-mcp-title">SearXNG MCP</title>
-<desc id="searxng-mcp-desc">複数の検索先が集まる、ひとつのレンズ。</desc>
+<title id="searxng-title">SearXNG MCP</title>
+<desc id="searxng-desc">検索で見つけた手がかりがレンズの中で光ります。</desc>
 <defs>
-  <linearGradient id="searxng-mcp-bg" x1="0" y1="0" x2="1" y2="1">
-    <stop stop-color="#43613A"/><stop offset="1" stop-color="#213F33"/>
+  <linearGradient id="searxng-bg" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#3D6A3C"/><stop offset="1" stop-color="#152F2C"/>
   </linearGradient>
-  <radialGradient id="searxng-mcp-light" cx=".2" cy="0" r="1">
-    <stop stop-color="#D4EF92" stop-opacity=".14"/><stop offset="1" stop-color="#D4EF92" stop-opacity="0"/>
+  <radialGradient id="searxng-light" cx=".2" cy="0" r="1">
+    <stop stop-color="#CAF595" stop-opacity=".16"/><stop offset="1" stop-color="#CAF595" stop-opacity="0"/>
   </radialGradient>
 </defs>
-<rect width="256" height="256" rx="0" fill="url(#searxng-mcp-bg)"/>
-<rect width="256" height="256" rx="0" fill="url(#searxng-mcp-light)"/>
-<g transform="translate(128 128) scale(.92) translate(-128 -128)"><path d="M150 151L195 196" fill="none" stroke="#D4EF92" stroke-width="23" stroke-linecap="round"/><circle cx="110" cy="111" r="48" fill="none" stroke="#F6FAFF" stroke-width="19"/><path d="M90 99L110 115L130 99M110 115V133" fill="none" stroke="#D4EF92" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>
-</svg>
+<rect width="256" height="256" fill="url(#searxng-bg)"/>
+<rect width="256" height="256" fill="url(#searxng-light)"/>
+
+
+
+
+<g transform="translate(128 128) scale(0.82623) translate(-128 -128)"><path d="M157 157L202 202" stroke="#CAF595" stroke-width="25" stroke-linecap="round"/><circle cx="110" cy="110" r="59" stroke="#F6FAFF" stroke-width="18" fill="none"/><path d="M110 69C116 96 124 104 151 110C124 116 116 124 110 151C104 124 96 116 69 110C96 104 104 96 110 69Z" fill="#CAF595"/></g></svg>

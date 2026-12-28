@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import httpx
-from anyio.abc import ObjectReceiveStream
+from anyio.abc import ObjectReceiveStream, ObjectSendStream
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.shared.message import ServerMessageMetadata, SessionMessage
@@ -292,8 +292,30 @@ class SearXNGMCP(FastMCP):
             }))
 
 
+def _set_display_title(server: Any, title: str) -> None:
+    """Supply the title omitted by the MCP 1.x initialize serializer."""
+    run = server.run
+
+    async def run_with_title(read_stream: Any, write_stream: Any, *args: Any, **kwargs: Any) -> None:
+        class Output(ObjectSendStream):
+            async def send(self, message: Any) -> None:
+                result = getattr(message.message.root, "result", None)
+                if isinstance(result, dict) and "protocolVersion" in result and "capabilities" in result:
+                    info = result.get("serverInfo")
+                    if isinstance(info, dict) and info.get("name") == server.name:
+                        info["title"] = title
+                await write_stream.send(message)
+
+            async def aclose(self) -> None:
+                await write_stream.aclose()
+
+        await run(read_stream, Output(), *args, **kwargs)
+
+    server.run = run_with_title
+
+
 mcp = SearXNGMCP(
-    "SearXNG Search",
+    "searxng",
     website_url="https://searxng.moukaeritai.work/",
     icons=[Icon.model_validate(icon) for icon in json.loads(
         (Path(__file__).parent / "web" / "server-icons.json").read_text())],
@@ -312,6 +334,7 @@ mcp = SearXNGMCP(
     json_response=True,
 )
 mcp._mcp_server.version = version()
+_set_display_title(mcp._mcp_server, "SearXNG Web Search")
 
 
 @mcp.custom_route("/healthz", methods=["GET"])
