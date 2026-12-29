@@ -15,58 +15,8 @@ assert source.count(old) == 1, 'Upstream startup changed; review the cache integ
 path.write_text(source.replace(old, 'exec /usr/local/searxng/.venv/bin/granian --working-dir /opt/searxng-cache cached_app:app'))
 PY
 
-# Keep the previous first-page header behavior on this host and report engine
-# failures through SearXNG's normal diagnostics.
-RUN python - <<'PY'
-from pathlib import Path
-path = Path('/usr/local/searxng/searx/engines/duckduckgo_web.py')
-source = path.read_text()
-replacements = (
-    (
-        '        url=f"{base_url}/?q={quote_plus(query)}&t=h_&ia=web",\n'
-        '        headers=headers,\n'
-        '        impersonate=impersonate,\n',
-        '        url=f"{base_url}/?q={quote_plus(query)}&t=h_&ia=web",\n'
-        '        headers=headers,\n'
-        '        impersonate=impersonate,\n'
-        '        default_headers=False,\n',
-    ),
-    (
-        'from searx.enginelib import EngineCache\n',
-        'from searx.enginelib import EngineCache\nfrom searx.exceptions import SearxEngineAPIException\n',
-    ),
-    (
-        'about = {\n',
-        'class DuckDuckGoQueryTooLong(SearxEngineAPIException):\n'
-        '    """DuckDuckGo rejected the length of the parsed search query."""\n\n\n'
-        'class DuckDuckGoMissingResults(SearxEngineAPIException):\n'
-        '    """The upstream JSON object lacked the results field."""\n\n\n'
-        'about = {\n',
-    ),
-    (
-        '        logger.error("vqd: failed to load first page JS url from ddg response (return empty string)")\n'
-        '        return ""',
-        '        raise SearxEngineAPIException("DuckDuckGo search page lacked the results URL")',
-    ),
-    (
-        '        # DDG does not accept queries with more than 499 chars\n'
-        '        params["url"] = None\n'
-        '        return',
-        '        raise DuckDuckGoQueryTooLong("DuckDuckGo Web accepts at most 499 query characters")',
-    ),
-    (
-        '    results = resp.json()["results"]\n',
-        '    payload = resp.json()\n'
-        '    if isinstance(payload, dict) and "results" not in payload:\n'
-        '        raise DuckDuckGoMissingResults("DuckDuckGo Web JSON response lacked the results field")\n'
-        '    results = payload["results"]\n',
-    ),
-)
-for old, new in replacements:
-    assert source.count(old) == 1, 'Upstream DuckDuckGo Web handling changed; review the diagnostics patch.'
-    source = source.replace(old, new, 1)
-path.write_text(source)
-# The base image ships unchecked-hash bytecode that would mask the patched source.
-for compiled in (path.parent / '__pycache__').glob(f'{path.stem}.*.pyc'):
-    compiled.unlink()
-PY
+# Apply the fork's actual engine changes inside this standalone build context.
+# The pinned image ships unchecked-hash bytecode. Clear it after patching.
+RUN cd /usr/local/searxng && \
+    patch -p1 < /opt/searxng-cache/duckduckgo_web.patch && \
+    rm -f searx/engines/__pycache__/duckduckgo_web.*.pyc

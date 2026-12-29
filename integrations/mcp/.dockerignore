@@ -2,3 +2,5 @@
 !Dockerfile
 !native_cache/
 !native_cache/**
+native_cache/**/__pycache__/
+native_cache/**/*.py[cod]

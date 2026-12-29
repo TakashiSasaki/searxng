@@ -1,0 +1,101 @@
+diff --git a/searx/engines/duckduckgo_web.py b/searx/engines/duckduckgo_web.py
+index 437b975431424706b723d0711128fc96900d95f3..6346533b72b196c3cdba3712466d3cb758413130 100644
+--- a/searx/engines/duckduckgo_web.py
++++ b/searx/engines/duckduckgo_web.py
+@@ -21,12 +21,25 @@ from urllib.parse import quote_plus, urljoin
+ from searx.utils import html_to_text, extract_text, eval_xpath
+ from searx.result_types import EngineResults
+ from searx.enginelib import EngineCache
++from searx.exceptions import (
++    SearxEngineAPIException,
++    SearxEngineAccessDeniedException,
++    SearxEngineTooManyRequestsException,
++)
+ from searx.network import get
+
+ if t.TYPE_CHECKING:
+     from searx.extended_types import SXNG_Response
+     from searx.search.processors import OnlineParams
+
++class DuckDuckGoQueryTooLong(SearxEngineAPIException):
++    """DuckDuckGo rejected the length of the parsed search query."""
++
++
++class DuckDuckGoMissingResults(SearxEngineAPIException):
++    """The upstream JSON object lacked the results field."""
++
++
+ about = {
+     "website": "https://duckduckgo.com/",
+     "wikidata_id": "Q12805",
+@@ -74,8 +87,15 @@ def _fetch_first_page_link(
+         url=f"{base_url}/?q={quote_plus(query)}&t=h_&ia=web",
+         headers=headers,
+         impersonate=impersonate,
++        default_headers=False,
+     )
+
++    if resp.status_code in (202, 429):
++        logger.warning("vqd: got HTTP %s from duckduckgo.com", resp.status_code)
++        raise SearxEngineTooManyRequestsException(message=f"DuckDuckGo Web returned HTTP {resp.status_code}")
++    if resp.status_code == 403:
++        logger.warning("vqd: got HTTP 403 from duckduckgo.com")
++        raise SearxEngineAccessDeniedException("DuckDuckGo Web returned HTTP 403")
+     if resp.status_code != 200:
+         logger.error("vqd: got HTTP %s from duckduckgo.com", resp.status_code)
+
+@@ -83,8 +103,7 @@ def _fetch_first_page_link(
+     first_page_link = extract_text(eval_xpath(dom, "//link[@id='deep_preload_link']/@href"))
+
+     if not first_page_link:
+-        logger.error("vqd: failed to load first page JS url from ddg response (return empty string)")
+-        return ""
++        raise SearxEngineAPIException("DuckDuckGo search page lacked the results URL")
+
+     logger.debug("got link to first page from duckduckgo.com request: '%s'", first_page_link)
+     CACHE.set(cache_key, first_page_link, expire=7200)
+@@ -136,8 +155,7 @@ def request(query: str, params: "OnlineParams") -> None:
+
+     if len(query) >= 500:
+         # DDG does not accept queries with more than 499 chars
+-        params["url"] = None
+-        return
++        raise DuckDuckGoQueryTooLong("DuckDuckGo Web accepts at most 499 query characters")
+
+     params["impersonate"] = impersonate
+
+@@ -167,12 +185,32 @@ def request(query: str, params: "OnlineParams") -> None:
+ def response(resp: "SXNG_Response"):
+     res = EngineResults()
+
++    if resp.status_code in (202, 429):
++        raise SearxEngineTooManyRequestsException(message=f"DuckDuckGo Web returned HTTP {resp.status_code}")
++    if resp.status_code == 403:
++        raise SearxEngineAccessDeniedException("DuckDuckGo Web returned HTTP 403")
++
++    body = (resp.text or "").strip()
++    if not body:
++        return res
++
+     # check if ddg returns a challenge
+     # e.g. 'site:github.com searxng'
+-    if "let jsa =" in (resp.text or ""):
++    if "let jsa =" in body:
+         resp = _solve_jsa(resp)
++        body = (resp.text or "").strip()
++        if not body:
++            return res
+
+-    results = resp.json()["results"]
++    try:
++        payload = resp.json()
++    except ValueError as exc:
++        if "<html" in body.lower() or "anomaly" in body.lower():
++            raise SearxEngineAccessDeniedException("DuckDuckGo Web returned non-JSON HTML response") from exc
++        raise SearxEngineAPIException("DuckDuckGo Web returned invalid JSON") from exc
++    if isinstance(payload, dict) and "results" not in payload:
++        raise DuckDuckGoMissingResults("DuckDuckGo Web JSON response lacked the results field")
++    results = payload["results"]
+     for result in results:
+         if "u" not in result:
+             continue
