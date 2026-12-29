@@ -131,11 +131,12 @@ func TestDiscovery(t *testing.T) {
 		t.Fatal("bad metadata")
 	}
 	var spec struct {
-		API        struct{ Resource string }
+		API        struct{ Resource, Name string }
 		Permission struct{ Key string }
 	}
 	raw, err := os.ReadFile("deploy/registration.json")
-	if err != nil || json.Unmarshal(raw, &spec) != nil || spec.API.Resource != resource || spec.Permission.Key != permission {
+	if err != nil || json.Unmarshal(raw, &spec) != nil || spec.API.Resource != resource ||
+		spec.API.Name != data["resource_name"] || spec.Permission.Key != permission {
 		t.Fatal("Pocket ID and resource metadata disagree")
 	}
 	for _, p := range []string{"/mcp", "/oauth/mcp/", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/healthz"} {
@@ -259,5 +260,37 @@ func TestToolMetadata(t *testing.T) {
 	}
 	if int64(len(result)) != res.ContentLength {
 		t.Error("bad length")
+	}
+}
+
+func TestToolMetadataBoundaries(t *testing.T) {
+	const item = `{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"search","inputSchema":{}}]}}`
+	for _, tt := range []struct {
+		name, contentType, encoding, body string
+		declared                          int64
+	}{
+		{"SSE", "text/event-stream", "", item, int64(len(item))},
+		{"JSON sequence", "application/json-seq", "", item, int64(len(item))},
+		{"unknown length", "application/json", "", item, -1},
+		{"encoded", "application/json", "gzip", item, int64(len(item))},
+		{"over limit", "application/json", "", item, maxToolDocument + 1},
+		{"two documents", "application/json", "", item + item, int64(len(item) * 2)},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			h := http.Header{"Content-Type": {tt.contentType}, "Content-Encoding": {tt.encoding}}
+			res := &http.Response{StatusCode: 200, Header: h, ContentLength: tt.declared, Body: io.NopCloser(strings.NewReader(tt.body))}
+			if err := toolMetadata(res); err != nil {
+				t.Fatal(err)
+			}
+			got, err := io.ReadAll(res.Body)
+			if err != nil || string(got) != tt.body || res.ContentLength != tt.declared {
+				t.Fatal("unexpected change to a non-target response")
+			}
+		})
+	}
+	h := http.Header{"Content-Type": {"application/json; charset=utf-8"}}
+	res := &http.Response{StatusCode: 200, Header: h, ContentLength: int64(len(item) + 1), Body: io.NopCloser(strings.NewReader(item))}
+	if err := toolMetadata(res); err != io.ErrUnexpectedEOF {
+		t.Fatalf("truncated JSON returned %v", err)
 	}
 }

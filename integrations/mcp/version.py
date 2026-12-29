@@ -15,7 +15,8 @@ def version():
         return installed_version.read_text().strip()
     try:
         top = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--show-toplevel"], text=True, stderr=subprocess.DEVNULL).strip()
-        if Path(top).resolve() != ROOT:
+        repo = Path(top).resolve()
+        if ROOT not in (repo, repo / "integrations" / "mcp"):
             return BASE + "+local.archive"
         sha = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--short=12", "HEAD"], text=True).strip()
         dirty = subprocess.check_output(["git", "-C", str(ROOT), "status", "--porcelain"], text=True).strip()

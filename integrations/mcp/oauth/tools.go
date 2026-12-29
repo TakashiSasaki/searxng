@@ -4,16 +4,21 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"mime"
 	"net/http"
 	"strconv"
-	"strings"
 )
+
+const maxToolDocument = 256 << 10
 
 // The upstream uses stateless JSON. Declare the permission only on this
 // route's tools/list result. Leave SSE, large payloads and all RPC IDs intact.
 func toolMetadata(r *http.Response) error {
-	if r.StatusCode != 200 || r.ContentLength <= 0 || r.ContentLength > 256<<10 ||
-		!strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") || r.Header.Get("Content-Encoding") != "" {
+	if r.StatusCode != 200 || r.ContentLength <= 0 || r.ContentLength > maxToolDocument ||
+		r.Header.Get("Content-Encoding") != "" {
+		return nil
+	}
+	if media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || media != "application/json" {
 		return nil
 	}
 	raw, err := io.ReadAll(io.LimitReader(r.Body, r.ContentLength+1))
@@ -28,7 +33,7 @@ func toolMetadata(r *http.Response) error {
 	var msg map[string]any
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
-	if dec.Decode(&msg) != nil || msg["jsonrpc"] != "2.0" {
+	if dec.Decode(&msg) != nil || msg["jsonrpc"] != "2.0" || len(bytes.TrimSpace(raw[dec.InputOffset():])) != 0 {
 		return nil
 	}
 	result, _ := msg["result"].(map[string]any)

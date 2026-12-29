@@ -19,7 +19,8 @@ import (
 
 const (
 	issuer     = "https://auth.moukaeritai.work"
-	origin     = "https://searxng.moukaeritai.work"
+	mcpHost    = "searxng.moukaeritai.work"
+	origin     = "https://" + mcpHost
 	endpoint   = "/oauth/mcp"
 	resource   = origin + endpoint
 	metadata   = "/.well-known/oauth-protected-resource" + endpoint

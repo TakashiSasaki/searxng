@@ -1,0 +1,42 @@
+# New direct-TLS installation only. Stage all three imports beside this file.
+# For an existing site, import searxng.caddy in its site block instead.
+import auth.caddy
+import icons.caddy
+
+searxng.moukaeritai.work {
+	import searxng.caddy
+	import searxng_mcp_icons /usr/local/lib/mcp-oauth-gateway/current/web
+
+	# Allow only the local peer by default. Add trusted peer CIDRs on the
+	# @denyMCP line only. This example assumes no proxy or CDN in front.
+	@legacy path /mcp /healthz
+	log_skip @legacy
+	handle @legacy {
+		@denyMCP {
+			path /mcp
+			not remote_ip 127.0.0.1/32
+		}
+		@denyHealth {
+			path /healthz
+			not remote_ip 127.0.0.1/32
+		}
+		respond @denyMCP 403
+		respond @denyHealth 403
+		reverse_proxy 127.0.0.1:8781 {
+			header_up Host 127.0.0.1:8781
+			header_up -Authorization
+			header_up -Cookie
+			header_up -Proxy-Authorization
+			header_up -Forwarded
+			header_up -X-Real-Ip
+			header_up -X-Api-Key
+			header_up X-SearXNG-Ingress caddy
+		}
+	}
+	handle / {
+		respond "SearXNG MCP" 200
+	}
+	handle {
+		respond 404
+	}
+}

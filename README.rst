@@ -14,6 +14,11 @@
 
 SearXNG is a `metasearch engine`_. Users are neither tracked nor profiled.
 
+**MCP in this fork** — On ``codex/local-enhancements``, see the
+`SearXNG MCP bridge <integrations/mcp/README.md>`_ and the
+`Pocket ID and OAuth setup guide <integrations/mcp/oauth/SETUP.md>`_
+for IP-restricted and OAuth access to the same tools.
+
 .. image:: https://img.shields.io/badge/organization-3050ff?style=flat-square&logo=searxng&logoColor=fff&cacheSeconds=86400
    :target: https://github.com/searxng
    :alt: Organization

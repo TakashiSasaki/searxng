@@ -1,12 +1,12 @@
 # SearXNG MCP bridge
 
-This repository contains the Python MCP bridge, SearXNG cache integration,
-configuration examples, and tests. SearXNG itself runs from the pinned official
-container image extended by the Dockerfile; its upstream source is not vendored.
+This directory contains the Python MCP bridge, SearXNG cache integration,
+optional OAuth gateway, examples, and tests. The Dockerfile extends the
+pinned official SearXNG image.
 
-For this host, perform future development in `/data/searxng-mcp/main/` on branch
-`main`. Follow `/data/AGENTS.md` and `/data/searxng-mcp/AGENTS.md` when they exist.
-Manage worktrees with the shared `/data/searxng-mcp/.bare/` repository.
+On the original host, use `/data/searxng/codex/local-enhancements/integrations/mcp`
+on branch `codex/local-enhancements`. Follow `/data/AGENTS.md` and
+`/data/searxng/AGENTS.md` when present. The shared repository is `/data/searxng/.bare/`.
 
 - Keep secrets, actual tunnel profiles, query logs, cache databases, local
   snapshots, and `.venv/` out of Git. Public configuration must use placeholders
@@ -22,7 +22,10 @@ Manage worktrees with the shared `/data/searxng-mcp/.bare/` repository.
 - The active tunnel uses the `searxng` profile in the systemd user service
   `tunnel-client@searxng.service`. Check that its dispatcher is idle before a
   restart, and never start a second client for the same tunnel ID.
-- GitHub repository: https://github.com/TakashiSasaki/searxng-mcp (private).
-  The remote is named `github`; fetch only `refs/heads/main`.
+- GitHub repository: https://github.com/TakashiSasaki/searxng (public fork).
+  The remote on this host is `github`. Fetch only the required branch.
+- See `oauth/SETUP.md` and `oauth/tests/README.md` for the two HTTP paths.
+  Keep tool definitions and behavior equivalent for the same permissions.
+  Keep subject allowlists and identity provider state outside the repository.
 - Keep the versioned skill in `skills/searxng-mcp/` synchronized with its
   installed copy at `/home/ubuntu/.codex/skills/searxng-mcp/` when editing it.

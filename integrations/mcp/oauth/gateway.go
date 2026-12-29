@@ -50,7 +50,7 @@ func reject(w http.ResponseWriter, why error) {
 func (g gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	if r.Host != "searxng.moukaeritai.work" && r.Host != "searxng.moukaeritai.work:443" {
+	if r.Host != mcpHost && r.Host != mcpHost+":443" {
 		problem(w, 421, "misdirected_request")
 		return
 	}

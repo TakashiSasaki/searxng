@@ -15,4 +15,4 @@ log:
 mcp:
   commands:
     - channel: main
-      command: /data/searxng-mcp/main/run.sh
+      command: /absolute/path/to/searxng/integrations/mcp/run.sh

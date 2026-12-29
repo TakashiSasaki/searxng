@@ -2,9 +2,9 @@
   "mcpServers": {
     "searxng": {
       "type": "stdio",
-      "command": "/data/searxng-mcp/main/.venv/bin/python",
+      "command": "/absolute/path/to/searxng/integrations/mcp/.venv/bin/python",
       "args": [
-        "/data/searxng-mcp/main/server.py"
+        "/absolute/path/to/searxng/integrations/mcp/server.py"
       ],
       "env": {
         "SEARXNG_URL": "http://127.0.0.1:8081",

@@ -1,4 +1,4 @@
-# Import within searxng.moukaeritai.work. Leave /mcp and /healthz untouched.
+# Import inside the MCP site. Preserve the public Host. Does not route /mcp or /healthz.
 @searxng_oauth path /oauth/mcp /.well-known/oauth-protected-resource/oauth/mcp
 log_skip @searxng_oauth
 handle @searxng_oauth {

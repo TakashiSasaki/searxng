@@ -1,8 +1,8 @@
 # SearXNG MCP と Pocket ID の OAuth 接続例
 
-[日本語の接続手順](ChatGPT.md) · [公開メタデータ](examples/) · [認可サーバーの配備例](https://github.com/TakashiSasaki/pocket-id-deploy)
+[自分のドメインで構築する](SETUP.md) · [外部接続なしで検証する](tests/README.md) · [ChatGPT の接続手順](ChatGPT.md) · [公開メタデータ](examples/) · [認可サーバーの配備例](https://github.com/TakashiSasaki/pocket-id-deploy)
 
-2026 年 12 月 29 日に ChatGPT から接続を確認した構成です。1 つの [MCP サーバー](../server.py) に 2 つの入口があり、認証条件を Caddy のパスで分けています。実際のドメインを記載しています。この例を自分の環境に配備するときは、認可サーバーも MCP サーバーも自分が管理するホストに置き換えてください。
+2026 年 12 月 29 日に ChatGPT から接続を確認した構成です。1 つの [MCP サーバー](../server.py) に 2 つの入口があり、認証条件を Caddy のパスで分けています。実際のドメインを記載しています。自分の環境に配備するときは [configure.py](configure.py) で認証ホストと検索ホストを一括で設定できます。
 
 | Streamable HTTP の URL | 利用条件 |
 | --- | --- |
@@ -47,6 +47,8 @@ curl -fsS https://searxng.moukaeritai.work/.well-known/oauth-protected-resource/
 `integrations/mcp/oauth` は独立した [Go モジュール](go.mod) です。以下はこのディレクトリで実行します。テストは一時的なテスト鍵を生成し、公開例とハンドラーの応答を照合します。実ユーザーのトークンは使いません。
 
 ```sh
+python3 -IB -m unittest discover -s tests -v
+go mod download
 go mod verify
 go vet ./...
 go test -race -count=1 ./...
@@ -54,17 +56,18 @@ CGO_ENABLED=0 go build -trimpath -buildvcs=true -o mcp-oauth-gateway .
 ./mcp-oauth-gateway --version
 ```
 
-[追加の結合テスト](integration_test.go) は隔離した Pocket ID とローカルの MCP がある場合に限り、`go test -tags=integration -c -o gateway.test` でビルドします。`TestIsolatedGrant` はテスト用の `JWKS`、`Subject`、`Token`、`IDToken` を含む JSON を標準入力から受け取ります。使い捨ての値を匿名パイプで渡してください。
+[結合試験の手順](tests/README.md) は [integration_test.go](integration_test.go) に必要なデータを使い捨ての認証環境で生成し、匿名パイプで渡します。
 
 ## 自分のホストで再現する
 
-1. [Pocket ID の配備例](https://github.com/TakashiSasaki/pocket-id-deploy) を参照し、管理者のパスキーとクライアントの許可先を設定します。[登録例](deploy/registration.json) の `api.resource` は MCP の完全な URL です。この値を `verify.go` の `origin + endpoint`、`gateway.go` のホスト検査、クライアントに登録する接続先と一致させます。`issuer` は Pocket ID の公開 URL と完全に一致させます。
-2. Pocket ID の [API 設定](https://pocket-id.org/docs/guides/apis) で SearXNG MCP を登録し、署名方式に `RS256` を指定します。`searxng:read` を作り、許可する CIMD クライアントにはこの権限だけを付与します。[provision.py](deploy/provision.py) は当ホストで初回に使った任意の補助処理です。`HOST` とパスを合わせ、バックアップ後、専用の `pocket-id.service` 内で一度だけ `ExecStartPre` として実行します。停止中の DB を使い、非公開の一時ソケットとプロセス内で生成した API キーで登録します。既存リソースがあれば終了するので、常設しないでください。
-3. 利用を許す Pocket ID ユーザーの `sub` を 1 行 1 UUID で、Git 管理外の `/etc/mcp-oauth-gateway/searxng.subjects` に保存します。所有者は root、モードは `0600` です。空のリストや不正な形式なら起動に失敗します。
-4. テスト済みコミットからビルドします。バイナリと `deploy/` を `/usr/local/lib/mcp-oauth-gateway/releases/<commit>/` に配置し、`current` から参照します。[service](deploy/searxng-oauth.service) と [socket](deploy/searxng-oauth.socket) を `/etc/systemd/system/` に置き、ソケットのグループを Caddy の実行環境に合わせます。ユニットを検証して systemd に再読み込みし、両方を有効化して起動します。
-5. [Caddy の断片](deploy/searxng.caddy) を SearXNG のサイト内で既存の包括的な `handle` より前に読み込みます。`/mcp` の IP 制限と `/healthz` を維持します。Caddy の設定を検証し、再読み込み後に両経路の許可と拒否を確認します。
+[構築手順](SETUP.md) に、必要なブランチと依存関係、初回パスキーの登録、利用者 UUID の入手方法、権限の登録、配備・検証コマンドをまとめています。[新規サイト全体の例](deploy/Caddyfile.example) と [既存サイトに追加する OAuth 専用の断片](deploy/searxng.caddy) を使い分けます。
 
-この例では TLS 終端の Caddy、ゲートウェイ、MCP が同じホストにあります。公開鍵の取得先は `127.0.0.1:443` に固定し、TLS 証明書は認可サーバーのホスト名で検証します。認可サーバーを別ホストに移す場合は `localIssuer` と systemd の `IPAddressAllow` も見直してください。トークンの内容から鍵の取得先を決めないでください。
+### 他の MCP に応用するとき
+
+- この例は認証ホスト、Caddy、ゲートウェイ、MCP が同居します。公開鍵は `127.0.0.1:443` 固定で取得し、認証ホスト名で TLS を検証します。別ホストへの移設では `localIssuer` と `IPAddressAllow` の両方を見直します。
+- 同じ利用権限なら同じツールを提供します。各 MCP のリソース URL、権限名、同意画面、利用者一覧はサービス単位で設定します。この例は検索と一覧の2ツールをまとめて許可します。書き込みや計算実行がある MCP では影響範囲を同意画面に明記し、相応の権限を検証してください。
+- [検証処理](verify.go) は RS256 署名付きの JWT アクセストークンを前提とします。`typ` は `at+jwt` または `application/at+jwt` です。ほかの発行元や opaque token を使う場合は形式と検証方法を先に確認します。
+- [ツール別のメタデータ付与](tools.go) は `200` かつ `application/json` で、圧縮されておらず長さが既知の 256 KiB 以下の応答が対象です。SSE、長さが不明な応答、大きな一覧はそのまま転送します。認可はこれに先立って要求ごとに検証されます。転用先でも両経路の `tools/list` と代表的な `tools/call` を確認してください。
 
 ## 利用停止と記録
 
@@ -72,6 +75,6 @@ CGO_ENABLED=0 go build -trimpath -buildvcs=true -o mcp-oauth-gateway .
 
 この例は OAuth のアクセスログを抑制します。既存の検索バックエンドのログやキャッシュには別の保持設定があります。ユーザー ID 一覧、秘密鍵、コード、トークン、Cookie、DB、実際の認可リクエストやログは公開しません。
 
-実稼働ゲートウェイの元コミットは `53f196087df630d07b1a45948d7b00e46f610ab4` です。このディレクトリの Go 実装、元のテスト、モジュール定義と `deploy/` はその配備物と照合済みです。収録版は公開文書、[照合テスト](examples_test.go)、説明を追加しています。ゲートウェイには [MIT ライセンス](LICENSE) を適用します。
+稼働例の基準コミットは `53f196087df630d07b1a45948d7b00e46f610ab4` です。公開版では移植しやすいホスト設定、起動時の準備待ち、JSON 応答の判定、新規サイトの例、検証手順とテストを追加・改訂しています。稼働中のゲートウェイを変更する手順は含みません。このゲートウェイは [MIT ライセンス](LICENSE) です。
 
 関連仕様は [MCP の認可](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)、[RFC 9728](https://www.rfc-editor.org/rfc/rfc9728.html)、[OpenAI の認証ガイド](https://developers.openai.com/plugins/build/auth) を参照してください。

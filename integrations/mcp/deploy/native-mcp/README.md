@@ -1,5 +1,8 @@
 # SearXNG MCP isolated native release
 
+This host-specific recipe depends on a separate release driver. For a new
+installation, follow the [standalone MCP and OAuth guide](../../oauth/SETUP.md).
+
 This recipe stages only the SearXNG MCP HTTP adapter and its STDIO tunnel entry.
 It does not rebuild the SearXNG container, change Caddy routes, or modify the
 persistent SearXNG cache/secret. The existing `searxng` tunnel profile remains

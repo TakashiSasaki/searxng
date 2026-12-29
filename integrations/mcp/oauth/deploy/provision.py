@@ -6,12 +6,12 @@ No static key, administrator session or end-user token is left behind.
 import http.client
 import json
 import os
-from pathlib import Path
 import secrets
 import socket
 import subprocess
 import tempfile
 import time
+from pathlib import Path
 from urllib.parse import quote
 
 HOST = "auth.moukaeritai.work"
@@ -52,6 +52,31 @@ def request(sock, key, method, path, body=None, expected=(200, 201, 204)):
         conn.close()
 
 
+def wait_ready(proc, sock, timeout=45):
+    """Pocket ID can bind the socket before migrations finish. Only retry GET."""
+    deadline = time.monotonic() + timeout
+    while (remaining := deadline - time.monotonic()) > 0:
+        require(proc.poll() is None, "Private service startup failed")
+        if sock.is_socket():
+            info = sock.stat()
+            require(info.st_mode & 0o077 == 0 and info.st_uid == os.getuid(),
+                    "Unexpected socket permissions")
+            conn = UnixHTTP(sock)
+            conn.timeout = min(remaining, conn.timeout)
+            try:
+                conn.request("GET", "/healthz")
+                status = conn.getresponse().status
+                if status == 204:
+                    return
+                require(status == 503, f"GET /healthz returned HTTP {status}")
+            except OSError:
+                pass  # socket bound but not accepting connections yet
+            finally:
+                conn.close()
+        time.sleep(min(0.2, remaining))
+    raise RuntimeError("Private service readiness timed out")
+
+
 def register(call):
     apis = "/api/admin/apis"
     spec = REG["api"]
@@ -81,7 +106,7 @@ def register(call):
         for path in reversed(created):
             try:
                 call("DELETE", path)
-            except Exception:
+            except (OSError, RuntimeError, ValueError, http.client.HTTPException):
                 print("Could not roll back new object", path, flush=True)
         raise
 
@@ -99,19 +124,7 @@ def provision(binary, env):
         proc = subprocess.Popen([binary], env=childenv, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            for _ in range(150):
-                require(proc.poll() is None, "Private service startup failed")
-                if sock.is_socket():
-                    try:
-                        request(sock, key, "GET", "/healthz", expected=(204,))
-                        break
-                    except OSError:
-                        pass
-                time.sleep(0.1)
-            else:
-                raise RuntimeError("Private service readiness timed out")
-            require(sock.stat().st_mode & 0o077 == 0 and sock.stat().st_uid == os.getuid(),
-                    "Unexpected socket permissions")
+            wait_ready(proc, sock)
             register(lambda *args: request(sock, key, *args))
         finally:
             proc.terminate()

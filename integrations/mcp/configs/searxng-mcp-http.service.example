@@ -5,9 +5,9 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=/data/searxng-mcp/main
+WorkingDirectory=%h/searxng/integrations/mcp
 Environment=SEARXNG_URL=http://127.0.0.1:8081
-ExecStart=/data/searxng-mcp/main/run.sh --transport streamable-http --host 127.0.0.1 --port 8781
+ExecStart=%h/searxng/integrations/mcp/run.sh --transport streamable-http --host 127.0.0.1 --port 8781
 Restart=on-failure
 RestartSec=3
 

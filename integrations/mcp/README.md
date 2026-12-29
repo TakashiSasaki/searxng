@@ -4,6 +4,9 @@
 
 ## Pocket ID による OAuth 接続
 
+**自分のドメインで構築する場合**は [2つのリポジトリを取得する手順](oauth/SETUP.md) から始めます。
+[外部接続なしの結合試験](oauth/tests/README.md) では公開サイトや実アカウントを使わずに両経路を比較できます。
+
 ChatGPT などから OAuth で使う場合は `https://searxng.moukaeritai.work/oauth/mcp` に接続します。
 利用には許可された Pocket ID アカウントと `searxng:read` が必要です。
 従来の `/mcp` は接続元 IP 制限を維持し、STDIO とトンネルも引き続き利用できます。
@@ -27,6 +30,7 @@ ChatGPT などから OAuth で使う場合は `https://searxng.moukaeritai.work/
 
 バージョンは、固定バックエンドの `2026.12.4-e734a72f5` を残して
 `+local.<commit>[.dirty]` を付け、MCP initialize・healthz・起動ログに表示します。
+配備用の `build-version.txt` があればその版を使います。Git 履歴も版ファイルもない展開物では `+local.archive` と表示します。
 
 ## このホストでの構築結果
 
@@ -34,7 +38,7 @@ ChatGPT などから OAuth で使う場合は `https://searxng.moukaeritai.work/
 - Python 3.12.3、MCP SDK 1.30.0、httpx 0.28.1で検証。
 - `localhost:8080`は既存のInfisicalが使用していたため、SearXNGを`http://127.0.0.1:8081`で起動。
 - サーバーコードの既定値は指示どおり`http://localhost:8080`。このホストでは設定JSONの`SEARXNG_URL`で8081を指定します。
-- SearXNG：`2026.12.4-e734a72f5`。ダイジェスト固定の公式ARM64イメージを基に、永続キャッシュを接続する起動モジュールを加えた派生イメージをDocker Composeで起動します。公式の初期化後に追加モジュールを読み込みます。Dockerfile は DuckDuckGo Web の初回リクエスト互換性とエラー診断の差分も適用します。公開ポートはIPv4ループバックだけにバインドします。
+- SearXNG：`2026.12.4-e734a72f5`。ダイジェスト固定の公式マルチアーキテクチャイメージを基に、永続キャッシュを接続する起動モジュールを加えた派生イメージをDocker Composeで起動します。公式の初期化後に追加モジュールを読み込みます。Dockerfile は DuckDuckGo Web の初回リクエスト互換性とエラー診断の差分も適用します。公開ポートはIPv4ループバックだけにバインドします。
 - 検索結果は実際に外部の検索エンジンから取得します。検索語はSearXNG経由でそれらのエンジンへ送信されます。
 - 検索エンジンの選択肢を261→329種類、既定で有効なエンジンを81→198種類へ拡張。画像・動画・ニュースの別モードをそれぞれ1種類として数えています。
 
@@ -48,15 +52,16 @@ MCP ブリッジは [TakashiSasaki/searxng の codex/local-enhancements ブラ�
 
 ## セットアップと実行
 
-Python 3.10以上が必要です。以下はこのディレクトリで実行します。
+以下は `integrations/mcp` で実行します。再現には Python 3.12 と [requirements.lock](requirements.lock) の固定版を使います。
+[requirements.txt](requirements.txt) は直接依存だけを指定しており、解決される版が変わることがあります。
 
 ```bash
-cd /data/searxng/codex/local-enhancements/integrations/mcp
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.lock
+.venv/bin/python -m pip check
 ```
 
-SearXNGはすでに起動済みです。別の環境で新規セットアップする場合は、次の手順でローカル秘密鍵ファイルを生成して起動します。既存の秘密鍵は維持します。
+JSON API が利用可能な SearXNG がすでにある場合は再利用できます。新規に Docker Compose で起動する場合は次の手順でローカル秘密鍵ファイルを生成します。既存の秘密鍵は維持します。
 
 ```bash
 .venv/bin/python - <<'PY'
@@ -70,10 +75,15 @@ if not path.exists():
     with os.fdopen(fd, 'w') as stream:
         stream.write('SEARXNG_SECRET=' + secrets.token_hex(32) + '\n')
 PY
-sudo docker compose up -d --build
+(
+  set -e
+  test -z "$(git status --porcelain)"
+  sudo docker compose build --build-arg SOURCE_REVISION="$(git rev-parse --short=12 HEAD)" searxng
+  sudo docker compose up -d --no-build --wait searxng
+)
 ```
 
-JSON応答を確認します。
+JSON 応答を確認します。この例の検索語 `test` は外部検索エンジンに送信されます。
 
 ```bash
 curl -fsS 'http://127.0.0.1:8081/search?q=test&format=json'
@@ -170,7 +180,7 @@ URLにはHTTP(S)のベースURLを指定します。末尾の`/search`、認証�
 
 MCPプロセスは検証できたエンジン一覧を10秒間保持し、検索時のエンジン選択と `searxng_list_engines` で共有します。有効期間を過ぎると次の呼び出しが `/config` を取得します。検索結果のキャッシュは独立しています。
 
-## HTTP・STDIOとSecure MCP Tunnel
+## HTTP と STDIO の起動
 
 STDIOが既定のトランスポートです。既存のクライアントJSONも使用できます。トンネル用の起動ファイルは[run.sh](run.sh)です。仮想環境のPythonを使い、`SEARXNG_URL`が未指定ならこのホストの`http://127.0.0.1:8081`へ接続します。
 
@@ -194,19 +204,21 @@ curl -fsS http://127.0.0.1:8781/healthz
 
 HTTP側の`SEARXNG_URL`はサーバー起動時に設定します。`test_client.py --url`はSTDIOの子プロセス専用です。HTTPサーバーの設定は変更しません。
 
-24件のMCPテストで、両方式の初期化、同一のツール一覧・入力スキーマ・検索結果、エラー後の復帰、HTTPでの不正なHost拒否を確認しています。実際のSearXNGに対する検索も両方式で成功しました。[STDIOログ](logs/transport-live-stdio.log)、[HTTPログ](logs/transport-live-http.log)、[テストログ](logs/transport-tests.log)
+[MCP の自動テスト](tests/) で両方式の初期化、同一のツール一覧・入力スキーマ・検索結果、エラー後の復帰、HTTPでの不正なHost拒否を確認しています。実際のSearXNGに対する検索も両方式で成功しました。
 
-HTTPサーバーを常駐させる場合のユーザーサービス例は[searxng-mcp-http.service.example](configs/searxng-mcp-http.service.example)です。自動インストール・有効化はしていません。STDIOを使うトンネルでは、トンネルクライアントが`run.sh`を起動するため、HTTPサーバーの常駐は不要です。
+IP 制限付き `/mcp` と `/oauth/mcp` には `127.0.0.1:8781` の HTTP サーバーが必要です。常駐用のユーザーサービス例は[searxng-mcp-http.service.example](configs/searxng-mcp-http.service.example)です。既定では `~/searxng/integrations/mcp` から起動します。別の配置先を使う場合は `WorkingDirectory` と `ExecStart` の両方を合わせてください。
 
-### OpenAI Secure MCP Tunnelへの接続
+## OpenAI Secure MCP Tunnel の運用記録（STDIO）
+
+STDIO のトンネルは `run.sh` を直接起動します。HTTP 経由の OAuth 構築ではこの節を省略できます。
 
 このホストには`tunnel-client 0.0.18`が導入済みです。コマンド名は`tunnel-client`です。SearXNG用には独立した`searxng`プロファイルを使用します。[OpenAI公式ガイド](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
 
-`tunnel-client dev proxy`のローカル制御プレーンを使い、STDIO・HTTP双方をトンネル経由でも検証しました。検索結果を実際に受信できています。この検証はOpenAIクラウドへの接続ではなく、実際のトンネルID・APIキーは使用していません。ログ内の`tunnel_2222...`はローカルテスト用の固定値で、実際の接続には使いません。[STDIOを中継したログ](logs/tunnel-local-stdio-client.log)、[HTTPを中継したログ](logs/tunnel-local-http-client.log)
+`tunnel-client dev proxy`のローカル制御プレーンを使い、STDIO・HTTP双方をトンネル経由でも検証しました。検索結果を実際に受信できています。この検証はOpenAIクラウドへの接続ではなく、実際のトンネルID・APIキーは使用していません。ログ内の`tunnel_2222...`はローカルテスト用の固定値で、実際の接続には使いません。
 
-実際のOpenAIトンネルも接続済みです。2026-10-31の検証では、認証されたポーリングが成功し、`live=true`・`ready=true`、systemdで単一プロセスが稼働していることを確認しました。ユーザーサービスの自動起動が有効で、ホストのユーザーlingerも有効です。[初期接続の検証記録](logs/tunnel-cloud-verification.json)
+実際のOpenAIトンネルも接続済みです。2026-10-31の検証では、認証されたポーリングが成功し、`live=true`・`ready=true`、systemdで単一プロセスが稼働していることを確認しました。ユーザーサービスの自動起動が有効で、ホストのユーザーlingerも有効です。
 
-同日、ユーザーからChatGPTでBing・arXivなどを使った実検索の成功報告を受けました。サーバー側でもMCP初期化の成功とクラウドへの応答受理を確認し、ChatGPTからの実利用まで検証済みとしました。確認時点の応答受理は26件で、検索以外のプロトコル要求も含みます。個別の検索エンジンの成功はユーザー報告に基づきます。[実利用の確認記録（ローカル）](logs/tunnel-cloud-acceptance.json)
+同日、ユーザーからChatGPTでBing・arXivなどを使った実検索の成功報告を受けました。サーバー側でもMCP初期化の成功とクラウドへの応答受理を確認し、ChatGPTからの実利用まで検証済みとしました。確認時点の応答受理は26件で、検索以外のプロトコル要求も含みます。個別の検索エンジンの成功はユーザー報告に基づきます。
 
 | 項目 | 設定 |
 | --- | --- |
@@ -217,7 +229,7 @@ HTTPサーバーを常駐させる場合のユーザーサービス例は[searxn
 | ヘルスURL保存先 | `~/.local/state/tunnel-client/health/searxng.url` |
 | トンネルログ | `~/.local/state/tunnel-client/logs/searxng.log` |
 
-HTTPの実検索とローカルトンネル検証に使った一時プロセスは停止済みです。現在常駐しているクラウド向けMCPはSTDIOで、HTTP用のポートを公開しません。HTTPを使う場合は上記の起動コマンドまたはサービス例を使用します。
+当時の一時プロセスは停止済みです。現在の HTTP 接続では同じ MCP をループバックで常駐させ、Caddy から転送します。
 
 再構築時のプロファイル例は[tunnel-searxng.yaml.example](configs/tunnel-searxng.yaml.example)です。設定例のプレースホルダーをローカルの絶対パスへ変更し、APIキーは値を転記せず、秘密ファイルへの参照で渡します。実際のプロファイルは上記のパスに作成済みです。
 
@@ -418,7 +430,7 @@ SearXNGの`disabled: true`は既定検索からの除外を意味し、エンジ
 
 ## クライアント設定
 
-以下のJSONは、このUbuntuホスト上でMCPクライアントを起動するための設定です。仮想環境を有効化するシェル処理は不要です。既存設定がある場合は`mcpServers`内へ`searxng`のエントリーを追加してください。
+以下の JSON は元の Ubuntu ホスト上での例です。`configs/*.json` の `/absolute/path/to/searxng` は自分のチェックアウトの絶対パスに置き換えます。仮想環境を有効化するシェル処理は不要です。既存設定がある場合は`mcpServers`内へ`searxng`のエントリーを追加してください。
 
 ### Claude Desktop
 
@@ -463,6 +475,8 @@ Claude Codeはプロジェクトルートの`.mcp.json`へ、[configs/claude-cod
 
 ## 検証とログ
 
+[新規サイト用の Caddy 設定](oauth/deploy/Caddyfile.example) は両 MCP 経路のアクセスログを抑止します。以下の Caddy ログとの照合は、別途ログを設定したサイト向けです。
+
 `searxng_search` はHTTPとSTDIOの両方で、呼び出しごとに `search_completed` を1行のJSONとしてstderrに記録します。所要時間、結果区分、返却件数、エンジン名、バックエンドHTTPステータス、キャッシュ状態を含みます。成功時の照合IDは `search_info.request_id`、エラー時は上記のエラー情報にあります。照合IDはSearXNGにも渡され、コンテナの `mcp_backend_completed` ログで同じIDのHTTP処理を確認できます。検索語・結果本文・応答ヘッダーの認証情報はこれらのログ項目に含めません。
 
 `initialize`、`tools/list`、`tools/call` はSDKが受信した時点で `mcp_request` に記録します。HTTPのPOST応答は照合IDを `X-Request-ID` にも返します。Caddyでは各MCP用 `reverse_proxy` に [MCPのプロキシヘッダー](deploy/mcp-proxy-headers.caddy) の `searxng_mcp_proxy_headers` を読み込み、MCP側の `ingress: "caddy"` とCaddyのJSONアクセスログの応答ヘッダーを使って照合します。Secure MCP TunnelのSTDIO呼び出しは `tunnel-client@searxng.service` のジャーナルで確認できます。
@@ -474,46 +488,66 @@ journalctl --user -u searxng-mcp-http.service -u tunnel-client@searxng.service -
   jq -R 'fromjson? | objects | select(.event == "search_completed" and .traffic == "unlabeled")'
 ```
 
-2026-10-31（UTC）の検証結果です。`logs/`のリンクはこのホストに保存した記録です。検索内容や稼働環境の情報を含むためGitには追加せず、配布先では必要な検証を再実行します。
+2026-10-31（UTC）の検証結果を残しています。検索内容を含むログは非公開です。再試験には次節のコマンドと [OAuth 結合試験](oauth/tests/README.md) を使えます。
 
-| 検証 | 結果 | 実行ログ |
-| --- | --- | --- |
-| MCPの単体・両トランスポート | 24テスト成功 | [transport-tests.log](logs/transport-tests.log) |
-| ChatGPTからの実検索 | Bing・arXivなどの成功をユーザーが確認。サーバー側でもMCP初期化・クラウドへの応答受理を観測 | [実利用の確認記録](logs/tunnel-cloud-acceptance.json) |
-| 実検索のHTTP・STDIO確認 | 両方で3件を取得 | [HTTP](logs/transport-live-http.log)、[STDIO](logs/transport-live-stdio.log) |
-| tunnel-clientのローカル中継 | 両方式で検索成功 | [HTTP](logs/tunnel-local-http-client.log)、[STDIO](logs/tunnel-local-stdio-client.log) |
-| SearXNG標準SQLiteを使うキャッシュ | 16テスト成功 | [native-cache-tests.log](logs/native-cache-tests.log) |
-| 別MCPプロセスで再利用 | 2件取得後、保存済み応答から5件を返却 | [cache-live-hit.log](logs/cache-live-hit.log) |
-| コンテナ再作成後の再利用 | 元の取得時刻を保った`HIT` | [cache-live-after-recreate.log](logs/cache-live-after-recreate.log) |
-| 使用量・期限設定 | 永続DBを確認 | [cache-status.json](logs/cache-status.json) |
-| 拡張後の既定検索 | 5件取得 | [live-expanded-search.log](logs/live-expanded-search.log) |
-| GitHubを指定したMCP検索 | 3件取得 | [live-selected-engine.log](logs/live-selected-engine.log) |
-| Wikidataの情報ボックス | Pythonの説明を取得 | [live-wikidata.log](logs/live-wikidata.log) |
-| Open-Meteoの天気 | 気温・体感温度・湿度・風速を取得 | [live-weather.log](logs/live-weather.log) |
-| MyMemoryの翻訳回答 | `hello : こんにちは`を取得 | [live-translation.log](logs/live-translation.log) |
-| 個別エンジン検査 | 一次328種類・追加38種類 | [一次検査](logs/engine-probe.json)、[追加検査](logs/engine-probe-followup.json) |
-| 実検索：`SearXNG`、`ja-JP` | 5件取得 | [live-search.log](logs/live-search.log) |
-| 実検索：`Python`、`all`、`week` | 3件取得 | [live-search-week.log](logs/live-search-week.log) |
-| 接続不能・HTML応答 | `isError=true`、終了コード1を確認 | [error-checks.log](logs/error-checks.log) |
-| 3クライアントの設定JSON | すべてMCP初期化・ツール一覧取得成功 | [config-checks.log](logs/config-checks.log) |
-| JSON APIの直接確認 | HTTP 200、JSON、35件取得 | [api-check.log](logs/api-check.log) |
+| 検証 | 結果 |
+| --- | --- |
+| MCPの単体・両トランスポート | 24テスト成功 |
+| ChatGPTからの実検索 | Bing・arXivなどの成功をユーザーが確認。サーバー側でもMCP初期化・クラウドへの応答受理を観測 |
+| 実検索のHTTP・STDIO確認 | 両方で3件を取得 |
+| tunnel-clientのローカル中継 | 両方式で検索成功 |
+| SearXNG標準SQLiteを使うキャッシュ | 16テスト成功 |
+| 別MCPプロセスで再利用 | 2件取得後、保存済み応答から5件を返却 |
+| コンテナ再作成後の再利用 | 元の取得時刻を保った`HIT` |
+| 使用量・期限設定 | 永続DBを確認 |
+| 拡張後の既定検索 | 5件取得 |
+| GitHubを指定したMCP検索 | 3件取得 |
+| Wikidataの情報ボックス | Pythonの説明を取得 |
+| Open-Meteoの天気 | 気温・体感温度・湿度・風速を取得 |
+| MyMemoryの翻訳回答 | `hello : こんにちは`を取得 |
+| 個別エンジン検査 | 一次328種類・追加38種類 |
+| 実検索：`SearXNG`、`ja-JP` | 5件取得 |
+| 実検索：`Python`、`all`、`week` | 3件取得 |
+| 接続不能・HTML応答 | `isError=true`、終了コード1を確認 |
+| 3クライアントの設定JSON | すべてMCP初期化・ツール一覧取得成功 |
+| JSON APIの直接確認 | HTTP 200、JSON、35件取得 |
 
-外部検索を伴わないテスト：
+
+### 外部検索を伴わないテスト
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python -m pip check
 ```
 
-24テストで、入力・URL検証、HTTPパラメーター、件数制限、HTML整形、不正JSON、400/403/429/503、接続不能、タイムアウト、エンジン一覧・絞り込み、検索先の指定、未登録名の拒否、翻訳・回答・情報ボックスの変換、強制更新と取得時刻の引き継ぎ、HTTPとSTDIOでの同等の動作を確認します。実際のSTDIO子プロセスとローカルHTTPテストサーバーを使い、MCPの初期化、ツール一覧、`isError`、エラー後の検索成功も検証します。
+自動テストで、入力・URL検証、HTTPパラメーター、件数制限、HTML整形、不正JSON、400/403/429/503、接続不能、タイムアウト、エンジン一覧・絞り込み、検索先の指定、未登録名の拒否、翻訳・回答・情報ボックスの変換、強制更新と取得時刻の引き継ぎ、HTTPとSTDIOでの同等の動作を確認します。実際のSTDIO子プロセスとローカルHTTPテストサーバーを使い、MCPの初期化、ツール一覧、`isError`、エラー後の検索成功も検証します。
 
-キャッシュ・統計側の30テストは、Docker内のSearXNG標準SQLite実装とFlaskテストアプリを使用します。有限TTLと期限なし、期限切れ行の保持、検索応答の移行、取得時刻の維持、同時検索の再利用、強制更新と失敗時の保全、統計APIの読み取り・秘匿性を検証します。外部ネットワークは使いません。
+キャッシュ・統計側のテストは、Docker 内の SearXNG 標準 SQLite 実装と Flask テストアプリを使用します。有限 TTL と期限なし、期限切れ行の保持、検索応答の移行、取得時刻の維持、同時検索の再利用、強制更新と失敗時の保全、統計 API の読み取り・秘匿性、DuckDuckGo Web の制限応答を検証します。テスト時に外部ネットワークは使いません。
 
 ```bash
 sudo docker run --rm --network none --entrypoint /usr/local/searxng/.venv/bin/python --workdir /opt/searxng-cache searxng-mcp-cache:2026.12.4 -m unittest discover -s tests -v
 ```
 
-実際のSearXNGへSTDIO経由で検索：
+### 派生イメージとフォーク本体の同期
+
+Docker のビルドコンテキストは `integrations/mcp` に限定しています。[Dockerfile](Dockerfile) は固定イメージ内のファイルに [DuckDuckGo Web の差分](native_cache/duckduckgo_web.patch) を適用し、古いバイトコードを除きます。[整合性テスト](tests/test_docker_engine.py) は完全なツリーと Git があれば、浅いクローンでも差分の宛先と [フォークの実装](../../searx/engines/duckduckgo_web.py) を照合します。
+
+メンテナーがエンジンを変更した場合だけ、次のコマンドで差分を作り直します。`integrations/mcp` から実行し、変更がコミット済みで、固定イメージに対応する上流のコミットが手元に必要です。イメージ更新時は比較元も見直します。差分を確認してから再ビルドし、上のキャッシュ側テストも実行してください。
+
+```bash
+(
+  set -eu
+  tmp=$(mktemp)
+  trap 'rm -f -- "$tmp"' EXIT
+  git -C ../.. -c diff.suppressBlankEmpty=true diff --no-color --no-ext-diff \
+    --no-renames --full-index e734a72f5e87de5ab424006fb40b745c93dc9bbe HEAD \
+    -- searx/engines/duckduckgo_web.py > "$tmp"
+  git -C ../.. apply --check --reverse "$tmp"
+  install -m 0644 "$tmp" native_cache/duckduckgo_web.patch
+)
+```
+
+### 実際の SearXNG を STDIO から検索する
 
 ```bash
 .venv/bin/python test_client.py --url http://127.0.0.1:8081 --query SearXNG --require-results
@@ -522,7 +556,7 @@ sudo docker run --rm --network none --entrypoint /usr/local/searxng/.venv/bin/py
 
 `test_client.py`はMCP初期化、ツール登録、構造化応答、必須4フィールド、件数上限を検証します。成功は終了コード0、MCPエラーや`--require-results`指定時の0件は終了コード1です。
 
-クライアントGUIへの実登録は行っていません。設定JSONのコマンドを使ったMCP初期化とツール一覧取得を検証しています。
+ローカルクライアントは設定 JSON のコマンドで初期化とツール一覧取得を検証しました。ChatGPT からの OAuth 登録は [別の手順](oauth/ChatGPT.md) で確認しています。
 
 ## ファイル構成
 
@@ -533,7 +567,9 @@ AGENTS.md                    開発・検証手順
 server.py                    MCPサーバー（STDIO・Streamable HTTP）
 run.sh                       仮想環境を使用する起動スクリプト
 test_client.py               MCP接続と実検索の確認
-requirements.txt             MCPサーバーのPython依存
+requirements.lock            検証用に固定した Python 依存
+requirements.txt             MCP サーバーの直接依存
+oauth/                       Pocket ID 連携・Caddy・ゲートウェイ・結合試験
 Dockerfile                   SearXNGの永続キャッシュ統合
 compose.yaml                 SearXNGの起動・ボリューム設定
 native_cache/                SearXNG標準SQLiteを使う追加モジュールとテスト
@@ -561,4 +597,4 @@ MCP and application access policies are configured separately.
 file and then invoke the snippet with the absolute `web/` directory inside the
 existing site block. Preserve the existing MCP and application access rules.
 
-arm の本番配置は [ルートファイルシステムへのデプロイ手順](deploy/rootfs/README.md) を参照してください。
+[新規ホストへの導入](oauth/SETUP.md)と、元ホスト専用の [ネイティブ配備](deploy/native-mcp/README.md)・[共同配備](deploy/rootfs/README.md) は別の手順です。
