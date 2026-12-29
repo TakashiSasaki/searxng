@@ -1,0 +1,12 @@
+{
+  "api": {
+    "name": "SearXNG MCP",
+    "resource": "https://searxng.moukaeritai.work/oauth/mcp"
+  },
+  "permission": {
+    "key": "searxng:read",
+    "name": "Search the web",
+    "description": "Search with SearXNG and list the available search engines.",
+    "icon": "search"
+  }
+}

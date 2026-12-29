@@ -1,0 +1,13 @@
+{
+  "authorization_servers": [
+    "https://auth.moukaeritai.work"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "resource": "https://searxng.moukaeritai.work/oauth/mcp",
+  "resource_name": "SearXNG MCP",
+  "scopes_supported": [
+    "searxng:read"
+  ]
+}

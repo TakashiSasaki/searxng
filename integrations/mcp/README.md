@@ -2,6 +2,16 @@
 
 公式Python MCP SDKの`FastMCP`と`httpx.AsyncClient`を使用し、ローカルSearXNGのJSON APIを`searxng_search`・`searxng_list_engines`ツールとして提供します。既定で有効にした検索サービスは、外部APIキーやAPI契約なしで実検索を確認しています。MCPメッセージだけを標準出力へ送り、診断ログは標準エラー出力へ送ります。
 
+## Pocket ID による OAuth 接続
+
+ChatGPT などから OAuth で使う場合は `https://searxng.moukaeritai.work/oauth/mcp` に接続します。
+利用には許可された Pocket ID アカウントと `searxng:read` が必要です。
+従来の `/mcp` は接続元 IP 制限を維持し、STDIO とトンネルも引き続き利用できます。
+
+[ChatGPT の設定手順](oauth/ChatGPT.md)と[実稼働の構成例](oauth/README.md)には、
+ゲートウェイの Go ソース、Caddy と systemd の設定、[自動検出用の公開 JSON](oauth/examples/)、
+[認可サーバーの配備例](https://github.com/TakashiSasaki/pocket-id-deploy)をまとめています。
+
 ## 調査向けの検索応答
 
 `searxng_search` は全件を1つのJSONテキストブロックにまとめ、構造化応答でも
@@ -20,7 +30,7 @@
 
 ## このホストでの構築結果
 
-- 配置先：`/data/searxng-mcp/main/`
+- ソースの配置先は `/data/searxng/codex/local-enhancements/integrations/mcp/` です。
 - Python 3.12.3、MCP SDK 1.30.0、httpx 0.28.1で検証。
 - `localhost:8080`は既存のInfisicalが使用していたため、SearXNGを`http://127.0.0.1:8081`で起動。
 - サーバーコードの既定値は指示どおり`http://localhost:8080`。このホストでは設定JSONの`SEARXNG_URL`で8081を指定します。
@@ -30,18 +40,8 @@
 
 ## Gitワークツリーと開発場所
 
-このホストでは`/data`の配置ルールに従い、共有ベアリポジトリとブランチ別のワークツリーで管理します。今後の編集・テスト・コミットは`/data/searxng-mcp/main/`で行います。
+MCP ブリッジは [TakashiSasaki/searxng の codex/local-enhancements ブランチ](https://github.com/TakashiSasaki/searxng/tree/codex/local-enhancements/integrations/mcp) の `integrations/mcp/` に統合されています。このホストでは共有ベアリポジトリ `/data/searxng/.bare/` と、ブランチ別のワークツリーを使用します。以下の実行例は `integrations/mcp/` が作業ディレクトリです。以前の独立したリポジトリ用の設定例には旧パスが残っているため、利用時は実際の配置先に合わせてください。
 
-```text
-/data/searxng-mcp/
-├── AGENTS.md        ホスト上の配置・取得方針（Git管理外）
-├── .bare/           共有Git管理領域
-└── main/            mainブランチの作業ディレクトリ
-```
-
-`main/AGENTS.md`には、このブリッジの開発・検証手順を記載しています。
-GitHubの保存先は非公開の [TakashiSasaki/searxng-mcp](https://github.com/TakashiSasaki/searxng-mcp) です。
-remote名は`github`、取得対象ブランチは`main`です。
 運用・キャッシュ保持方針のエージェントスキルも [skills/searxng-mcp](skills/searxng-mcp/SKILL.md) に保存しています。
 
 `.venv/`、`logs/`、`searxng/secret.env`、キャッシュDB、移行前の設定スナップショットはGit管理から除外します。実際のトンネルIDと秘密ファイルへの参照を含む稼働用プロファイルはリポジトリ外に保持します。`searxng/settings.yml`と設定例には秘密値を入れません。別ホストへ導入する場合は、設定例の絶対パスを配置先へ変更してください。
@@ -51,7 +51,7 @@ remote名は`github`、取得対象ブランチは`main`です。
 Python 3.10以上が必要です。以下はこのディレクトリで実行します。
 
 ```bash
-cd /data/searxng-mcp/main
+cd /data/searxng/codex/local-enhancements/integrations/mcp
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
@@ -224,7 +224,7 @@ HTTPの実検索とローカルトンネル検証に使った一時プロセス�
 新規構築では、利用する組織・ChatGPTワークスペースへ関連付けたトンネルIDを、[Platformのトンネル設定](https://platform.openai.com/settings/organization/tunnels)で取得します。次のネイティブCLIでプロファイルを作成し、`doctor`で検証できます。今回の初期化と検証は実行済みです。下記の`SEARXNG_TUNNEL_ID`は実際の値へ設定してから使用します。
 
 ```bash
-tunnel-client init --sample sample_mcp_stdio_local --profile searxng --tunnel-id "$SEARXNG_TUNNEL_ID" --mcp-command /data/searxng-mcp/main/run.sh --control-plane-api-key-ref "file:$HOME/.config/tunnel-client/secrets/runtime-api-key" --health-listen-addr 127.0.0.1:0
+tunnel-client init --sample sample_mcp_stdio_local --profile searxng --tunnel-id "$SEARXNG_TUNNEL_ID" --mcp-command /data/searxng/codex/local-enhancements/integrations/mcp/run.sh --control-plane-api-key-ref "file:$HOME/.config/tunnel-client/secrets/runtime-api-key" --health-listen-addr 127.0.0.1:0
 tunnel-client doctor --profile searxng --explain
 ```
 
@@ -428,8 +428,8 @@ Developer設定の「Edit Config」で開く`claude_desktop_config.json`へ、[c
 {
   "mcpServers": {
     "searxng": {
-      "command": "/data/searxng-mcp/main/.venv/bin/python",
-      "args": ["/data/searxng-mcp/main/server.py"],
+      "command": "/data/searxng/codex/local-enhancements/integrations/mcp/.venv/bin/python",
+      "args": ["/data/searxng/codex/local-enhancements/integrations/mcp/server.py"],
       "env": {
         "SEARXNG_URL": "http://127.0.0.1:8081",
         "SEARXNG_TIMEOUT": "30"
@@ -450,8 +450,8 @@ Claude Codeはプロジェクトルートの`.mcp.json`へ、[configs/claude-cod
   "mcpServers": {
     "searxng": {
       "type": "stdio",
-      "command": "/data/searxng-mcp/main/.venv/bin/python",
-      "args": ["/data/searxng-mcp/main/server.py"],
+      "command": "/data/searxng/codex/local-enhancements/integrations/mcp/.venv/bin/python",
+      "args": ["/data/searxng/codex/local-enhancements/integrations/mcp/server.py"],
       "env": {
         "SEARXNG_URL": "http://127.0.0.1:8081",
         "SEARXNG_TIMEOUT": "30"

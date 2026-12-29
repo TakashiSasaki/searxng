@@ -1,0 +1,12 @@
+[Unit]
+Description=Local Caddy socket for the SearXNG MCP OAuth endpoint
+
+[Socket]
+ListenStream=/run/searxng-oauth.sock
+SocketUser=root
+SocketGroup=ubuntu
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

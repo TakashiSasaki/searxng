@@ -1,0 +1,17 @@
+# Keep real operator data and builds out of the example.
+/mcp-oauth-gateway
+/*.test
+*.subjects
+*.key
+*.pem
+*.log
+*.har
+*.jwt
+*.token
+.env*
+credentials/
+secrets/
+*.sqlite*
+*.db*
+*.p12
+*.age

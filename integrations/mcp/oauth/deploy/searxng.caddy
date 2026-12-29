@@ -1,0 +1,16 @@
+# Import within searxng.moukaeritai.work. Leave /mcp and /healthz untouched.
+@searxng_oauth path /oauth/mcp /.well-known/oauth-protected-resource/oauth/mcp
+log_skip @searxng_oauth
+handle @searxng_oauth {
+	reverse_proxy unix//run/searxng-oauth.sock {
+		header_up -Cookie
+		header_up -Proxy-Authorization
+		header_up -Forwarded
+		header_up -X-Real-Ip
+		header_up -X-Api-Key
+		transport http {
+			dial_timeout 3s
+			response_header_timeout 130s
+		}
+	}
+}
