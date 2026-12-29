@@ -66,6 +66,7 @@ bash tests/run-isolated.sh "$LAB/pocket-id-deploy" "$LAB/pocket-id" "$(command -
 
 - 管理者がいない DB は通常起動の検査で拒否され、初回作成後は通ります。最初のセッションが失効し、外部向けのセットアップ画面と管理用 MCP、ヘルスチェックは `404` です。
 - ワンタイムコードで仮想パスキーを登録し、Cookie を消してパスキーでサインインします。管理画面でコピーした ID と UserInfo の `sub` が一致します。
+- [トークン不要の確認ツール](../DISCOVERY.md) が 12 回連続で成功します。MCP サイトの一時アクセスログには前後の確認用の `200` と `404` だけが残ります。リクエスト内容と応答ヘッダーを記録から除き、試験終了時に破棄します。Fail2Ban やホストのファイアウォールは操作しません。
 - IP 経路は許可元 `200`、許可外 `403`。OAuth 経路はトークンなしと ID トークンが `401`、正しいトークンでも許可リスト外なら `403` です。
 - `initialize` が返すサイトとアイコンを検査します。OAuth 専用の `_meta.securitySchemes` だけを除いて `tools/list` の定義全体を比較します。両ツールで固定データに対する構造化結果を比較し、検索ごとの `request_id` は除きます。
 - 更新後にも `tools/list` が成功します。試験用の `JWKS`、`Subject`、`Token`、`IDToken` は [TestIsolatedGrant](../integration_test.go) へ匿名パイプで渡します。実際のトークンを入力する必要はありません。

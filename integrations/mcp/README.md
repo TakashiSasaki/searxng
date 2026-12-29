@@ -6,6 +6,7 @@
 
 **自分のドメインで構築する場合**は [2つのリポジトリを取得する手順](oauth/SETUP.md) から始めます。
 [外部接続なしの結合試験](oauth/tests/README.md) では公開サイトや実アカウントを使わずに両経路を比較できます。
+[OAuth 自動検出の確認](oauth/DISCOVERY.md) では、登録前にトークンなしで両ホストの公開設定を照合できます。
 
 ChatGPT などから OAuth で使う場合は `https://searxng.moukaeritai.work/oauth/mcp` に接続します。
 利用には許可された Pocket ID アカウントと `searxng:read` が必要です。

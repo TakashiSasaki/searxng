@@ -232,13 +232,12 @@ sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
 
 ## 10. 接続を確認する
 
-設定したホスト名を使います。以下は本番のトークンが不要な確認です。最初の 2 件はローカルの Caddy に直接接続し、実際の証明書を検証します。
+設定したホスト名を使います。以下は本番のトークンが不要な確認です。最初の 2 件はローカルの Caddy に直接接続し、実際の証明書を検証します。最後の [自動検出の確認](DISCOVERY.md) は通常の DNS で両ホストに接続します。外部からの到達性も確認する場合は、同じスクリプトを外部の端末で実行します。
 
 ```bash
 curl -q -fsS --noproxy '*' --resolve "$AUTH_HOST:443:127.0.0.1" "https://$AUTH_HOST/.well-known/jwks.json" -o /dev/null -w '%{http_code}\n'
 curl -q -fsS --noproxy '*' --resolve "$MCP_HOST:443:127.0.0.1" "https://$MCP_HOST/healthz"
-curl -siS "https://$MCP_HOST/oauth/mcp"
-curl -fsS "https://$MCP_HOST/.well-known/oauth-protected-resource/oauth/mcp"
+python3 -IB "$MCP/oauth/check_discovery.py" --mcp-host "$MCP_HOST" --auth-host "$AUTH_HOST"
 ```
 
 次に、ホスト自身から IP 制限側を確認します。以下はステートレスな HTTP 設定用です。サーバー情報とツール名を表示し、実際の検索は行いません。
@@ -274,7 +273,7 @@ curl -fsS "https://$MCP_HOST/.well-known/oauth-protected-resource/oauth/mcp"
 
 | 現象 | 最初の確認先 |
 | --- | --- |
-| 自動検出が進まない | HTTPS 証明書、パス付きの保護リソース文書、認証ホストの Discovery、クライアントの再検出。`/mcp` と `/oauth/mcp` を区別する |
+| 自動検出が進まない | 再試行前に [失敗した段階と応答](DISCOVERY.md) を確認。`/mcp` と `/oauth/mcp` を区別し、認証先の案内を伴う最初の `401` を確認する |
 | `421` | 2 経路の `Host` 処理。OAuth ゲートウェイは公開ホスト名またはその `:443` のみ受け付ける |
 | `403` | 接続元 IP、`sub` 一覧、権限、`Origin`。OAuth 経路では `Origin` を送る場合に検索ホストの HTTPS origin と完全一致が必要 |
 | `502` | ユニット、両 Unix ソケットのグループ、Caddy の所属グループ、`127.0.0.1:8781/healthz` |

@@ -192,8 +192,8 @@ def boot():
 
 
 def configure_caddy(tls):
-    # Run the shipped imports and matchers. Only paths, certificates, and the
-    # test client's local metadata and redirect handler are specific to this lab.
+    # Run the shipped imports and matchers. The lab adds TLS, local paths,
+    # a synthetic client and a filtered, temporary access log for the MCP site.
     def site(template, name):
         return template.replace(name + " {", name + " {\n\t" + tls)
 
@@ -209,6 +209,24 @@ def configure_caddy(tls):
     (lab / "searxng.caddy").write_text(route.replace("/run/searxng-oauth.sock", str(lab / "gw.sock")))
     body = site((gate / "deploy/Caddyfile.example").read_text(), search)
     body = body.replace("/usr/local/lib/mcp-oauth-gateway/current/web", str(lab / "web"))
+    access = """
+    log {
+        output file discovery.log {
+            mode 0600
+            roll_disabled
+        }
+        format filter {
+            wrap json
+            fields {
+                request delete
+                resp_headers delete
+                user_id delete
+                msg delete
+            }
+        }
+    }
+"""
+    body = body.replace(search + " {", search + " {" + access, 1)
     doc = {
         "client_id": clientid,
         "redirect_uris": [cb],
@@ -543,6 +561,26 @@ def compare_tools(ip_tools, auth):
         log(name + " returned matching data via IP and OAuth.")
 
 
+def check_discovery():
+    # Positive controls ensure a disabled or misdirected log cannot pass.
+    path = lab / "discovery.log"
+    offset = path.stat().st_size if path.exists() else 0
+    require(connect(search, "/")[0] == 200, "first log control")
+    for _ in range(12):
+        probe = subprocess.run(
+            [sys.executable, "-IB", gate / "check_discovery.py", "--mcp-host", search, "--auth-host", host],
+            env=env, capture_output=True, timeout=40, check=False,
+        )
+        require(probe.returncode == 0, "discovery check")
+    require(connect(search, "/test-log-control")[0] == 404, "second log control")
+    with path.open("rb") as stream:
+        stream.seek(offset)
+        rows = [json.loads(line) for line in stream]
+    require([row["status"] for row in rows] == [200, 404], "unexpected discovery log entries")
+    require(all("request" not in row and "resp_headers" not in row for row in rows), "log filtering")
+    log("12 discovery checks passed. Only the two controls appeared in the MCP site access log.")
+
+
 def verify_gateway(user, tokens):
     auth = tokens["access_token"]
     id_token = tokens["id_token"]
@@ -550,6 +588,7 @@ def verify_gateway(user, tokens):
         require(rpc("/oauth/mcp", token=auth)[0] == 403, "unlisted subject")
         log("Unlisted user with a valid access token denied (403).")
     with start_gateway(user):
+        check_discovery()
         tools = check_ip()
         check_metadata(auth, id_token)
         compare_tools(tools, auth)

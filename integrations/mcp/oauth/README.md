@@ -22,11 +22,13 @@ Caddy /mcp ─ IP 制限 ─▶ 127.0.0.1:8781/mcp
 
 ## 自動検出を確認する
 
-ログインせずに次の 2 つを実行できます。最初の応答は `401` で、`WWW-Authenticate` がメタデータの URL とスコープを示します。2 番目は `200` でリソース識別子と認可サーバーが返ります。
+登録前に [トークン不要の確認ツールとエラーの見分け方](DISCOVERY.md) を使うと、MCP と認証ホストの設定を一度に照合できます。`401` と遮断の関係、既存サイトに追加したときのログの違いも説明しています。
+
+公開例の MCP 側だけを手元で確認する場合は次の 2 つを実行できます。最初の応答は `401` で、`WWW-Authenticate` がメタデータの URL とスコープを示します。2 番目は `200` でリソース識別子と認可サーバーが返ります。
 
 ```sh
-curl -sS -i https://searxng.moukaeritai.work/oauth/mcp
-curl -fsS https://searxng.moukaeritai.work/.well-known/oauth-protected-resource/oauth/mcp
+curl -q -sS -i https://searxng.moukaeritai.work/oauth/mcp
+curl -q -fsS https://searxng.moukaeritai.work/.well-known/oauth-protected-resource/oauth/mcp
 ```
 
 | 役割 | 公開 URL | 取得例 |
@@ -75,6 +77,6 @@ CGO_ENABLED=0 go build -trimpath -buildvcs=true -o mcp-oauth-gateway .
 
 この例は OAuth のアクセスログを抑制します。既存の検索バックエンドのログやキャッシュには別の保持設定があります。ユーザー ID 一覧、秘密鍵、コード、トークン、Cookie、DB、実際の認可リクエストやログは公開しません。
 
-稼働例の基準コミットは `53f196087df630d07b1a45948d7b00e46f610ab4` です。公開版では移植しやすいホスト設定、起動時の準備待ち、JSON 応答の判定、新規サイトの例、検証手順とテストを追加・改訂しています。稼働中のゲートウェイを変更する手順は含みません。このゲートウェイは [MIT ライセンス](LICENSE) です。
+2026 年 12 月 29 日に稼働を確認したゲートウェイは [`7d61d94053ad`](https://github.com/TakashiSasaki/searxng/commit/7d61d94053adf5eac7507ddecaa2d8ba7f66be99) からビルドしました。既存のサイトに OAuth 用の経路を追加した構成です。[新規サイトの設定例](deploy/Caddyfile.example) は別途、隔離試験で検証しています。このゲートウェイは [MIT ライセンス](LICENSE) です。
 
 関連仕様は [MCP の認可](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)、[RFC 9728](https://www.rfc-editor.org/rfc/rfc9728.html)、[OpenAI の認証ガイド](https://developers.openai.com/plugins/build/auth) を参照してください。
